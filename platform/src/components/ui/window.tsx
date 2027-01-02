@@ -4,9 +4,9 @@
 // Closes with the buttons of its form, a tap outside or Escape. With the keyboard open it stands in the
 // middle of what is left above it (use-keyboard.ts). Look: styles/parts.css.
 import { Dialog } from "radix-ui";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { cn } from "~/lib/utils";
-import { SheetBody, SheetHead } from "./sheet";
+import { SheetBody, SheetHead, useClosingTap } from "./sheet";
 import { useKeyboard } from "./use-keyboard";
 
 type WindowFrameProps = {
@@ -34,6 +34,8 @@ export function WindowFrame({
   onEscapeKeyDown,
   onPointerDownOutside,
 }: WindowFrameProps) {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const closingTap = useClosingTap(el, open);
   useKeyboard(open);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -45,13 +47,16 @@ export function WindowFrame({
           )}
         />
         <Dialog.Content
+          ref={setEl}
           data-slot="sheet"
           data-window=""
           {...(role ? { role } : {})}
           aria-describedby={describedBy}
           onEscapeKeyDown={onEscapeKeyDown}
           onPointerDownOutside={(e) => {
-            const at = e.detail.originalEvent.target;
+            const press = e.detail.originalEvent;
+            if (press === closingTap.current) return e.preventDefault();
+            const at = press.target;
             // A tap on a toast action (e.g. Undo) must not dismiss the window even after
             // React unmounts the toast button on click before Radix's deferred touch handler runs
             if (

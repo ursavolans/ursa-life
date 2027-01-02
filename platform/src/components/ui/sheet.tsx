@@ -282,11 +282,11 @@ export function SheetFrame({
 }
 
 /**
- * Pointer press started while the sheet is animating out (#277). Radix keeps it mounted until
- * exit transition ends and defers outside dismissal until click — by which time tapping the
- * trigger has already reopened the sheet. Remember those presses so they do not dismiss it.
+ * Pointer press started while the sheet or window is animating out (#277). Radix keeps it mounted
+ * until exit animation ends and defers outside dismissal until click — by which time tapping the
+ * trigger has already reopened it. Remember those presses so they do not dismiss it.
  */
-function useClosingTap(sh: HTMLElement | null, open: boolean) {
+export function useClosingTap(sh: HTMLElement | null, open: boolean) {
   const tap = useRef<PointerEvent | null>(null);
   useEffect(() => {
     if (open || !sh) return; // Still mounted while closed means it is animating out
