@@ -141,6 +141,7 @@
       display: none;
     }
     [data-slot="ls-list"] [data-slot="prow"] {
+      position: relative;
       padding: var(--sp-5) var(--sp-6);
       border-radius: var(--r-card);
       text-decoration: none;
@@ -148,6 +149,15 @@
     [data-slot="ls-list"] [data-slot="prow"][aria-current="page"] {
       background: var(--card-fill);
       box-shadow: var(--card-sh);
+    }
+    [data-slot="ls-list"] [data-slot="prow"][aria-current="page"]::after,
+    [data-slot="ls-card"][aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--ink);
+      border-radius: inherit;
+      pointer-events: none;
     }
     [data-slot="ls-list"] [data-slot="prow-wrap"]::before {
       display: none;
@@ -183,14 +193,6 @@
       z-index: 2;
       top: var(--sp-4);
       left: var(--sp-4);
-      pointer-events: none;
-    }
-    [data-slot="ls-card"][aria-current="page"]::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border: 1px solid var(--ink);
-      border-radius: inherit;
       pointer-events: none;
     }
     [data-slot="ls-card-body"] {
