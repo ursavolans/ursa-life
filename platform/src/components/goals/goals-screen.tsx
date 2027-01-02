@@ -6,7 +6,7 @@ import { ListGate } from "~/components/cloud-notice";
 import type { GoalTarget } from "~/components/goals/goal-form";
 import { GoalSheet } from "~/components/goals/goal-sheet";
 import { Icon } from "~/components/icons/icon";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { useGoBack } from "~/components/shell/use-go-back";
 import { useKeptScroll } from "~/components/shell/use-kept";
 import { Round } from "~/components/ui/button";
@@ -41,13 +41,16 @@ export function GoalsScreen({ year }: { year: number }) {
   return (
     <section aria-label={`Goals ${year}`} data-sec-page="goals">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round aria-label="Back" onClick={goBack}>
-          <Icon name="back" size={20} stroke={1.9} />
-        </Round>
-        <h1>Goals · {year}</h1>
-      </div>
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round aria-label="Back" onClick={goBack}>
+              <Icon name="back" size={20} stroke={1.9} />
+            </Round>
+            <h1>Goals · {year}</h1>
+          </div>
+        }
+      >
         <SecondaryScroll>
           <ListGate colls={["goals", "projects", "spheres"]} what="goals">
             <div ref={place} data-slot="goals">
@@ -66,7 +69,7 @@ export function GoalsScreen({ year }: { year: number }) {
             </div>
           </ListGate>
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
       <GoalSheet
         target={target}
         onClose={() => setTarget(null)}

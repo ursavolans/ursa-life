@@ -94,10 +94,29 @@ function Spheres() {
       <Pulldown
         screen="spheres"
         head={
-          <>
-            <h1>Spheres</h1>
-            {has ? (
-              <>
+          large ? null : (
+            <>
+              <h1>Spheres</h1>
+              {has ? (
+                <>
+                  <SpherePeriod
+                    kind={sky.kind}
+                    label={sky.label}
+                    canNext={sky.canNext}
+                    onKind={sky.setKind}
+                    onShift={sky.shift}
+                  />
+                  {atlas ? <SphereHairline bands={sky.bands} /> : null}
+                </>
+              ) : null}
+            </>
+          )
+        }
+        bar={
+          large ? (
+            <div data-slot="ls-panel-head">
+              <h1>Spheres</h1>
+              {has ? (
                 <SpherePeriod
                   kind={sky.kind}
                   label={sky.label}
@@ -105,10 +124,9 @@ function Spheres() {
                   onKind={sky.setKind}
                   onShift={sky.shift}
                 />
-                {atlas ? <SphereHairline bands={sky.bands} /> : null}
-              </>
-            ) : null}
-          </>
+              ) : null}
+            </div>
+          ) : undefined
         }
         air={<SkyAir screen="spheres" front={front} />}
         glass={<GlassEdge />}

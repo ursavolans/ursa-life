@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ListGate } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
 import { PhotoViewer } from "~/components/projects/note-photo";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { ShoppingBuyTab } from "~/components/shopping/shopping-buy-tab";
 import {
   ShoppingItemSheet,
@@ -29,20 +29,23 @@ export function ShoppingScreen() {
   return (
     <section aria-label="Shopping" data-sec-page="shopping">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round asChild aria-label="Back">
-          <Link to="/menu">
-            <Icon name="back" size={20} stroke={1.9} />
-          </Link>
-        </Round>
-        <h1>Shopping</h1>
-        <Round asChild aria-label="Search">
-          <Link to="/search">
-            <Icon name="search" size={21} />
-          </Link>
-        </Round>
-      </div>
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round asChild aria-label="Back">
+              <Link to="/menu">
+                <Icon name="back" size={20} stroke={1.9} />
+              </Link>
+            </Round>
+            <h1>Shopping</h1>
+            <Round asChild aria-label="Search">
+              <Link to="/search">
+                <Icon name="search" size={21} />
+              </Link>
+            </Round>
+          </div>
+        }
+      >
         <SecondaryScroll>
           <ListGate colls={["shoppingItems"]} what="shopping">
             <div data-slot="shop-tabs">
@@ -74,7 +77,7 @@ export function ShoppingScreen() {
             )}
           </ListGate>
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
       <ShoppingItemSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
       <ShoppingPasteSheet open={pasteOpen} onOpenChange={setPasteOpen} />
       <PhotoViewer source={viewer} onClose={() => setViewer(null)} />

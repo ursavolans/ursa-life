@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { useHabitView } from "~/components/habits/habit-view";
 import { Icon } from "~/components/icons/icon";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { useGoBack } from "~/components/shell/use-go-back";
 import { Round } from "~/components/ui/button";
 
@@ -27,19 +27,22 @@ export function HabitPage({ habitId }: { habitId: string }) {
   return (
     <section aria-label="Habit" data-sec-page="habit" data-tint="" style={view.tint}>
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round aria-label="Back" onClick={goBack}>
-          <Icon name="back" size={20} stroke={1.9} />
-        </Round>
-        {view.more}
-      </div>
-      {view.heading ?? <div data-slot="habit-title" />}
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round aria-label="Back" onClick={goBack}>
+              <Icon name="back" size={20} stroke={1.9} />
+            </Round>
+            {view.more}
+          </div>
+        }
+        extra={view.heading ?? <div data-slot="habit-title" />}
+      >
         <SecondaryScroll>
           <CloudNotice colls={["habits", "habitMarks", "spheres"]} />
           {view.calendar}
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
       {view.sheets}
     </section>
   );

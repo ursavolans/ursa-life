@@ -7,6 +7,7 @@ import { type CSSProperties, type ReactNode, useLayoutEffect, useMemo, useRef } 
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import { useCornerTone } from "~/components/projects/use-cover-tone";
+import { LargeHeader } from "~/components/shell/large-header";
 import type { ProjectRow } from "~/data/collections";
 import { useAutoshift } from "~/data/use-autoshift";
 import { useCollection } from "~/data/use-data";
@@ -31,35 +32,43 @@ export default function LargeShell(): ReactNode {
   useAutoshift();
 
   return (
-    <nav data-slot="ls-list" aria-label="Today and projects">
-      <div ref={scroller} data-slot="ls-scroll">
-        <div data-slot="prow-wrap" style={{ "--p-c": "var(--accent)" } as CSSProperties}>
-          <Link to="/" activeOptions={{ exact: true }} data-slot="prow" onClick={() => showToday()}>
-            <span data-slot="prow-icon" aria-hidden="true">
-              <Icon name="modeParts" size={19} stroke={1.55} />
-            </span>
-            <span data-slot="prow-mid">
-              <b data-slot="prow-title">Today</b>
-              {board.loading ? null : (
-                <span data-slot="prow-sub">{todayCaption(board.tasks, board.projects, day)}</span>
-              )}
-            </span>
-          </Link>
+    <>
+      <LargeHeader />
+      <nav data-slot="ls-list" aria-label="Today and projects">
+        <div ref={scroller} data-slot="ls-scroll">
+          <div data-slot="prow-wrap" style={{ "--p-c": "var(--accent)" } as CSSProperties}>
+            <Link
+              to="/"
+              activeOptions={{ exact: true }}
+              data-slot="prow"
+              onClick={() => showToday()}
+            >
+              <span data-slot="prow-icon" aria-hidden="true">
+                <Icon name="modeParts" size={19} stroke={1.55} />
+              </span>
+              <span data-slot="prow-mid">
+                <b data-slot="prow-title">Today</b>
+                {board.loading ? null : (
+                  <span data-slot="prow-sub">{todayCaption(board.tasks, board.projects, day)}</span>
+                )}
+              </span>
+            </Link>
+          </div>
+          <div data-slot="ls-cards">
+            {shown.map((p) => (
+              <ProjectPictureCard
+                key={p.id}
+                project={p}
+                line={board.loading ? null : projectLine(p, board.tasks, day)}
+                current={p.id === projectId}
+                // From one project to another "Back" does not walk through all that were looked at
+                replace={projectId !== undefined}
+              />
+            ))}
+          </div>
         </div>
-        <div data-slot="ls-cards">
-          {shown.map((p) => (
-            <ProjectPictureCard
-              key={p.id}
-              project={p}
-              line={board.loading ? null : projectLine(p, board.tasks, day)}
-              current={p.id === projectId}
-              // From one project to another "Back" does not walk through all that were looked at
-              replace={projectId !== undefined}
-            />
-          ))}
-        </div>
-      </div>
-    </nav>
+      </nav>
+    </>
   );
 }
 

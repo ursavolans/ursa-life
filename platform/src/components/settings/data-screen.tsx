@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { Button, Round } from "~/components/ui/button";
 import { toast } from "~/components/ui/toast";
 import {
@@ -138,15 +138,18 @@ export function DataScreen() {
   return (
     <section aria-label="Data & backups" data-sec-page="data">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round asChild aria-label="Back">
-          <Link to="/menu" search={{ settings: "1" }}>
-            <Icon name="back" size={20} stroke={1.9} />
-          </Link>
-        </Round>
-        <h1>Data &amp; backups</h1>
-      </div>
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round asChild aria-label="Back">
+              <Link to="/menu" search={{ settings: "1" }}>
+                <Icon name="back" size={20} stroke={1.9} />
+              </Link>
+            </Round>
+            <h1>Data &amp; backups</h1>
+          </div>
+        }
+      >
         <SecondaryScroll>
           <h2 data-slot="set-heading">Backup &amp; restore</h2>
           <div data-slot="set-box">
@@ -207,7 +210,7 @@ export function DataScreen() {
             </div>
           </div>
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
 
       <UploadSheet
         state={uploadState}

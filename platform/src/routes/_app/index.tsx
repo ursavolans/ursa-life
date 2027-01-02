@@ -28,6 +28,7 @@ import { SettingsSheet } from "~/components/settings/settings-sheet";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
 import { showRow, useListPlace } from "~/components/today/use-list-place";
+import { useSelectedDay } from "~/components/today/use-selected-day";
 import type { TaskDropResult } from "~/components/today/use-task-drag";
 import { timeRangeQuery } from "~/data/sphere-activity";
 import { useAutoshift } from "~/data/use-autoshift";
@@ -79,19 +80,30 @@ export const Route = createFileRoute("/_app/")({
 });
 
 function Today() {
-  // "Back" returns to the day that was open; today itself is not kept, it may be over by then
+  // "Back" returns to the day that was open on phones; on large screens the shared header keeps the day
   const kept = useKeptEntry();
-  const [selected, setSelected] = useState<Day>(
-    () => peekWantedDay() ?? kept.get<Day>("day") ?? today(),
-  );
-  useEffect(() => kept.set("day", selected === today() ? undefined : selected), [kept, selected]);
-  useEffect(forgetWantedDay, []);
+  const large = useLargeScreen();
+  const { day: selected, today: now, nonce: motionNonce, select: selectDay } = useSelectedDay();
+  useEffect(() => {
+    const wanted = peekWantedDay();
+    if (wanted) {
+      selectDay(wanted);
+      forgetWantedDay();
+      return;
+    }
+    if (!large) {
+      const prev = kept.get<Day>("day");
+      if (prev) selectDay(prev);
+    }
+    // Only on initial mount of Today
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => kept.set("day", selected === now ? undefined : selected), [kept, selected, now]);
   // Quick add saves a task to the day that is open
   useEffect(() => {
     setShownDay(selected);
     return () => setShownDay(null);
   }, [selected]);
-  const [motionNonce, setMotionNonce] = useState(0);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);
   const [photoDay, setPhotoDay] = useState<Day | null>(null);
@@ -103,9 +115,7 @@ function Today() {
   const { mode, setMode } = useGroupMode();
   const [filter, setFilter] = useDayFilter();
   const calendar = useCalendarSlide();
-  const large = useLargeScreen();
   const hasBack = useHasBack();
-  const now = today();
   const board = useTodayBoard(selected);
   const actions = useTodayActions(selected);
   const dayLogs = useCollection("dayLogs");
@@ -114,11 +124,6 @@ function Today() {
   const ready = !board.loading && !dayLogs.isLoading;
   useListPlace(listRef, { day: selected, mode, filter, ready });
   useAutoshift();
-
-  const selectDay = useCallback((day: Day, opts?: { pop?: boolean }) => {
-    setSelected(day);
-    if (opts?.pop) setMotionNonce((n) => n + 1);
-  }, []);
 
   // Calendar: tapping a day shows that day on Today and closes the calendar.
   const closeCalendar = calendar.close;
@@ -248,28 +253,30 @@ function Today() {
           fixed sky layers to the section and make them jump (#555) */}
       <SkyArt screen="today" front={front} />
       <section
-        ref={calendar.todayRef}
+        ref={large ? undefined : calendar.todayRef}
         aria-label="Today"
         data-slot="today-screen"
         data-main="today"
-        data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
+        data-cal={!large && calendar.phase !== "closed" ? calendar.phase : undefined}
         // Under a swipe it can still be caught
-        inert={calendar.phase !== "closed" && calendar.phase !== "pull"}
+        inert={!large && calendar.phase !== "closed" && calendar.phase !== "pull"}
       >
         <Pulldown
           screen="today"
+          // On large screens LargeHeader holds the Today header across all routes (#889)
           head={
-            <>
-              <TodayHeader
-                selected={selected}
-                today={now}
-                calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
-                onOpenCalendar={calendar.open}
-                onOpenSettings={() => setSettingsOpen(true)}
-              />
-              <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
-              {large ? summary : null}
-            </>
+            large ? null : (
+              <>
+                <TodayHeader
+                  selected={selected}
+                  today={now}
+                  calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
+                  onOpenCalendar={calendar.open}
+                  onOpenSettings={() => setSettingsOpen(true)}
+                />
+                <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
+              </>
+            )
           }
           air={<SkyAir screen="today" front={front} />}
           glass={<GlassPlants />}
@@ -344,12 +351,12 @@ function Today() {
         </Pulldown>
         {/* The swipe to the calendar also begins at the edge, where iOS would go back to another section */}
         {hasBack && !large ? <EdgeGuard side="left" /> : null}
-        <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
+        {large ? null : <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />}
         <InboxSheet open={inboxOpen} onOpenChange={setInboxOpen} onOpenTask={openInboxEdit} />
         <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} onTop={inboxOpen} />
         <DayLogSheet target={noteSheet} onOpenChange={(o) => !o && setNoteSheet(null)} />
         <HabitSheet target={habitSheet} onOpenChange={(o) => !o && setHabitSheet(null)} />
-        <DayPhoto day={photoDay} onClose={() => setPhotoDay(null)} />
+        {large ? null : <DayPhoto day={photoDay} onClose={() => setPhotoDay(null)} />}
         <HabitDaySheet
           target={habitMark}
           marks={board.habitMarksById}
@@ -360,17 +367,19 @@ function Today() {
           target={subSheetId ? { mode: "edit", id: subSheetId } : null}
           onOpenChange={(o) => !o && setSubSheetId(null)}
         />
-        {/* Calendar panel renders in document.body (portal) so parent transform and inert do not affect it */}
-        <Calendar
-          slide={calendar}
-          selected={selected}
-          today={now}
-          tasks={board.tasks}
-          projects={board.projects}
-          onPick={pickCalendarDay}
-          onToday={() => selectDay(now, { pop: true })}
-          onPhoto={setPhotoDay}
-        />
+        {/* On large screens LargeHeader hosts the Calendar so it opens from any route (#889) */}
+        {large ? null : (
+          <Calendar
+            slide={calendar}
+            selected={selected}
+            today={now}
+            tasks={board.tasks}
+            projects={board.projects}
+            onPick={pickCalendarDay}
+            onToday={() => selectDay(now, { pop: true })}
+            onPhoto={setPhotoDay}
+          />
+        )}
       </section>
     </>
   );

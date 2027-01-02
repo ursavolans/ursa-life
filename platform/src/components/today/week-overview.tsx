@@ -16,6 +16,7 @@ export function WeekOverview({
   today,
   tasks,
   projects,
+  inPanel = false,
   onWeek,
   onPick,
 }: {
@@ -28,6 +29,8 @@ export function WeekOverview({
   today: Day;
   tasks: readonly BoardTask[];
   projects: ReadonlyMap<string, BoardProject>;
+  /** On large screens Calendar renders inside one panel, so Week does not wrap its own sec-panel. */
+  inPanel?: boolean;
   onWeek: (day: Day) => void;
   onPick: (day: Day) => void;
 }) {
@@ -45,6 +48,21 @@ export function WeekOverview({
     const over = card ? card.offsetTop + card.offsetHeight - box.clientHeight : 0;
     box.scrollTop = over > 0 ? card!.offsetTop - (box.clientHeight - card!.offsetHeight) / 2 : 0;
   }, [monday, selected]);
+
+  const scroll = (
+    <div ref={boxRef} data-slot="wk-scroll">
+      {days.map((d, i) => (
+        <DayCard
+          key={d.day}
+          {...d}
+          name={WEEKDAYS_SHORT[i]!}
+          now={d.day === today}
+          selected={d.day === selected}
+          onPick={onPick}
+        />
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -67,20 +85,7 @@ export function WeekOverview({
           <Icon name="chevronRight" size={18} />
         </button>
       </div>
-      <div data-slot="sec-panel">
-        <div ref={boxRef} data-slot="wk-scroll">
-          {days.map((d, i) => (
-            <DayCard
-              key={d.day}
-              {...d}
-              name={WEEKDAYS_SHORT[i]!}
-              now={d.day === today}
-              selected={d.day === selected}
-              onPick={onPick}
-            />
-          ))}
-        </div>
-      </div>
+      {inPanel ? scroll : <div data-slot="sec-panel">{scroll}</div>}
     </>
   );
 }

@@ -13,7 +13,7 @@ import {
 import { ListGate } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
 import { openNextOn } from "~/components/projects/use-kept-places";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { useGoBack } from "~/components/shell/use-go-back";
 import { ShoppingItemSheet } from "~/components/shopping/shopping-item-sheet";
 import { SubscriptionSheet } from "~/components/subscriptions/subscription-sheet";
@@ -101,47 +101,50 @@ export function SearchScreen() {
   return (
     <section ref={pageRef} aria-label="Search" data-sec-page="search">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round aria-label="Back" onClick={goBack}>
-          <Icon name="back" size={20} stroke={1.9} />
-        </Round>
-        <h1 className="sr-only">Search</h1>
-        <form
-          role="search"
-          data-slot="search-form"
-          onSubmit={(e) => {
-            // "Search" on the keyboard only puts it away: the results are already there
-            e.preventDefault();
-            inputRef.current?.blur();
-          }}
-        >
-          <Input
-            ref={inputRef}
-            data-slot="search-field"
-            type="search"
-            aria-label="Search"
-            placeholder="Search"
-            autoComplete="off"
-            enterKeyHint="search"
-            value={query}
-            onChange={(e) => type(e.target.value)}
-          />
-          {query ? (
-            <button
-              type="button"
-              data-slot="search-clear"
-              aria-label="Clear"
-              onClick={() => {
-                type("");
-                inputRef.current?.focus();
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round aria-label="Back" onClick={goBack}>
+              <Icon name="back" size={20} stroke={1.9} />
+            </Round>
+            <h1 className="sr-only">Search</h1>
+            <form
+              role="search"
+              data-slot="search-form"
+              onSubmit={(e) => {
+                // "Search" on the keyboard only puts it away: the results are already there
+                e.preventDefault();
+                inputRef.current?.blur();
               }}
             >
-              <Icon name="close" size={16} />
-            </button>
-          ) : null}
-        </form>
-      </div>
-      <div data-slot="sec-panel">
+              <Input
+                ref={inputRef}
+                data-slot="search-field"
+                type="search"
+                aria-label="Search"
+                placeholder="Search"
+                autoComplete="off"
+                enterKeyHint="search"
+                value={query}
+                onChange={(e) => type(e.target.value)}
+              />
+              {query ? (
+                <button
+                  type="button"
+                  data-slot="search-clear"
+                  aria-label="Clear"
+                  onClick={() => {
+                    type("");
+                    inputRef.current?.focus();
+                  }}
+                >
+                  <Icon name="close" size={16} />
+                </button>
+              ) : null}
+            </form>
+          </div>
+        }
+      >
         <SecondaryScroll
           onScroll={(e) => {
             const { scrollTop } = e.currentTarget;
@@ -186,7 +189,7 @@ export function SearchScreen() {
             )}
           </ListGate>
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
       <TaskSheet target={task} onOpenChange={(o) => !o && setTask(null)} />
       <DayLogSheet target={note} onOpenChange={(o) => !o && setNote(null)} />
       <IdeaWindow

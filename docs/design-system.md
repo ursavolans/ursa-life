@@ -41,7 +41,7 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device Moving light preference; legacy stored values (A–D) resolve to `frosted` |
 | `components.json` | shadcn/ui settings |
 | `src/components/ui/` | Base components, see [Components](#components) |
-| `src/components/shell/`, `src/styles/shell.css` | Shell: bottom bar, quick-add button and window (`quick-add-sheet`), pull-down, floating timer panel (`timer`), sky artwork (`sky-art`, masks from `public/art/*.svg`), list of a large screen (`large-shell`), app column (`data-slot="app"`, `"top"`) |
+| `src/components/shell/`, `src/styles/shell.css` | Shell: bottom bar, quick-add button and window (`quick-add-sheet`), pull-down, floating timer panel (`timer`), sky artwork (`sky-art`, masks from `public/art/*.svg`), list and persistent Today header of a large screen (`large-shell`, `large-header`), app column (`data-slot="app"`, `"top"`) |
 | `src/components/icons/` | Icons: UI icons, Lucide sphere/project icons, the ten pictograms of the spheres |
 | `/design` | Showcase page displaying tokens, components, and icons (after sign-in) |
 

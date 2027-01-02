@@ -1,5 +1,7 @@
 // "Today" in the bottom bar returns to today from another day: the bar only announces the tap,
 // the Today screen listens while it is open. The floating timer also names the row to show.
+import { resetSelectedDay, selectDay } from "./selected-day";
+
 const EVENT = "ursa:today";
 
 let wanted: string | null = null;
@@ -7,6 +9,7 @@ let wanted: string | null = null;
 /** Opens today; with `rowId` the list scrolls to that task or habit once it is there. */
 export function showToday(rowId?: string) {
   wanted = rowId ?? null;
+  resetSelectedDay({ pop: true });
   window.dispatchEvent(new Event(EVENT));
 }
 
@@ -36,6 +39,7 @@ let wantedDay: string | null = null;
 /** The next time Today opens, it opens on this day (a day of the activity of a sphere). */
 export function wantDay(day: string) {
   wantedDay = day;
+  selectDay(day, { pop: true });
 }
 
 /** Read while Today is created; `forgetWantedDay` clears it once it is there. */

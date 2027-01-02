@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ListGate } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import {
   SubscriptionSheet,
   type SubscriptionSheetTarget,
@@ -43,20 +43,23 @@ export function SubscriptionsScreen() {
   return (
     <section aria-label="Subscriptions" data-sec-page="subscriptions">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round asChild aria-label="Back">
-          <Link to="/menu">
-            <Icon name="back" size={20} stroke={1.9} />
-          </Link>
-        </Round>
-        <h1>Subscriptions</h1>
-        <Round asChild aria-label="Search">
-          <Link to="/search">
-            <Icon name="search" size={21} />
-          </Link>
-        </Round>
-      </div>
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round asChild aria-label="Back">
+              <Link to="/menu">
+                <Icon name="back" size={20} stroke={1.9} />
+              </Link>
+            </Round>
+            <h1>Subscriptions</h1>
+            <Round asChild aria-label="Search">
+              <Link to="/search">
+                <Icon name="search" size={21} />
+              </Link>
+            </Round>
+          </div>
+        }
+      >
         <SecondaryScroll>
           <ListGate colls={["subscriptions"]} what="subscriptions">
             {data && !upcoming.length && !paused.length ? (
@@ -157,7 +160,7 @@ export function SubscriptionsScreen() {
             )}
           </ListGate>
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
       <SubscriptionSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
     </section>
   );

@@ -25,7 +25,7 @@ import type { ProjectPageProps } from "~/components/projects/project-page";
 import { ProjectTab } from "~/components/projects/project-tab";
 import { type ProjectTabName, useKeptPlaces } from "~/components/projects/use-kept-places";
 import { useProjectTaskDrag } from "~/components/projects/use-project-task-drag";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { useLargeScreen } from "~/components/shell/use-large-screen";
 import { useGoBack } from "~/components/shell/use-go-back";
 import { TaskSheet } from "~/components/today/entry-sheet";
@@ -73,16 +73,17 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
       {project ? (
         <Screen key={project.id} project={project} onBack={goBack} />
       ) : (
-        <>
-          <div data-slot="sec-head">
-            <Back onBack={goBack} />
-          </div>
-          <div data-slot="sec-panel">
-            <SecondaryScroll>
-              <CloudNotice colls={["projects"]} />
-            </SecondaryScroll>
-          </div>
-        </>
+        <SecondarySurface
+          head={
+            <div data-slot="sec-head">
+              <Back onBack={goBack} />
+            </div>
+          }
+        >
+          <SecondaryScroll>
+            <CloudNotice colls={["projects"]} />
+          </SecondaryScroll>
+        </SecondarySurface>
       )}
     </section>
   );
@@ -295,50 +296,52 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
 
   return (
     <>
-      <div data-slot="sec-head">
-        <Back onBack={onBack} />
-        <p data-slot="pj-head-title" data-on={stuck ? "" : undefined} aria-hidden={!stuck}>
-          {title}
-        </p>
-        <div data-slot="pj-head-acts">
-          {ended ? null : (
-            <Round
-              aria-label={inFocus ? "Remove from focus" : "Add to focus"}
-              aria-pressed={inFocus}
-              onClick={() => online() && toggleFocus(project, year)}
-            >
-              <Icon name="spark" size={18} stroke={1.55} />
-            </Round>
-          )}
-          <Menu>
-            <MenuTrigger asChild>
-              <Round aria-label="More">
-                <Icon name="more" size={20} />
-              </Round>
-            </MenuTrigger>
-            <MenuContent label="Project actions">
-              <MenuItem onSelect={openSettings}>
-                <Icon name="edit" size={19} stroke={1.55} />
-                <span>Project settings</span>
-              </MenuItem>
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Back onBack={onBack} />
+            <p data-slot="pj-head-title" data-on={stuck ? "" : undefined} aria-hidden={!stuck}>
+              {title}
+            </p>
+            <div data-slot="pj-head-acts">
               {ended ? null : (
-                <MenuItem onSelect={() => online() && toggleFocus(project, year)}>
-                  <Icon name="spark" size={19} stroke={1.55} />
-                  <span>{inFocus ? "Remove from focus" : "Add to focus"}</span>
-                </MenuItem>
+                <Round
+                  aria-label={inFocus ? "Remove from focus" : "Add to focus"}
+                  aria-pressed={inFocus}
+                  onClick={() => online() && toggleFocus(project, year)}
+                >
+                  <Icon name="spark" size={18} stroke={1.55} />
+                </Round>
               )}
-              {otherYears ? (
-                <MenuItem onSelect={() => online() && removeFromYear(project, year)}>
-                  <Icon name="close" size={19} stroke={1.55} />
-                  <span>Remove from {year}</span>
-                </MenuItem>
-              ) : null}
-            </MenuContent>
-          </Menu>
-        </div>
-      </div>
-
-      <div data-slot="sec-panel">
+              <Menu>
+                <MenuTrigger asChild>
+                  <Round aria-label="More">
+                    <Icon name="more" size={20} />
+                  </Round>
+                </MenuTrigger>
+                <MenuContent label="Project actions">
+                  <MenuItem onSelect={openSettings}>
+                    <Icon name="edit" size={19} stroke={1.55} />
+                    <span>Project settings</span>
+                  </MenuItem>
+                  {ended ? null : (
+                    <MenuItem onSelect={() => online() && toggleFocus(project, year)}>
+                      <Icon name="spark" size={19} stroke={1.55} />
+                      <span>{inFocus ? "Remove from focus" : "Add to focus"}</span>
+                    </MenuItem>
+                  )}
+                  {otherYears ? (
+                    <MenuItem onSelect={() => online() && removeFromYear(project, year)}>
+                      <Icon name="close" size={19} stroke={1.55} />
+                      <span>Remove from {year}</span>
+                    </MenuItem>
+                  ) : null}
+                </MenuContent>
+              </Menu>
+            </div>
+          </div>
+        }
+      >
         <SecondaryScroll
           ref={scrollRef}
           onScroll={places.onScroll}
@@ -394,7 +397,7 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
             </>
           )}
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
 
       <ProjectEdit
         target={edit}

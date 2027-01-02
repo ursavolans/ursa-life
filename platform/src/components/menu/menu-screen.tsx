@@ -7,6 +7,7 @@ import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
 import { SettingsSheet } from "~/components/settings/settings-sheet";
 import { useHiddenMenu } from "~/components/settings/use-menu-visibility";
+import { useLargeScreen } from "~/components/shell/use-large-screen";
 import { InboxSheet } from "~/components/today/inbox-sheet";
 import { TaskSheet } from "~/components/today/entry-sheet";
 import type { TaskSheetTarget } from "~/components/today/task-sheet";
@@ -75,6 +76,7 @@ export function MenuScreen({
   const [inboxOpen, setInboxOpen] = useState(false);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const { hidden } = useHiddenMenu();
+  const large = useLargeScreen();
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const list = listRef.current;
@@ -99,19 +101,31 @@ export function MenuScreen({
 
   return (
     <section aria-label="Menu" data-main="menu">
-      <div data-slot="sky">
-        <h1>Menu</h1>
-        <Round asChild aria-label="Search">
-          <Link to="/search">
-            <Icon name="search" size={21} />
-          </Link>
-        </Round>
-        <Round aria-label="Settings" onClick={() => setSettingsOpen(true)}>
-          <Icon name="settings" size={21} />
-        </Round>
-      </div>
+      {large ? null : (
+        <div data-slot="sky">
+          <h1>Menu</h1>
+          <Round asChild aria-label="Search">
+            <Link to="/search">
+              <Icon name="search" size={21} />
+            </Link>
+          </Round>
+          <Round aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+            <Icon name="settings" size={21} />
+          </Round>
+        </div>
+      )}
 
       <div ref={listRef} data-slot="menu-sections" onScroll={(e) => fades(e.currentTarget)}>
+        {large ? (
+          <div data-slot="ls-panel-head">
+            <h1>Menu</h1>
+            <Round asChild aria-label="Search">
+              <Link to="/search">
+                <Icon name="search" size={21} />
+              </Link>
+            </Round>
+          </div>
+        ) : null}
         {shown.length === 0 ? (
           <div data-slot="menu-none">
             <p>All items are hidden</p>

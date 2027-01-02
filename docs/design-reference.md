@@ -164,6 +164,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 1 Jan 2027 | Large screens — “Карточки а / сферы да” and “И давай сделаем сделанные задачи по умолчанию открытыми, но в настройках сделаем возможность оставить их закрытыми?” (owner, translated: cards A, spheres yes; make finished tasks open by default with a setting to keep them folded). In landscape the list shows larger project cards (variant A: nearly square photo at the left without a veil, adaptive icon over it, 2-line title and caption beside it on the glass, sharing the free height; portrait shelf keeps `212 × 60`). On Spheres `Light & balance` stands larger and above the two-column sphere list with weekday dots under each full name and no personal context line. Finished tasks (`✓ N done`) start open by default on large screens; Settings offers `Fold finished tasks`. See [List and shelf](#list-and-shelf), [Today on the surface](#today-on-the-surface), [Spheres on the surface](#spheres-on-the-surface) and [Settings](#settings). |
 | 2 Jan 2027 | Today Timeline and Project history, both themes — “Мне кажется что ноут слишком крупным шрифтом. А в хистори хочется заметки как-то разграничить, мб тонкими линиями как сферы?”, then “Да” (owner, translated: the note feels too large in font size, and notes in History should be separated by thin lines like Spheres; yes). Timeline notes match Day notes (`15/22` in Frosted Light, `15.5/23` Literata in Celestial Atlas); consecutive notes of the same day in Project history are separated by a thin `1 px` Spheres-style rule below their actions. See [Today](#today) and [Project history](#project-history). |
 | 2 Jan 2027 | Today day strip, both themes — “Точки в прошедших днях убираем, только в будущих днях, где есть задачи. В прошлом они теряют свою информативную функцию - убираем.” (owner, translated: remove dots on past days, show them only on future days that have tasks; in the past they lose their informative function). Plan dots appear only on future days with open non-repeating tasks; past days and today have no dot. See [Today](#today). |
+| 2 Jan 2027 | Large screens, Frosted Light — show the full Today header (day title with date chevron, day summary, week day strip, and Settings gear) consistently at the top of every route; move every other screen's own title and header controls inside the top of the working surface glass panel (omitting Menu's duplicate Settings gear); and give `+ Mood` clean top-edge clearance in landscape. See [Header](#header) and [Calendar on the surface](#calendar-on-the-surface). |
 
 ## How to read the tables
 
@@ -468,20 +469,20 @@ The safe areas of the device are added at the top and at the bottom.
 
 ### Header
 
-- **Today:** title at y 14, date with its chevron at y 60, both 24 from the left edge, over the list. The Settings gear stands at the right margin, in the place it has on Menu (owner, 30 Dec). The day strip is 34 % of the window wide, 332 to 440, y 20 (12 in a low window), 12 to the left of the gear, with a soft dark veil behind it.
-- **Summary of the day, Today only** (owner, 1 Jan 2027, variant D): photo with mood, energy and facts, then the time. It is about the shown day. Contents, states and taps are those of the [summary of Today](#today), without its heading.
+- **Shared Today header across all routes** (owner, 2 Jan 2027): fixed at the top of the viewport (`0 .. --ls-top`, above the safe area) across every route in Frosted Light: day title at y 14, date with its chevron at y 60, both 24 from the left edge, over the list. Away from Today, the day title acts as a button returning to Today. The Settings gear stands at the right margin, in the place it has on Menu (owner, 30 Dec). The day strip is 34 % of the window wide, 332 to 440, y 20 (12 in a low window), 12 to the left of the gear, with a soft dark veil behind it.
+- **Summary of the day, in the shared header** (owner, 1 Jan 2027, variant D; all routes, 2 Jan 2027): photo with mood, energy and facts, then the time. It reflects the shown day and works in place on every screen. Contents, states and taps are those of the [summary of Today](#today), without its heading.
 
 | Part of the summary | Landscape | Portrait |
 | --- | --- | --- |
-| Place | y 16, from x 246 to 96 before the day strip, at most 540 wide; two columns 1.1 / 1 | a line of its own at y 98 between the margins of 24; the time is 265 wide at the right |
+| Place | y 20 (16 in a low window below 712), from x 246 to 96 before the day strip, at most 540 wide; two columns 1.1 / 1 (owner, 2 Jan 2027: top clearance) | a line of its own at y 98 between the margins of 24; the time is 265 wide at the right |
 | Photo | 62, r 18 | the same |
-| Mood, energy, facts | lines of 24 one under another, level with the top of the photo (owner, 31 Dec); mood 19. Empty `+ Mood` and `+ Energy` have no dashed frame (owner, 1 Jan 2027). The line `1 task` appears under them and moves nothing | the same |
+| Mood, energy, facts | lines of 24 one under another, level with the top of the photo (owner, 31 Dec); mood 19. Empty `+ Mood` and `+ Energy` have no dashed frame (owner, 1 Jan 2027) and use a `-2 px` top lift so `+ Mood` stays clear of the top viewport edge (owner, 2 Jan 2027). The line `1 task` appears under them and moves nothing | the same |
 | Time | one line of 44 with the total, `tracked` and a chevron at its right end, under it the bar of light. Under 1100 wide the total is 21; `tracked` leaves when a long total has no room for it | the same |
 
 - **Details of the time:** a tap on the total opens the shared menu 12 under it, at its right edge and 24 inside the window: 306 wide, at most 385 tall, then it scrolls. Headings `Time by sphere` and `Tasks` (`Tasks and habits` when timed habits are included), rows of the phone; the title of a task is shown whole. A tap outside, Escape or the total closes it. Without time and tasks there is no chevron and nothing opens.
 - No title of a day (`Yesterday`, `Wednesday`) reaches the photo, and the photo does not cover the touch area of the date.
-- **Projects, Spheres, Menu:** the title in the same place, the controls at the right margin.
-- **Project and other screens with Back:** Back and the actions stand 8 above the surface, at its edges. On All habits Back, the title, the grouping and `+` share that line.
+- **Projects, Spheres, Menu (owner, 2 Jan 2027):** each screen places its title and controls in a top bar inside the working surface glass panel above a `1 px` hairline (`Projects` + years below its summary handle; `Spheres` + period switcher; `Menu` + Search button, omitting its duplicate Settings gear).
+- **Project, Sphere and other secondary screens with Back (owner, 2 Jan 2027):** `[data-slot="sec-head"]` moves inside the top of `[data-slot="sec-panel"]` above a `1 px` hairline, so `< Projects`, star, `···`, Back, titles, Search and All habits' grouping never enter the shared top sky band.
 
 ### List and shelf
 
@@ -613,19 +614,17 @@ One page without tabs (owner, 31 Dec): the left column is the work and its histo
 
 ### Calendar on the surface
 
-Drawn and approved on 30 December 2026. It takes the place of Today on the surface: the list with `Today` chosen, the landscape and the bottom bar stay in view and in use. Texts, states of a day and taps are those of the [Calendar](#calendar) of the phone.
+Drawn and approved on 30 December 2026; updated 2 January 2027 for the shared Today header. It opens on the working surface from any route while the shared Today header, the list, the landscape and the bottom bar stay in view and in use. Texts, states of a day and taps are those of the [Calendar](#calendar) of the phone.
 
 | Part | Geometry |
 | --- | --- |
-| Title `Calendar` | in the place of the title of Today, 38 w300; the day strip and the gear give way |
-| `Today`, `Close` | in the same line, at the right margin |
-| `Week`, `Month` | 300 wide at y 14, in landscape from the left edge of the surface, in portrait 160 from the right edge of the window |
+| Panel header | one row inside the top of the calendar panel, padding 8 / 20, `1 px` bottom rule: title `Calendar` 24 w300 on the left, `Week | Month` 300 wide in the middle, `Today` and `Close` at the right (owner, 2 Jan 2027) |
 | Months | the left 61 % of the surface (484 of 790), padding 20, gap 4; the cards stay square and grow with the surface: 60 at 1180 |
-| Weekday initials | 16 below the top of the surface; the months scroll under them from 32 |
+| Weekday initials | directly above the scrolling month feed inside the left column, aligned with the day grid |
 | Preview of a day | a column on the right, a little darker, after a vertical hairline that fades at its ends; padding 20 |
 | Photo of the preview | a square as wide as the column (266 at 1180), 16 above the text; in a low window it gets lower, not narrower |
 | Text of the preview | 172 tall, with `Open day ›` and the arrows at its foot, so they stay in place from day to day |
-| Week with its arrows | 6 below the top of the surface and 6 from its sides |
+| Week with its arrows | directly below the panel header |
 | Cards of the week | two columns, Monday to Thursday and Friday to Sunday; gap 8 between the cards, 12 between the columns, padding 20 |
 
 - An ordinary week fits a landscape iPad without scrolling; in a low window it scrolls.

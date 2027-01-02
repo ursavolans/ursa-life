@@ -85,7 +85,7 @@ async function openCalendar(size: { width: number; height: number }) {
 }
 const closed = () => cal().waitFor({ state: "detached" });
 
-test("the calendar takes the place of Today, the other parts stay", async () => {
+test("the calendar takes the place of Today on the surface while the shared Today header stays", async () => {
   for (const [size, expected] of [
     [LANDSCAPE, [370, 1160, 100, 756]],
     [PORTRAIT, [20, 800, 172, 1116]],
@@ -94,17 +94,22 @@ test("the calendar takes the place of Today, the other parts stay", async () => 
   ] as const) {
     await openCalendar(size);
     expect(await rounded(surface())).toEqual([...expected]);
-    expect(await page.locator('[data-main="today"] h1').isVisible()).toBe(false);
-    expect(await page.locator('[data-slot="days"]').isVisible()).toBe(false);
+    // Shared Today header stays visible above the panel; Today's panel is hidden behind Calendar
+    expect(await page.locator('[data-slot="ls-head"] [data-slot="today-title"]').isVisible()).toBe(
+      true,
+    );
+    expect(await page.locator('[data-slot="ls-head"] [data-slot="days"]').isVisible()).toBe(true);
+    expect(await page.locator('[data-slot="today-screen"]').isVisible()).toBe(false);
     expect(await page.locator('[data-slot="ls-list"]').isVisible()).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
-    // Title, switch, words: one line, none over another
+    // Title, switch, words: one line inside the Calendar panel, below the shared Today header
     const line = [
       await boxOf(cal().getByRole("heading", { level: 1 })),
       await boxOf(page.locator('[data-slot="cal-view"]')),
       await boxOf(page.locator('[data-slot="cal-today"]')),
       await boxOf(page.locator('[data-slot="cal-close"]')),
     ];
+    expect(line[0]!.top).toBeGreaterThanOrEqual(expected[2]);
     for (const [i, box] of line.slice(1).entries())
       expect(box.left).toBeGreaterThanOrEqual(line[i]!.right);
     // The months and the preview share the surface
@@ -168,11 +173,16 @@ test("the list stays in use: Today closes the calendar, a project opens", async 
   expect(await row(copy.today.title).getAttribute("aria-current")).toBe("page");
   await tapAt(row(copy.today.title));
   await closed();
-  await page.locator('[data-main="today"] h1').waitFor();
+  await page.locator('[data-slot="ls-head"] h1[data-slot="today-title"]').waitFor();
 
   await openCalendar(LANDSCAPE);
   await tapAt(row(copy.seed.projects.garden));
   await page.waitForURL(/\/projects\/.+/);
+  await closed();
+  // Calendar can also be opened directly from a non-Today route via the shared header
+  await tapAt(page.locator('[data-slot="date-btn"]'));
+  await cal().waitFor();
+  await tapAt(page.locator('[data-slot="cal-close"]'));
   await closed();
 }, 60_000);
 

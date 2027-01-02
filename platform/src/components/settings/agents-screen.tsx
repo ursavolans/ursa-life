@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { Button, Round } from "~/components/ui/button";
 import { Notice } from "~/components/ui/notice";
 import { Sheet } from "~/components/ui/sheet";
@@ -182,15 +182,18 @@ export function AgentsScreen() {
   return (
     <section aria-label="Agents" data-sec-page="agents">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round asChild aria-label="Back">
-          <Link to="/menu" search={{ settings: "1" }}>
-            <Icon name="back" size={20} stroke={1.9} />
-          </Link>
-        </Round>
-        <h1>Agents</h1>
-      </div>
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round asChild aria-label="Back">
+              <Link to="/menu" search={{ settings: "1" }}>
+                <Icon name="back" size={20} stroke={1.9} />
+              </Link>
+            </Round>
+            <h1>Agents</h1>
+          </div>
+        }
+      >
         <SecondaryScroll>
           {offlineCached ? (
             <Notice
@@ -219,7 +222,7 @@ export function AgentsScreen() {
             )
           ) : null}
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
 
       <Sheet
         open={selected !== null}

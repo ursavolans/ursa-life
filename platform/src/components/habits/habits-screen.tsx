@@ -6,8 +6,9 @@ import { ListGate } from "~/components/cloud-notice";
 import { type HabitIdea, HabitList } from "~/components/habits/habit-list";
 import { useHabitActions } from "~/components/habits/habit-menu";
 import { Icon } from "~/components/icons/icon";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { useGoBack } from "~/components/shell/use-go-back";
+import { useLargeScreen } from "~/components/shell/use-large-screen";
 import { HabitSheet } from "~/components/today/entry-sheet";
 import type { HabitSheetTarget } from "~/components/today/habit-sheet";
 import { Round } from "~/components/ui/button";
@@ -57,37 +58,54 @@ export function Habits({ initialId }: { initialId?: string }) {
   const mode = useSyncExternalStore(watchGroup, readGroup, () => "part" as const);
   const navigate = useNavigate();
   const goBack = useGoBack("/menu");
+  const large = useLargeScreen();
   const marks = useMemo(() => new Map((marksQ.data ?? []).map((m) => [m.id, m])), [marksQ.data]);
   const habits = habitsQ.data ?? [];
+  const hasActive = habits.some((h) => !h.deletedAt && !h.archived);
 
   const create = (idea?: HabitIdea) => setSheet({ mode: "new", day: today(), idea });
+
+  const grouping = hasActive ? (
+    <Segmented
+      label="Habit grouping"
+      options={[
+        { value: "part", label: "Part of day" },
+        { value: "spheres", label: "Spheres" },
+      ]}
+      value={mode}
+      onChange={changeGroup}
+    />
+  ) : null;
 
   return (
     <section aria-label="All habits" data-sec-page="habits">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round aria-label="Back" onClick={goBack}>
-          <Icon name="back" size={20} stroke={1.9} />
-        </Round>
-        <Round aria-label="New habit" onClick={() => create()}>
-          <Icon name="plus" size={20} stroke={1.9} />
-        </Round>
-      </div>
-      <div data-slot="habits-bar">
-        <h1>All habits</h1>
-        {habits.some((h) => !h.deletedAt && !h.archived) ? (
-          <Segmented
-            label="Habit grouping"
-            options={[
-              { value: "part", label: "Part of day" },
-              { value: "spheres", label: "Spheres" },
-            ]}
-            value={mode}
-            onChange={changeGroup}
-          />
-        ) : null}
-      </div>
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round aria-label="Back" onClick={goBack}>
+              <Icon name="back" size={20} stroke={1.9} />
+            </Round>
+            {large ? (
+              <>
+                <h1>All habits</h1>
+                {grouping}
+              </>
+            ) : null}
+            <Round aria-label="New habit" onClick={() => create()}>
+              <Icon name="plus" size={20} stroke={1.9} />
+            </Round>
+          </div>
+        }
+        extra={
+          large ? null : (
+            <div data-slot="habits-bar">
+              <h1>All habits</h1>
+              {grouping}
+            </div>
+          )
+        }
+      >
         <SecondaryScroll>
           <ListGate colls={["habits", "habitMarks", "spheres"]} what="habits">
             <HabitList
@@ -105,7 +123,7 @@ export function Habits({ initialId }: { initialId?: string }) {
             />
           </ListGate>
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
       <HabitSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
     </section>
   );

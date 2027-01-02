@@ -182,8 +182,9 @@ test("from project to project Back does not walk through those that were looked 
   await page.waitForURL(E2E_URL + "/projects");
 }, 60_000);
 
-test("the header of Today tells about the shown day, other screens have no summary", async () => {
+test("the shared Today header stays at the top of every route and works in place (#889)", async () => {
   await open("/", LANDSCAPE);
+  const head = page.locator('[data-slot="ls-head"]');
   const total = summary().locator('[data-slot="sum-total"]');
   await total
     .locator("b")
@@ -201,10 +202,75 @@ test("the header of Today tells about the shown day, other screens have no summa
       .getByRole("button", { name: /tracked/ })
       .count(),
   ).toBe(0);
+  // Return to today before checking other routes
+  await page.locator(`[data-slot="days"] [data-d="${today()}"]`).tap();
+  await total
+    .locator("b")
+    .filter({ hasNotText: /^0 min$/ })
+    .waitFor();
+
+  // Shared Today header stays visible above the panel on all routes; each route's own controls sit
+  // inside the panel below --ls-top with zero overlap
+  for (const [size, top] of [
+    [LANDSCAPE, 100],
+    [{ width: 1133, height: 660 }, 88],
+    [PORTRAIT, 172],
+  ] as const) {
+    for (const [path, inner] of [
+      ["/projects", '[data-slot="ls-panel-head"]'],
+      ["/spheres", '[data-slot="ls-panel-head"]'],
+      ["/menu", '[data-slot="ls-panel-head"]'],
+      ["/notes", '[data-slot="sec-panel"] > [data-slot="sec-head"]'],
+      ["/habits", '[data-slot="sec-panel"] > [data-slot="sec-head"]'],
+    ] as const) {
+      await open(path, size);
+      await head.waitFor();
+      const headBox = (await head.boundingBox())!;
+      const innerBox = (await page.locator(inner).boundingBox())!;
+      expect(Math.round(headBox.height)).toBe(top);
+      expect(innerBox.y).toBeGreaterThanOrEqual(headBox.y + headBox.height - 1);
+      // Summary, day strip and Settings gear are present on every route
+      expect(await head.locator('[data-slot="day-summary"]').isVisible()).toBe(true);
+      expect(await head.locator('[data-slot="days"]').isVisible()).toBe(true);
+      expect(await head.getByRole("button", { name: copy.settings.openButton }).count()).toBe(1);
+    }
+  }
+  // Menu omits its duplicate Settings gear on large screens
+  await open("/menu", LANDSCAPE);
+  expect(await page.getByRole("button", { name: copy.settings.openButton }).count()).toBe(1);
+
+  // On a Project detail screen: < Projects, star and ... live inside the panel; Settings, + Mood,
+  // and day-strip navigation work directly from the shared header
+  await tapAt(row(copy.seed.projects.garden));
+  await page.waitForURL(/\/projects\/.+/);
+  const secHead = page.locator('[data-slot="sec-panel"] > [data-slot="sec-head"]');
+  await secHead.waitFor();
+  const secHeadBox = (await secHead.boundingBox())!;
+  expect(secHeadBox.y).toBeGreaterThanOrEqual(100);
+  // Settings opens in place from Project
+  await tapAt(head.getByRole("button", { name: copy.settings.openButton }));
+  const sheet = page.locator('[data-slot="sheet"][data-state="open"]');
+  await sheet.waitFor();
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden" });
+  // Day state (+ Mood / + Energy) opens in place from Project
+  await tapAt(head.locator('[data-slot="sum-state"]'));
+  await page.locator('[data-slot="daystate-sheet"]').waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator('[data-slot="daystate-sheet"]').waitFor({ state: "detached" });
+  // Tapping another day in the strip from Project navigates to Today on that day
+  const tomorrow = addDays(today(), 1);
+  await page.locator(`[data-slot="ls-head"] [data-slot="days"] [data-d="${tomorrow}"]`).tap();
+  await page.waitForURL(E2E_URL + "/");
+  await page.locator(`[data-slot="days"] [data-d="${tomorrow}"][aria-pressed="true"]`).waitFor();
+  // Tapping the day title away from Today returns to Today on the selected day
   await tapAt(tab(copy.nav.projects));
   await page.waitForURL(E2E_URL + "/projects");
-  await summary().waitFor({ state: "detached" });
-}, 60_000);
+  await tapAt(head.locator('[data-slot="today-title"]'));
+  await page.waitForURL(E2E_URL + "/");
+  // Return to today
+  await page.locator(`[data-slot="days"] [data-d="${today()}"]`).tap();
+}, 120_000);
 
 test("the time opens its spheres and tasks under the total; outside and Escape close them", async () => {
   for (const size of [LANDSCAPE, PORTRAIT]) {
@@ -229,7 +295,7 @@ test("the time opens its spheres and tasks under the total; outside and Escape c
   }
 }, 60_000);
 
-test("no title of a day reaches the photo, the mood starts at its top", async () => {
+test("no title of a day reaches the photo, the mood starts at its top and stays clear of the top edge", async () => {
   for (const size of [
     LANDSCAPE,
     { width: 1024, height: 768 },
@@ -244,7 +310,9 @@ test("no title of a day reaches the photo, the mood starts at its top", async ()
         .evaluate((el: HTMLElement) => el.click());
       const gap = await page.evaluate(() => {
         const text = document.createRange();
-        text.selectNodeContents(document.querySelector('[data-main="today"] h1')!);
+        text.selectNodeContents(
+          document.querySelector('[data-slot="ls-head"] [data-slot="today-title"]')!,
+        );
         const date = document.querySelector('[data-slot="date-btn"]')!.getBoundingClientRect();
         const photo = document.querySelector('[data-slot="sum-photo"]')!.getBoundingClientRect();
         const end = Math.max(text.getBoundingClientRect().right, date.right);
@@ -258,6 +326,11 @@ test("no title of a day reaches the photo, the mood starts at its top", async ()
         (await summary().locator('[data-slot="sum-state"]').boundingBox())!,
       ];
       expect(Math.abs(state.y - photo.y)).toBeLessThanOrEqual(2);
+      // First child (+ Mood or chosen mood) stays comfortably clear of the viewport top edge (#889)
+      const firstTop = await summary()
+        .locator('[data-slot="sum-state"] > :first-child')
+        .evaluate((el) => el.getBoundingClientRect().top);
+      expect(firstTop).toBeGreaterThanOrEqual(12);
     }
   }
 }, 60_000);
@@ -271,13 +344,15 @@ test("an open summary of Projects stays beside the list, the panel keeps to the 
     const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
     return {
       summary: box('[data-slot="summary-box"]'),
-      title: box("[data-main] h1").left,
+      todayTitle: box('[data-slot="ls-head"] [data-slot="today-title"]').left,
+      projectsTitle: box('[data-main="projects"] h1').left,
     };
   });
   expect(Math.round(at.summary.left)).toBe(370);
   expect(Math.round(at.summary.right)).toBe(1160);
-  // The title stands over the list
-  expect(at.title).toBe(24);
+  // Shared Today title stands over the list; Projects title stands inside the surface panel
+  expect(at.todayTitle).toBe(24);
+  expect(at.projectsTitle).toBeGreaterThanOrEqual(370);
   expect(
     await page.evaluate(() =>
       document.elementFromPoint(100, 130)?.closest('[data-slot="ls-list"]'),
@@ -286,15 +361,15 @@ test("an open summary of Projects stays beside the list, the panel keeps to the 
 }, 60_000);
 
 // Safari on an iPad cuts also what is fixed at the edge of a scroll area; the browsers of these tests do not,
-// so the places are compared instead of the picture (#875)
-test("no scroll area cuts the header", async () => {
+// so the places are compared instead of the picture (#875, #889)
+test("no scroll area cuts the shared header", async () => {
   for (const size of [LANDSCAPE, PORTRAIT, { width: 1133, height: 660 }])
-    for (const path of ["/", "/projects", "/spheres"]) {
+    for (const path of ["/", "/projects", "/spheres", "/menu", "/notes"]) {
       await open(path, size);
-      const cut = await page.locator('[data-main] [data-slot="sky"]').evaluate((sky) => {
+      const cut = await page.locator('[data-slot="ls-head"]').evaluate((sky) => {
         const out: string[] = [];
         // The strip of the days holds other weeks beside the shown one, so only its own box counts
-        const marks = [...sky.querySelectorAll("h1, h1 ~ *, [data-slot]")].filter(
+        const marks = [...sky.querySelectorAll("h1, [data-slot]")].filter(
           (el) => !el.parentElement!.closest('[data-slot="days"]'),
         );
         for (const el of marks) {

@@ -29,6 +29,7 @@ import { useDayPhotoMap } from "~/data/use-day-photos";
 import { addMonths, type Month, calendarMonths, earliestDay, monthGrid } from "~/lib/calendar";
 import { addDays, type Day, monthOf } from "~/lib/dates";
 import { MONTHS, WEEKDAYS_SHORT } from "~/lib/format";
+import { getSelectedDaySnapshot, setCalendarOpen, subscribeSelectedDay } from "~/lib/selected-day";
 import type { BoardProject, BoardTask } from "~/lib/today-board";
 import { DayPreview } from "./day-preview";
 import { MonthDay } from "./month-day";
@@ -60,9 +61,12 @@ const inPlace = () => reducedMotion() || isLargeScreen();
 
 /** Screen transition: Today attaches phase to itself, and the calendar attaches it to its panel. */
 export function useCalendarSlide() {
-  const [phase, setPhase] = useState<CalendarPhase>("closed");
+  const [phase, setPhase] = useState<CalendarPhase>(() =>
+    getSelectedDaySnapshot().calendarOpen ? "open" : "closed",
+  );
 
   const open = useCallback(() => {
+    setCalendarOpen(true);
     setPhase((p) => {
       if (p === "leave") return "open";
       if (p !== "closed") return p;
@@ -70,10 +74,24 @@ export function useCalendarSlide() {
     });
   }, []);
   const close = useCallback(() => {
+    setCalendarOpen(false);
     setPhase((p) => (p === "closed" ? p : inPlace() ? "closed" : "leave"));
   }, []);
   const done = useCallback(() => {
+    setCalendarOpen(false);
     setPhase((p) => (p === "leave" ? "closed" : p));
+  }, []);
+
+  // Stay in sync with the shared calendar state across large-screen ↔ phone transitions (#889)
+  useEffect(() => {
+    return subscribeSelectedDay(() => {
+      const want = getSelectedDaySnapshot().calendarOpen;
+      setPhase((p) => {
+        if (want && p === "closed") return "open";
+        if (!want && p !== "closed") return inPlace() ? "closed" : "leave";
+        return p;
+      });
+    });
   }, []);
 
   // Calendar is already positioned off the left edge — both screens slide on the next frame.
@@ -89,7 +107,12 @@ export function useCalendarSlide() {
     return () => window.clearTimeout(t);
   }, [phase, done]);
 
-  const { todayRef, calendarRef } = useCalendarPull(phase, setPhase);
+  const setPullPhase = useCallback((next: CalendarPhase) => {
+    if (next === "open") setCalendarOpen(true);
+    else if (next === "closed") setCalendarOpen(false);
+    setPhase(next);
+  }, []);
+  const { todayRef, calendarRef } = useCalendarPull(phase, setPullPhase);
 
   return { phase, open, close, done, todayRef, calendarRef };
 }
@@ -317,59 +340,64 @@ function CalendarPanel({
     >
       <SecondarySky />
       <div data-slot="cal-col">
-        <div data-slot="cal-head">
-          <h1>Calendar</h1>
-          <button type="button" data-slot="cal-today" onClick={showToday}>
-            Today
-          </button>
-          <button type="button" data-slot="cal-close" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        <div data-slot="cal-view">
-          <Segmented
-            label="View"
-            options={[
-              { value: "week", label: "Week" },
-              { value: "month", label: "Month" },
-            ]}
-            value={view}
-            onChange={changeView}
-          />
-        </div>
-        {view === "week" ? (
-          <WeekOverview
-            week={week}
-            first={`${firstMonth}-01`}
-            last={addDays(`${addMonths(months.at(-1)!, 1)}-01`, -1)}
-            selected={selected}
-            today={today}
-            tasks={tasks}
-            projects={projects}
-            onWeek={setWeek}
-            onPick={onPick}
-          />
-        ) : (
-          <>
-            <div data-slot="cal-wd" aria-hidden="true">
-              {WEEKDAYS_SHORT.map((w) => (
-                <span key={w}>{w[0]}</span>
-              ))}
+        {large ? (
+          <div data-slot="sec-panel">
+            <div data-slot="cal-panel-head">
+              <h1>Calendar</h1>
+              <div data-slot="cal-view">
+                <Segmented
+                  label="View"
+                  options={[
+                    { value: "week", label: "Week" },
+                    { value: "month", label: "Month" },
+                  ]}
+                  value={view}
+                  onChange={changeView}
+                />
+              </div>
+              <div data-slot="cal-head-acts">
+                <button type="button" data-slot="cal-today" onClick={showToday}>
+                  Today
+                </button>
+                <button type="button" data-slot="cal-close" onClick={onClose}>
+                  Close
+                </button>
+              </div>
             </div>
-            <div data-slot="sec-panel">
+            {view === "week" ? (
+              <WeekOverview
+                week={week}
+                first={`${firstMonth}-01`}
+                last={addDays(`${addMonths(months.at(-1)!, 1)}-01`, -1)}
+                selected={selected}
+                today={today}
+                tasks={tasks}
+                projects={projects}
+                inPanel
+                onWeek={setWeek}
+                onPick={onPick}
+              />
+            ) : (
               <div data-slot="cal-months">
-                <div ref={boxRef} data-slot="cal-scroll" onScroll={queueSync}>
-                  {months.map((m) => (
-                    <MonthBlock
-                      key={m}
-                      month={m}
-                      drawn={shown.has(m)}
-                      today={today}
-                      shownDay={monthOf(shownDay) === m ? shownDay : null}
-                      photoMap={photoMap}
-                      onTap={tapDay}
-                    />
-                  ))}
+                <div data-slot="cal-months-col">
+                  <div data-slot="cal-wd" aria-hidden="true">
+                    {WEEKDAYS_SHORT.map((w) => (
+                      <span key={w}>{w[0]}</span>
+                    ))}
+                  </div>
+                  <div ref={boxRef} data-slot="cal-scroll" onScroll={queueSync}>
+                    {months.map((m) => (
+                      <MonthBlock
+                        key={m}
+                        month={m}
+                        drawn={shown.has(m)}
+                        today={today}
+                        shownDay={monthOf(shownDay) === m ? shownDay : null}
+                        photoMap={photoMap}
+                        onTap={tapDay}
+                      />
+                    ))}
+                  </div>
                 </div>
                 <DayPreview
                   day={shownDay}
@@ -382,7 +410,78 @@ function CalendarPanel({
                   onPhoto={onPhoto}
                 />
               </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <div data-slot="cal-head">
+              <h1>Calendar</h1>
+              <button type="button" data-slot="cal-today" onClick={showToday}>
+                Today
+              </button>
+              <button type="button" data-slot="cal-close" onClick={onClose}>
+                Close
+              </button>
             </div>
+            <div data-slot="cal-view">
+              <Segmented
+                label="View"
+                options={[
+                  { value: "week", label: "Week" },
+                  { value: "month", label: "Month" },
+                ]}
+                value={view}
+                onChange={changeView}
+              />
+            </div>
+            {view === "week" ? (
+              <WeekOverview
+                week={week}
+                first={`${firstMonth}-01`}
+                last={addDays(`${addMonths(months.at(-1)!, 1)}-01`, -1)}
+                selected={selected}
+                today={today}
+                tasks={tasks}
+                projects={projects}
+                onWeek={setWeek}
+                onPick={onPick}
+              />
+            ) : (
+              <>
+                <div data-slot="cal-wd" aria-hidden="true">
+                  {WEEKDAYS_SHORT.map((w) => (
+                    <span key={w}>{w[0]}</span>
+                  ))}
+                </div>
+                <div data-slot="sec-panel">
+                  <div data-slot="cal-months">
+                    <div ref={boxRef} data-slot="cal-scroll" onScroll={queueSync}>
+                      {months.map((m) => (
+                        <MonthBlock
+                          key={m}
+                          month={m}
+                          drawn={shown.has(m)}
+                          today={today}
+                          shownDay={monthOf(shownDay) === m ? shownDay : null}
+                          photoMap={photoMap}
+                          onTap={tapDay}
+                        />
+                      ))}
+                    </div>
+                    <DayPreview
+                      day={shownDay}
+                      today={today}
+                      tasks={tasks}
+                      projects={projects}
+                      photoMap={photoMap}
+                      onStep={stepTo}
+                      onOpen={onPick}
+                      onPhoto={onPhoto}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
           </>
         )}
       </div>

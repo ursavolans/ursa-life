@@ -47,25 +47,112 @@
     [data-slot="panel-end"] {
       display: none;
     }
+    /* Secondary screens: header moves inside the top of sec-panel so the sky stays free for the
+       persistent Today header (#889). Any pre-hydration sibling header stays hidden. */
+    [data-sec-page] > :is([data-slot="sec-head"], [data-slot="habits-bar"]) {
+      display: none;
+    }
+    [data-main]:not([data-main="today"]) [data-slot="sky"] {
+      display: none;
+      background: none;
+    }
     [data-sec-page] > [data-slot="sec-panel"] {
+      display: flex;
+      flex-direction: column;
       inset: var(--ls-top) var(--ls-side) var(--ls-foot) calc(var(--ls-side) + var(--ls-work-x));
       padding-bottom: var(--ls-shelf);
       -webkit-backdrop-filter: var(--main-blur);
       backdrop-filter: var(--main-blur);
     }
-    [data-sec-page] > [data-slot="sec-head"] {
-      top: calc(var(--ls-top) - var(--btn-l) - var(--sp-4));
-      left: calc(var(--ls-side) + var(--ls-work-x));
-      right: var(--ls-side);
+    [data-sec-page] > [data-slot="sec-panel"] > [data-slot="sec-scroll"] {
+      flex: 1;
+      height: auto;
+      min-height: 0;
     }
-    /* All habits: Back, title, grouping and + in one line over the surface */
-    [data-slot="habits-bar"] {
-      top: calc(var(--ls-top) - var(--btn-l) - var(--sp-4));
-      left: calc(var(--ls-side) + var(--ls-work-x) + var(--btn-l) + var(--sp-4));
-      right: calc(var(--ls-side) + var(--btn-l) + var(--sp-4));
+    [data-sec-page] > [data-slot="sec-panel"] > [data-slot="sec-head"] {
+      position: relative;
+      top: auto;
+      right: auto;
+      left: auto;
+      flex: none;
+      justify-content: flex-start;
+      gap: var(--sp-6);
+      min-height: var(--btn-l);
+      padding: var(--sp-4) var(--sp-8);
+      border-bottom: 1px solid var(--ls-rule);
+    }
+    :is([data-sec-page="project"], [data-sec-page="sphere"])
+      > [data-slot="sec-panel"]
+      > [data-slot="sec-head"] {
+      justify-content: space-between;
+      padding-block: var(--sp-3);
+    }
+    :is([data-sec-page="project"], [data-sec-page="sphere"])
+      > [data-slot="sec-panel"]
+      > [data-slot="sec-head"]
+      [data-slot="round"] {
+      border: 0;
+      background: none;
+      color: var(--ink2);
+    }
+    [data-sec-page="project"]
+      > [data-slot="sec-panel"]
+      > [data-slot="sec-head"]
+      [data-slot="pj-head-acts"]
+      [data-slot="round"][aria-pressed="true"] {
+      color: var(--accent);
+    }
+    [data-sec-page="habits"] > [data-slot="sec-panel"] > [data-slot="sec-head"] h1 {
+      margin: 0 auto 0 0;
+      font-family: var(--font-display);
+      font-size: var(--fs-notes);
+      font-weight: var(--hero-weight);
+      letter-spacing: -0.013em;
+      line-height: var(--notes-title-line);
+      white-space: nowrap;
+    }
+    [data-sec-page="search"] > [data-slot="sec-panel"] [data-slot="search-form"] {
+      margin-right: 0;
     }
     [data-main] [data-slot="sky"] {
       --mn-gear-right: var(--ls-side);
+    }
+    /* In-panel header for Projects, Spheres and Menu (#889) */
+    [data-slot="ls-panel-head"] {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-7);
+      min-height: var(--btn-l);
+      padding: var(--sp-4) var(--sp-8);
+      border-bottom: 1px solid var(--ls-rule);
+    }
+    [data-main="projects"] [data-slot="ls-panel-head"] {
+      padding-top: var(--sp-2);
+    }
+    [data-main="menu"] [data-slot="ls-panel-head"] {
+      margin-bottom: var(--sp-6);
+      padding: 0 0 var(--sp-4);
+    }
+    [data-slot="ls-panel-head"] h1 {
+      position: static;
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--fs-title);
+      font-weight: var(--hero-weight);
+      letter-spacing: var(--tracking-title);
+      line-height: 1.2;
+      color: var(--main-title);
+      text-shadow: none;
+      pointer-events: auto;
+    }
+    [data-slot="ls-panel-head"] [data-slot="years"] {
+      position: static;
+      max-width: none;
+    }
+    [data-slot="ls-panel-head"] [data-slot="sphere-period"] {
+      position: static;
     }
     /* Menu gets the same surface. It is a sibling of the tiles, not their parent: inside glass their own
        glass would have nothing to blur */
@@ -110,8 +197,51 @@
       animation: ls-enter 0.25s ease;
     }
 
-    /* ── Header of Today: title over the list, the summary of the day, the week, then the gear ── */
-    [data-main] h1,
+    /* ── Persistent Today header across all routes (#889): title over the list, day summary, week, gear ── */
+    [data-slot="ls-head"] {
+      position: fixed;
+      z-index: 7;
+      top: env(safe-area-inset-top);
+      right: 0;
+      left: 0;
+      height: var(--ls-top);
+      --mn-gear-right: var(--ls-side);
+      pointer-events: none;
+    }
+    [data-slot="ls-head"] > * {
+      margin: 0;
+      pointer-events: auto;
+    }
+    [data-slot="ls-head"] [data-slot="today-head"] {
+      pointer-events: none;
+    }
+    [data-slot="ls-head"] [data-slot="today-head"] > * {
+      pointer-events: auto;
+    }
+    [data-slot="ls-head"] [data-slot="today-title"] {
+      position: absolute;
+      top: var(--title-y-today);
+      left: calc(var(--ls-side) + var(--sp-2));
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-display);
+      font-size: var(--fs-today);
+      font-weight: var(--hero-weight);
+      letter-spacing: -0.017em;
+      line-height: 1.05;
+      white-space: nowrap;
+      color: var(--main-title);
+      text-shadow: var(--head-sh);
+    }
+    [data-slot="ls-head"] h1[data-slot="today-title"] {
+      pointer-events: none;
+    }
+    [data-slot="ls-head"] [data-slot="today-head"] [data-slot="round"] {
+      position: absolute;
+      top: var(--mn-gear-top);
+      right: var(--mn-gear-right);
+    }
+    [data-main="today"] h1,
     [data-slot="date-btn"] {
       left: calc(var(--ls-side) + var(--sp-2));
     }
@@ -222,8 +352,8 @@
       color: var(--ls-late);
     }
 
-    /* ── Summary of the day in the header of Today: photo, mood and energy, then the time ── */
-    [data-slot="sky"] > [data-slot="day-summary"] {
+    /* ── Summary of the day in the persistent Today header (#859, #889): photo, mood and energy, time ── */
+    [data-slot="ls-head"] > [data-slot="day-summary"] {
       position: absolute;
       top: var(--ls-sum-y);
       right: var(--ls-sum-right);
@@ -235,22 +365,22 @@
       max-width: var(--ls-sum-w);
       padding: 0;
     }
-    [data-slot="sky"] > [data-slot="day-summary"] > h2 {
+    [data-slot="ls-head"] > [data-slot="day-summary"] > h2 {
       display: none;
     }
-    [data-slot="sky"] [data-slot="sum-top"] {
+    [data-slot="ls-head"] [data-slot="sum-top"] {
       position: static;
       min-width: 0;
       max-width: none;
     }
-    [data-slot="sky"] [data-slot="sum-mood"] {
+    [data-slot="ls-head"] [data-slot="sum-mood"] {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     /* Without the dashed outline of the slots (owner, 1 Jan 2027). One under another, so that the line of
-       facts appears under them and moves nothing */
-    [data-slot="sky"] [data-slot="sum-state"] > [data-slot="sum-slot"] {
+       facts appears under them and moves nothing; softer top lift keeps + Mood clear of the viewport top (#889) */
+    [data-slot="ls-head"] [data-slot="sum-state"] > [data-slot="sum-slot"] {
       height: auto;
       padding: 0;
       border: 0;
@@ -258,16 +388,16 @@
       box-shadow: none;
       line-height: var(--sum-slot-h);
     }
-    [data-slot="sky"] [data-slot="sum-state"] > [data-slot="sum-slot"]:first-child {
-      margin-top: var(--sum-cap-lift);
+    [data-slot="ls-head"] [data-slot="sum-state"] > [data-slot="sum-slot"]:first-child {
+      margin-top: var(--ls-sum-slot-lift);
     }
-    [data-slot="sky"] [data-slot="sum-main"] {
+    [data-slot="ls-head"] [data-slot="sum-main"] {
       position: relative;
       width: auto;
       min-width: 0;
     }
     /* One line of 44: beside a long total the word "tracked" has no room, goes to the next line and is cut */
-    [data-slot="sky"] [data-slot="sum-total"] {
+    [data-slot="ls-head"] [data-slot="sum-total"] {
       flex-wrap: wrap;
       height: var(--btn-l);
       padding-right: var(--sp-9);
@@ -275,17 +405,17 @@
       line-height: var(--btn-l);
       white-space: nowrap;
     }
-    [data-slot="sky"] [data-slot="sum-total"] svg {
+    [data-slot="ls-head"] [data-slot="sum-total"] svg {
       position: absolute;
       top: calc(50% - var(--sp-4));
       right: 0;
       color: var(--date-chev);
     }
-    [data-slot="sky"] [data-slot="sum-total"][aria-expanded="true"] svg {
+    [data-slot="ls-head"] [data-slot="sum-total"][aria-expanded="true"] svg {
       transform: rotate(180deg);
     }
     /* The bar of light belongs to the same touch area */
-    [data-slot="sky"] [data-slot="sum-light"] {
+    [data-slot="ls-head"] [data-slot="sum-light"] {
       margin: 0;
       pointer-events: none;
     }
@@ -886,14 +1016,12 @@
       background: none;
     }
 
-    /* ── Calendar: in the place of Today on the surface, its header in the place of the day strip ── */
-    [data-slot="today-screen"][data-cal] {
+    /* ── Calendar: on the working surface under the shared Today header, own controls inside the panel ── */
+    html[data-cal-open] [data-slot="app"] {
       visibility: hidden;
-      transform: none;
-      transition: none;
-      will-change: auto;
+      pointer-events: none;
     }
-    /* Only its own parts take touches: the list and the bottom bar stay in use */
+    /* Only its own parts take touches: the shared header, the list and the bottom bar stay in use */
     [data-slot="cal"] {
       inset: 0;
       overflow: visible;
@@ -909,64 +1037,87 @@
     [data-slot="cal-col"] > * {
       pointer-events: auto;
     }
-    [data-slot="cal-col"] > [data-slot="cal-head"] {
-      top: calc(env(safe-area-inset-top) + var(--title-y-today));
-      right: calc(var(--ls-side) - var(--cal-word-px));
-      left: calc(var(--ls-side) + var(--sp-2));
-      pointer-events: none;
-    }
-    [data-slot="cal-head"] button {
-      pointer-events: auto;
-    }
-    [data-slot="cal-head"] h1 {
-      font-size: var(--fs-today);
-      letter-spacing: -0.017em;
-      line-height: 1.05;
-      text-shadow: var(--title-sh);
-    }
-    [data-slot="cal-view"] {
-      top: calc(env(safe-area-inset-top) + var(--title-y-today));
-      right: auto;
-      left: calc(var(--ls-side) + var(--ls-work-x));
-      width: var(--ls-view-w);
-    }
-    [data-slot="cal-col"] > [data-slot="sec-panel"],
-    [data-slot="cal-col"] > [data-slot="wk-nav"] + [data-slot="sec-panel"] {
+    [data-slot="cal-col"] > [data-slot="sec-panel"] {
+      display: flex;
+      flex-direction: column;
       inset: var(--ls-y) var(--ls-side) var(--ls-foot) calc(var(--ls-side) + var(--ls-work-x));
       padding-bottom: var(--ls-shelf);
       background: var(--grain), var(--ls-panel-veil), var(--sec-panel);
       -webkit-backdrop-filter: var(--main-blur);
       backdrop-filter: var(--main-blur);
     }
+    [data-slot="cal-panel-head"] {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: var(--sp-6);
+      min-height: var(--btn-l);
+      padding: var(--sp-4) var(--sp-8);
+      border-bottom: 1px solid var(--ls-rule);
+    }
+    [data-slot="cal-panel-head"] h1 {
+      margin: 0 auto 0 0;
+      font-family: var(--font-display);
+      font-size: var(--fs-title);
+      font-weight: var(--hero-weight);
+      letter-spacing: var(--tracking-title);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    [data-slot="cal-panel-head"] [data-slot="cal-view"] {
+      position: static;
+      width: var(--ls-view-w);
+    }
+    [data-slot="cal-head-acts"] {
+      display: flex;
+      flex: none;
+      align-items: center;
+      margin-left: auto;
+      margin-right: calc(-1 * var(--cal-word-px));
+    }
+    [data-slot="cal-head-acts"] button {
+      height: var(--btn-l);
+      padding: 0 var(--cal-word-px);
+      font-size: var(--fs-body);
+      color: var(--ink2);
+    }
+    [data-slot="cal-head-acts"] [data-slot="cal-today"] {
+      font-weight: 500;
+      color: var(--accent);
+    }
     /* The panel stays, only what lies in it appears */
     :is(
-      [data-slot="cal-head"],
+      [data-slot="cal-panel-head"],
       [data-slot="cal-months"],
       [data-slot="wk-scroll"],
-      [data-slot="cal-wd"],
       [data-slot="wk-nav"]
     ) {
       animation: ls-enter 0.25s ease;
     }
 
     /* Month: the months on the left, the preview of a day as a column on the right */
-    [data-slot="cal-wd"] {
-      z-index: 1;
-      top: calc(var(--ls-y) + var(--sp-7));
-      right: auto;
-      left: calc(var(--ls-side) + var(--ls-work-x));
-      width: var(--ls-months-w);
-      padding: 0 var(--sp-8);
-    }
     [data-slot="cal-months"] {
+      flex: 1;
+      min-height: 0;
       flex-direction: row;
     }
-    /* A scrolled month ends under the initials, and its fade does not reach a name at the top */
-    [data-slot="cal-months"] > [data-slot="cal-scroll"] {
+    [data-slot="cal-months-col"] {
+      display: flex;
       flex: none;
+      flex-direction: column;
       width: var(--ls-months-w);
-      height: calc(100% - var(--sp-10));
-      margin-top: var(--sp-10);
+      min-height: 0;
+    }
+    [data-slot="cal-months-col"] > [data-slot="cal-wd"] {
+      position: static;
+      flex: none;
+      padding: var(--sp-5) var(--sp-8) var(--sp-2);
+    }
+    /* A scrolled month ends under the initials, and its fade does not reach a name at the top */
+    [data-slot="cal-months-col"] > [data-slot="cal-scroll"] {
+      flex: 1;
+      height: auto;
+      min-height: 0;
     }
     [data-slot="cal-grid"] {
       padding: 0 var(--sp-8);
@@ -1006,22 +1157,23 @@
     }
 
     /* Week: Monday to Thursday, then Friday to Sunday, each card as wide as on the phone */
-    [data-slot="wk-nav"] {
-      z-index: 1;
-      top: calc(var(--ls-y) + var(--sp-3));
-      right: calc(var(--ls-side) + var(--sp-3));
-      left: calc(var(--ls-side) + var(--ls-work-x) + var(--sp-3));
+    [data-slot="cal-col"] [data-slot="wk-nav"] {
+      position: static;
+      flex: none;
+      padding: var(--sp-2) var(--sp-3) 0;
     }
-    [data-slot="wk-scroll"] {
+    [data-slot="cal-col"] [data-slot="wk-scroll"] {
+      flex: 1;
+      min-height: 0;
       display: grid;
       grid-template-rows: repeat(4, auto);
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-auto-flow: column;
       align-content: start;
       gap: var(--sp-4) var(--sp-6);
-      height: calc(100% - var(--btn-l) + var(--sp-4));
-      margin-top: calc(var(--btn-l) - var(--sp-4));
-      padding: var(--sp-7) var(--sp-8) var(--sp-4);
+      height: auto;
+      margin-top: 0;
+      padding: var(--sp-4) var(--sp-8) var(--sp-4);
     }
 
     /* The chosen habit stays in reach as the list moves. */
@@ -1190,11 +1342,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    /* The title of Calendar stands over the surface here, so its switch moves to the words at the right */
-    [data-slot="cal-view"] {
-      right: var(--ls-view-right);
-      left: auto;
-    }
   }
 }
 
@@ -1283,7 +1430,6 @@
     [data-main]:not([data-main="today"]) [data-slot="panel"],
     [data-main="menu"]::after,
     [data-slot="cal-col"] > [data-slot="sec-panel"],
-    [data-slot="cal-col"] > [data-slot="wk-nav"] + [data-slot="sec-panel"],
     [data-sec-page] > [data-slot="sec-panel"] {
       background: var(--frost-fallback-panel);
       -webkit-backdrop-filter: none;

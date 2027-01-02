@@ -13,18 +13,28 @@ export function TodayHeader({
   calendarOpen,
   onOpenCalendar,
   onOpenSettings,
+  onOpenToday,
 }: {
   selected: Day;
   today: Day;
   calendarOpen: boolean;
   onOpenCalendar: () => void;
   onOpenSettings: () => void;
+  /** On large screens away from Today: renders the day title as a button that navigates to Today. */
+  onOpenToday?: () => void;
 }) {
+  const title = dayTitle(selected, today);
   const date = dayDateLine(selected);
 
   return (
     <div data-slot="today-head">
-      <h1>{dayTitle(selected, today)}</h1>
+      {onOpenToday ? (
+        <button type="button" data-slot="today-title" onClick={onOpenToday}>
+          {title}
+        </button>
+      ) : (
+        <h1 data-slot="today-title">{title}</h1>
+      )}
       <button
         type="button"
         data-slot="date-btn"
