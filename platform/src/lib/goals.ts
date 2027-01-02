@@ -17,6 +17,7 @@ export type GoalLike = {
   status: GoalStatus;
   closedAt: Date | string | null;
   projectIds: string[];
+  habitIds: string[];
   sphereIds: string[];
   order: number | null;
   createdAt: Date | string;
@@ -26,6 +27,12 @@ type LinkedProject = {
   id: string;
   title: string;
   status?: string | null;
+  deletedAt?: Date | string | null;
+};
+type LinkedHabit = {
+  id: string;
+  title: string;
+  archived?: boolean | null;
   deletedAt?: Date | string | null;
 };
 
@@ -106,6 +113,58 @@ export function goalProjectsText(projects: readonly LinkedProject[]): string {
   const done = projects.filter((p) => statusOf(p as never) === "done").length;
   const count = `${projects.length} ${projects.length === 1 ? "project" : "projects"}`;
   return done ? `${count} · ${done} completed` : count;
+}
+
+/** The habits that support a goal, without the deleted ones. */
+export function goalHabits<T extends LinkedHabit>(
+  goal: Pick<GoalLike, "habitIds">,
+  habits: readonly T[],
+): T[] {
+  return goal.habitIds.flatMap((id) => habits.find((h) => h.id === id && !h.deletedAt) ?? []);
+}
+
+/** The goals a habit supports, whatever their year; the latest year first. */
+export function goalsOfHabit<T extends GoalLike>(goals: readonly T[], habitId: string): T[] {
+  return goals
+    .filter((g) => !g.deletedAt && g.habitIds.includes(habitId))
+    .sort((a, b) => goalYear(b) - goalYear(a) || (a.order ?? 0) - (b.order ?? 0));
+}
+
+/** Summary of linked projects and habits for a goal row; "No project yet" when neither exists. */
+export function goalLinksText(
+  projects: readonly LinkedProject[],
+  habits: readonly LinkedHabit[],
+): string {
+  if (!projects.length && !habits.length) return "No project yet";
+  const habitText = habits.length
+    ? `${habits.length} ${habits.length === 1 ? "habit" : "habits"}`
+    : "";
+  return [projects.length ? goalProjectsText(projects) : "", habitText].filter(Boolean).join(" · ");
+}
+
+/**
+ * Patches to save on live goals when linking a habit to `selectedGoalIds`: adds `habitId` to newly
+ * selected goals and removes it from unselected ones, preserving unrelated IDs (including deleted
+ * habits so Undo restores their link).
+ */
+export function habitGoalChanges<T extends Pick<GoalLike, "id" | "habitIds" | "deletedAt">>(
+  goals: readonly T[],
+  habitId: string,
+  selectedGoalIds: readonly string[],
+): { id: string; habitIds: string[] }[] {
+  const wanted = new Set(selectedGoalIds);
+  const changes: { id: string; habitIds: string[] }[] = [];
+  for (const g of goals) {
+    if (g.deletedAt) continue;
+    const has = g.habitIds.includes(habitId);
+    const want = wanted.has(g.id);
+    if (want && !has) {
+      changes.push({ id: g.id, habitIds: [...g.habitIds, habitId] });
+    } else if (!want && has) {
+      changes.push({ id: g.id, habitIds: g.habitIds.filter((id) => id !== habitId) });
+    }
+  }
+  return changes;
 }
 
 /** "Reached · 3 Nov", "Let go · 3 Nov", "Continued into 2028"; nothing for an open goal. */

@@ -310,6 +310,7 @@ export async function loadSnapshot(
         status: r.status,
         closedAt: iso(r.closedAt),
         projectIds: r.projectIds,
+        habitIds: r.habitIds,
         sphereIds: r.sphereIds,
         order: r.order,
       })),
