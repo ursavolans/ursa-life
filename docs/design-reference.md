@@ -559,7 +559,7 @@ One page without tabs (owner, 31 Dec): the left column is the work and its histo
 | Stages | the row of [Stages](#stages) as wide as the right column, or `+ Add stages` in its place. Its list opens as a card at the top of the right column, so the name and `Next step` keep their places (proposed) |
 | Cover | not in the head of a project in progress; its picture stands in the list |
 
-**Columns:** about 60 / 40, gap 28 (433 and 289 at 1180). Both scroll with the surface.
+**Columns:** about 60 / 40, gap 28 (433 and 289 at 1180). The head stands fixed at the top of the panel; inside the left column `History` scrolls independently below `Next step` and `Tasks` (at least 160 tall, shrinking the upper tasks block into its own scroll only when expanded), and the right column scrolls independently (owner, 2 Jan 2027).
 
 | Left column | Geometry |
 | --- | --- |
