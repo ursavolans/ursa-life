@@ -392,14 +392,14 @@ test("Celestial Atlas keeps the phone column", async () => {
 test("Quick add button is centred between Projects and Spheres in the bottom bar (#902)", async () => {
   await open("/", LANDSCAPE);
   const nav = page.locator('[data-slot="nav"]');
-  const projects = (await nav.getByRole("link", { name: "Projects" }).boundingBox())!;
-  const spheres = (await nav.getByRole("link", { name: "Spheres" }).boundingBox())!;
+  const projects = (await nav.getByRole("link", { name: copy.nav.projects }).boundingBox())!;
+  const spheres = (await nav.getByRole("link", { name: copy.nav.spheres }).boundingBox())!;
   const plus = (await page.locator('[data-slot="quick-launch"]').boundingBox())!;
   expect(plus.x).toBeGreaterThan(projects.x + projects.width);
   expect(plus.x + plus.width).toBeLessThan(spheres.x);
   // Phone keeps "+" at the right end of the bar after Menu
   await open("/", { width: 390, height: 844 });
-  const menuPhone = (await nav.getByRole("link", { name: "Menu" }).boundingBox())!;
+  const menuPhone = (await nav.getByRole("link", { name: copy.nav.menu }).boundingBox())!;
   const plusPhone = (await page.locator('[data-slot="quick-launch"]').boundingBox())!;
   expect(plusPhone.x).toBeGreaterThan(menuPhone.x + menuPhone.width);
 }, 60_000);
