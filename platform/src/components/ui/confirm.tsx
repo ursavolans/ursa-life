@@ -1,11 +1,12 @@
-// Confirmation bottom sheet replacing window.confirm, like:
+// Confirmation window replacing window.confirm (#900), like:
 //   if (await confirm({ title: "Delete note?", text: "…", yes: "Delete", danger: true })) …
-// "Cancel", a tap outside, Escape and a pull down all answer no.
-// It may open above a sheet: Cancel returns to it.
+// "Cancel", a tap outside and Escape all answer no.
+// It may open above a sheet or window: Cancel returns to it.
 import { Dialog } from "radix-ui";
 import { useId, useSyncExternalStore } from "react";
 import { Button } from "./button";
-import { SheetFrame } from "./sheet";
+import { SheetBody } from "./sheet";
+import { WindowFrame } from "./window";
 
 type Ask = {
   title: string;
@@ -39,7 +40,7 @@ export function confirm(ask: Ask): Promise<boolean> {
 function done(yes: boolean) {
   const r = resolve;
   resolve = null;
-  // Keep text visible while the sheet animates out
+  // Keep text visible while the window animates out
   set({ ...state, open: false });
   r?.(yes);
 }
@@ -59,36 +60,37 @@ export function ConfirmHost() {
   const textId = useId();
   const ask = s.ask;
   return (
-    <SheetFrame
+    <WindowFrame
       open={s.open}
       onOpenChange={(open) => !open && done(false)}
       role="alertdialog"
       onTop
       describedBy={textId}
     >
-      <Dialog.Title asChild>
-        <h3
-          data-grab
-          data-slot="sheet-title"
-          className="mt-0 mb-sp-4 text-sheet leading-[1.25] [overflow-wrap:anywhere]"
+      <SheetBody className="pt-sp-6 pb-sp-8">
+        <Dialog.Title asChild>
+          <h3
+            data-slot="sheet-title"
+            className="mt-0 mb-sp-4 text-sheet leading-[1.25] [overflow-wrap:anywhere]"
+          >
+            {ask?.title}
+          </h3>
+        </Dialog.Title>
+        <Dialog.Description
+          id={textId}
+          className="m-0 text-act leading-[1.4] whitespace-pre-line text-ink2"
         >
-          {ask?.title}
-        </h3>
-      </Dialog.Title>
-      <Dialog.Description
-        id={textId}
-        className="m-0 text-act leading-[1.4] whitespace-pre-line text-ink2"
-      >
-        {ask?.text}
-      </Dialog.Description>
-      <div className="mt-sp-8 flex gap-sp-5">
-        <Button variant="ghost" onClick={() => done(false)}>
-          {ask?.no ?? "Cancel"}
-        </Button>
-        <Button variant={ask?.danger ? "danger" : "primary"} onClick={() => done(true)}>
-          {ask?.yes ?? "Yes"}
-        </Button>
-      </div>
-    </SheetFrame>
+          {ask?.text}
+        </Dialog.Description>
+        <div className="mt-sp-8 flex gap-sp-5">
+          <Button variant="ghost" onClick={() => done(false)}>
+            {ask?.no ?? "Cancel"}
+          </Button>
+          <Button variant={ask?.danger ? "danger" : "primary"} onClick={() => done(true)}>
+            {ask?.yes ?? "Yes"}
+          </Button>
+        </div>
+      </SheetBody>
+    </WindowFrame>
   );
 }

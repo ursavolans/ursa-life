@@ -503,6 +503,51 @@
   [data-slot="habit-step"] + [data-slot="grip"] {
     margin-left: var(--sp-5);
   }
+  [data-slot="habit-thumbs"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: var(--step-h);
+    padding: 0 var(--sp-1);
+    border: 1px solid var(--seg-edge);
+    border-radius: var(--r-pill);
+    background: var(--seg-track);
+  }
+  [data-slot="habit-thumbs"] button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--btn-l);
+    height: var(--btn-l);
+    margin-block: calc((var(--step-h) - var(--btn-l)) / 2);
+    padding: 0;
+    color: var(--ink3);
+  }
+  [data-slot="habit-thumbs"] button > i {
+    display: grid;
+    place-items: center;
+    width: var(--btn-m);
+    height: var(--step-btn);
+    border-radius: var(--r-pill);
+    transition:
+      background-color 0.18s,
+      color 0.18s,
+      scale 0.14s var(--press);
+  }
+  [data-slot="habit-thumbs"] button:active > i {
+    scale: var(--press-scale);
+  }
+  [data-slot="habit-thumbs"] [data-thumb="up"][aria-pressed="true"] > i {
+    background: var(--hc);
+    color: var(--habit-on);
+  }
+  [data-slot="habit-thumbs"] [data-thumb="down"][aria-pressed="true"] > i {
+    background: var(--seg-on);
+    color: var(--warn);
+  }
+  [data-slot="habit-thumbs"] + [data-slot="grip"] {
+    margin-left: var(--sp-5);
+  }
 
   /* ── The way into Inbox at the end of the day (#706) ────────────────── */
   :is([data-slot="from-inbox"], [data-slot="habits-end"], [data-slot="habits-end"] a) {
@@ -589,7 +634,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :is([data-slot="ring"], [data-slot="habit-box"]) i,
+    :is([data-slot="ring"], [data-slot="habit-box"], [data-slot="habit-thumbs"] button) i,
     [data-slot="habit-step"],
     [data-slot="tnote-fold"] {
       transition: none;

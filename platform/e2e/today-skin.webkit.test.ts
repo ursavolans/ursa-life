@@ -529,7 +529,7 @@ test("Celestial Atlas shows the Bear over the night coast instead", async () => 
   const todayVisuals = await page.evaluate(() => {
     const selDay = getComputedStyle(document.querySelector('[data-slot="sky"] .day.sel b')!);
     const taskOpen = document.querySelector('[data-slot="twrap"]:not(.done) [data-slot="ring"] i');
-    const habitBox = document.querySelector('[data-slot="habit-box"] i');
+    const habitThumbs = document.querySelector('[data-slot="habit-thumbs"]');
     const rim = document.querySelector('[data-slot="dial"] [data-ring="rim"]')!;
     const dialCase = document.querySelector('[data-slot="dial"] [data-ring="case"]')!;
     const star = document.querySelector('[data-slot="dial"] [data-ring="star"]');
@@ -540,7 +540,7 @@ test("Celestial Atlas shows the Bear over the night coast instead", async () => 
       selSh: selDay.boxShadow,
       selWeight: selDay.fontWeight,
       taskSh: taskOpen ? getComputedStyle(taskOpen).boxShadow : null,
-      habitSh: habitBox ? getComputedStyle(habitBox).boxShadow : null,
+      habitSh: habitThumbs ? getComputedStyle(habitThumbs).boxShadow : null,
       rimWidth: getComputedStyle(rim).strokeWidth,
       caseFilter: getComputedStyle(dialCase).filter,
       hasStar: !!star,

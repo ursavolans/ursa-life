@@ -117,45 +117,61 @@ export function pressedOn(sheet: HTMLElement | null, e: PointerEvent) {
 /**
  * @returns `shown`: render the sheet, also while it leaves; `ref` for the sheet and `backdrop` for
  * its backdrop. Both are drawn by the caller, with `forceMount` for Radix.
+ * When `enabled` is false (centered floating windows on large screens, #900), no bottom-sheet
+ * slide or drag-to-dismiss gesture is attached.
  */
-export function useSheetMove(open: boolean, onClose: () => void) {
+export function useSheetMove(open: boolean, onClose: () => void, enabled = true) {
   const [shown, setShown] = useState(open);
-  if (open && !shown) setShown(true);
+  if (enabled && open && !shown) setShown(true);
+  if (!enabled && shown !== open) setShown(open);
   const [sheet, setSheet] = useState<HTMLElement | null>(null);
+  const sheetRef = useRef<HTMLElement | null>(null);
   const backdropRef = useRef<HTMLElement | null>(null);
   const moverRef = useRef<Mover | null>(null);
   /** Speed of the finger that closed the sheet */
   const thrown = useRef(0);
 
   useLayoutEffect(() => {
-    if (!sheet) return;
-    const m = mover(sheet, () => backdropRef.current);
+    const el = sheetRef.current;
+    if (!sheet || !el) return;
+    if (!enabled) {
+      el.style.transform = "";
+      if (backdropRef.current) backdropRef.current.style.opacity = "";
+      return;
+    }
+    const m = mover(el, () => backdropRef.current);
     moverRef.current = m;
     m.hide();
     return () => {
       m.halt();
       moverRef.current = null;
+      el.style.transform = "";
+      if (backdropRef.current) backdropRef.current.style.opacity = "";
     };
-  }, [sheet]);
+  }, [sheet, enabled]);
 
   useLayoutEffect(() => {
     const m = moverRef.current;
-    if (!sheet || !m) return;
+    if (!sheet || !m || !enabled) return;
     if (open) return m.come();
     const speed = thrown.current;
     thrown.current = 0;
     m.leave(speed, () => setShown(false));
-  }, [sheet, open]);
+  }, [sheet, open, enabled]);
 
-  usePull(sheet, open, moverRef, (speed) => {
+  usePull(sheet, open, enabled, moverRef, (speed) => {
     thrown.current = speed;
     onClose();
   });
 
+  const ref: RefCallback<HTMLElement> = useCallback((el) => {
+    sheetRef.current = el;
+    setSheet(el);
+  }, []);
   const backdrop: RefCallback<HTMLElement> = useCallback((el) => {
     backdropRef.current = el;
   }, []);
-  return { shown, sheet, ref: setSheet, backdrop };
+  return { shown: enabled ? shown : open, sheet, ref, backdrop };
 }
 
 /**
@@ -165,6 +181,7 @@ export function useSheetMove(open: boolean, onClose: () => void) {
 function usePull(
   sh: HTMLElement | null,
   open: boolean,
+  enabled: boolean,
   moverRef: { readonly current: Mover | null },
   onClose: (speed: number) => void,
 ) {
@@ -175,7 +192,7 @@ function usePull(
   });
 
   useEffect(() => {
-    if (!sh) return;
+    if (!sh || !enabled) return;
     let y0: number | null = null;
     // The body when the gesture began inside it
     let scroller: Element | null = null;
@@ -273,5 +290,5 @@ function usePull(
       sh.removeEventListener("pointermove", onPointerMove);
       sh.removeEventListener("pointerup", onPointerUp);
     };
-  }, [sh, moverRef]);
+  }, [sh, enabled, moverRef]);
 }
