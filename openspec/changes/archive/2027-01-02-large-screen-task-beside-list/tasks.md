@@ -18,4 +18,4 @@ Fixtures are fictitious. Screen tests run in WebKit with touch at 1180 × 820, 8
 
 - [x] 3.1 Update `e2e/large-screen-today.webkit.test.ts` and add `e2e/large-screen-tasks.webkit.test.ts` covering landscape, portrait, inline edit/cancel/save, draft retention, delete fallback, empty day, `All` sheet, and 390 px phone sheet
 - [x] 3.2 Update `docs/design-spec.md` 2.4, `docs/design-reference.md`, and `AGENTS.md`
-- [ ] 3.3 Run WebKit E2E tests and visual acceptance checks at 1180 × 820, 820 × 1180 and 390 px before archiving
+- [x] 3.3 Run WebKit E2E tests and visual acceptance checks at 1180 × 820, 820 × 1180 and 390 px before archiving
