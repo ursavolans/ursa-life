@@ -116,11 +116,11 @@ test("tasks, history, vision, note and links stand on one page; a narrow window 
     expect((await page().locator(part).boundingBox())!.width).toBeCloseTo(work.width, 0);
   for (const part of ['[data-slot="pj-text"]', "[data-pinned]", '[data-slot="pl-row"]'])
     expect((await page().locator(part).boundingBox())!.x).toBeGreaterThanOrEqual(side.x);
-  const tasksBox = (await page().locator('[data-slot="pj-tasks"]').boundingBox())!;
+  const upperBox = (await page().locator('[data-slot="pj-upper"]').boundingBox())!;
   const historyEl = page().locator('[data-slot="pj-history"]');
   const historyBox = (await historyEl.boundingBox())!;
   expect(await historyEl.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("1px");
-  expect(Math.round(historyBox.y - tasksBox.y - tasksBox.height)).toBeGreaterThanOrEqual(16);
+  expect(Math.round(historyBox.y - upperBox.y - upperBox.height)).toBeGreaterThanOrEqual(16);
   const sideBorders = await page()
     .locator('[data-slot="pj-side"] > :not([data-slot="stages-at"])')
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).borderTopWidth));
@@ -296,6 +296,33 @@ test("the pinned note is told once, and the jumps stay on the page", async () =>
   await inView(day);
   expect(await lit(day)).toBe(0);
   await app.page.emulateMedia({ reducedMotion: null });
+}, 60_000);
+
+test("History scrolls independently while the project head, tasks and right column stay in place (#905)", async () => {
+  await open();
+  const list = page().locator('[data-slot="ph-list"]');
+  const canScroll = await list.evaluate((el) => el.scrollHeight > el.clientHeight);
+  expect(canScroll).toBe(true);
+  const tops = () =>
+    page().evaluate((el) => {
+      const y = (s: string) => Math.round(el.querySelector(s)!.getBoundingClientRect().top);
+      return {
+        head: y('[data-slot="pj-top"]'),
+        upper: y('[data-slot="pj-upper"]'),
+        histHead: y('[data-slot="pj-history"]'),
+        side: y('[data-slot="pj-side"]'),
+      };
+    });
+  const before = await tops();
+  await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const afterScroll = await list.evaluate((el) => el.scrollTop);
+  expect(afterScroll).toBeGreaterThan(0);
+  expect(await tops()).toEqual(before);
+  await button(words.history.latest).tap();
+  await app.page.waitForFunction(
+    () =>
+      (document.querySelector('[data-slot="pj-page"] [data-slot="ph-list"]')?.scrollTop ?? 1) === 0,
+  );
 }, 60_000);
 
 test("a new, a frozen and an ended project say what fits them", async () => {

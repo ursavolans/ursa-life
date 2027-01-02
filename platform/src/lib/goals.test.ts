@@ -1,15 +1,19 @@
 import { expect, test } from "bun:test";
 import {
+  goalHabits,
   type GoalLike,
+  goalLinksText,
   goalNextYear,
   goalOutcome,
   goalProjects,
   goalProjectsText,
   goalProjectText,
   goalsLine,
+  goalsOfHabit,
   goalsOfProject,
   goalsOfYear,
   goalStateIn,
+  habitGoalChanges,
   moveGoalYears,
 } from "./goals";
 
@@ -21,6 +25,7 @@ const goal = (id: string, over: Partial<GoalLike> = {}): GoalLike => ({
   status: "open",
   closedAt: null,
   projectIds: [],
+  habitIds: [],
   sphereIds: [],
   order: null,
   createdAt: "2026-12-30T10:00:00.000Z",
@@ -31,6 +36,12 @@ const project = (id: string, status = "active", deletedAt: string | null = null)
   id,
   title: `Dummy ${id}`,
   status,
+  deletedAt,
+});
+const habit = (id: string, archived = false, deletedAt: string | null = null) => ({
+  id,
+  title: `Dummy habit ${id}`,
+  archived,
   deletedAt,
 });
 
@@ -146,4 +157,39 @@ test("without open goals the board says what became of them", () => {
       0.5,
     ),
   ).toBe("2 reached · 1 continued · 1 let go");
+});
+
+test("linked habits: deleted ones are skipped while archived ones stay; summary covers both", () => {
+  const habits = [habit("h1"), habit("h2", true), habit("h3", false, "2026-12-30")];
+  const linked = goalHabits({ habitIds: ["h2", "h1", "h3", "gone"] }, habits);
+  expect(linked.map((h) => h.id)).toEqual(["h2", "h1"]);
+  expect(goalLinksText([], [])).toBe("No project yet");
+  expect(goalLinksText([project("p1")], [])).toBe("1 project");
+  expect(goalLinksText([], [habit("h1")])).toBe("1 habit");
+  expect(goalLinksText([project("p1", "done")], [habit("h1"), habit("h2")])).toBe(
+    "1 project · 1 completed · 2 habits",
+  );
+});
+
+test("a habit finds its goals, the latest year first", () => {
+  const goals = [
+    goal("old", { years: [2026], habitIds: ["h"] }),
+    goal("new", { habitIds: ["other", "h"] }),
+    goal("deleted", { habitIds: ["h"], deletedAt: "2027-01-01" }),
+    goal("none"),
+  ];
+  expect(goalsOfHabit(goals, "h").map((g) => g.id)).toEqual(["new", "old"]);
+});
+
+test("habitGoalChanges updates only affected goals and keeps deleted habit IDs for Undo", () => {
+  const goals = [
+    goal("keep", { habitIds: ["h", "deleted-h"] }),
+    goal("add", { habitIds: ["deleted-h"] }),
+    goal("remove", { habitIds: ["deleted-h", "h"] }),
+    goal("deleted", { habitIds: ["h"], deletedAt: "2027-01-01" }),
+  ];
+  expect(habitGoalChanges(goals, "h", ["keep", "add"])).toEqual([
+    { id: "add", habitIds: ["deleted-h", "h"] },
+    { id: "remove", habitIds: ["deleted-h"] },
+  ]);
 });
