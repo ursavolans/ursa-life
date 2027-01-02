@@ -4,13 +4,31 @@
 // How it comes, follows the finger and leaves: use-sheet-move.ts.
 // With the keyboard open it stands on the keyboard (use-keyboard.ts).
 import { Dialog } from "radix-ui";
-import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
 import { Icon } from "~/components/icons/icon";
 import { useOffline } from "~/data/use-data";
 import { cn } from "~/lib/utils";
 import { Button, Round } from "./button";
 import { useKeyboard } from "./use-keyboard";
 import { pressedOn, useSheetMove } from "./use-sheet-move";
+
+const InDialog = createContext(false);
+
+/** Marks a Radix Dialog scope so shared form heads use Dialog.Title only inside a dialog (#895). */
+export function DialogScope({ children }: { children: ReactNode }) {
+  return <InDialog.Provider value={true}>{children}</InDialog.Provider>;
+}
+
+export function useInDialog() {
+  return useContext(InDialog);
+}
 
 type SheetProps = {
   open: boolean;
@@ -97,8 +115,8 @@ export function FormHead({
   children,
 }: {
   title: ReactNode;
-  /** Label of the button that closes the form without saving */
-  cancel?: string;
+  /** Label of the button that closes or resets the form without saving; null hides it */
+  cancel?: string | null;
   /** Instead of closing the sheet: forget a draft, or go back to another content */
   onCancel?: () => void;
   /** Label of the button that saves */
@@ -111,29 +129,36 @@ export function FormHead({
   children?: ReactNode;
 }) {
   const offline = useOffline();
+  const inDialog = useInDialog();
   const disabled = blocked || offline;
-  const left = (
-    <button
-      type="button"
-      data-slot="form-cancel"
-      className="h-btn-l text-act text-ink2"
-      onClick={onCancel}
-    >
-      {cancel}
-    </button>
+  const left =
+    cancel === null ? null : (
+      <button
+        type="button"
+        data-slot="form-cancel"
+        className="h-btn-l text-act text-ink2"
+        onClick={onCancel}
+      >
+        {cancel}
+      </button>
+    );
+  const heading = (
+    <h3 data-slot="sheet-title" className="m-0 text-form">
+      {title}
+    </h3>
   );
   return (
     <div
-      data-grab
+      data-grab={inDialog ? "" : undefined}
       data-slot="form-head"
       className="relative flex h-form-head-h flex-none items-center px-sp-8 pb-sp-4"
     >
-      {onCancel ? left : <Dialog.Close asChild>{left}</Dialog.Close>}
-      <Dialog.Title asChild>
-        <h3 data-slot="sheet-title" className="m-0 text-form">
-          {title}
-        </h3>
-      </Dialog.Title>
+      {left === null ? null : onCancel || !inDialog ? (
+        left
+      ) : (
+        <Dialog.Close asChild>{left}</Dialog.Close>
+      )}
+      {inDialog ? <Dialog.Title asChild>{heading}</Dialog.Title> : heading}
       <div className="ml-auto flex items-center gap-sp-2">
         {children}
         {quiet ? (
@@ -255,7 +280,7 @@ export function SheetFrame({
             >
               <i className="h-grab-h w-grab-w rounded-grab bg-grab" />
             </div>
-            {split ? children : <SheetBody>{children}</SheetBody>}
+            <DialogScope>{split ? children : <SheetBody>{children}</SheetBody>}</DialogScope>
           </Dialog.Content>
         </Dialog.Portal>
       ) : null}

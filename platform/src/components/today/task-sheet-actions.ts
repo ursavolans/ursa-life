@@ -66,8 +66,8 @@ export function useTaskSheetActions({
   cloud: { ok: true } | { ok: false; reason: string };
   /** The task comes out of another entry (#694): both are written together */
   turnInto: TurnWrite | null;
-  /** Everything is saved: forget the draft and close. */
-  onDone: () => void;
+  /** Everything is saved: forget the draft and close (or follow a split series inline). */
+  onDone: (savedId?: string) => void;
 }) {
   const qc = useQueryClient();
   const { save, remove } = useRecords("tasks");
@@ -87,7 +87,7 @@ export function useTaskSheetActions({
   };
 
   /** Runs one writing action; the sheet closes only when it says that everything is saved. */
-  const run = async (write: () => Promise<boolean>) => {
+  const run = async (write: () => Promise<string | boolean>) => {
     if (busy) return;
     if (!cloud.ok) {
       setSaveFailed(true);
@@ -98,7 +98,7 @@ export function useTaskSheetActions({
     try {
       const saved = await write();
       await refreshBoard();
-      if (saved) onDone();
+      if (saved) onDone(typeof saved === "string" ? saved : undefined);
     } catch (e) {
       console.error(e);
       setSaveFailed(true);
@@ -167,7 +167,7 @@ export function useTaskSheetActions({
     await setTaskSphereLinks({ data: { taskId: id, sphereIds: form.spheres } });
     await saveSpent(id);
     saveNext(id);
-    return true;
+    return id;
   };
 
   const edit = series
@@ -187,6 +187,7 @@ export function useTaskSheetActions({
     const record = draftOf<"tasks">(task);
     let timeTask = task.id;
     let coming = task.id;
+    let shown: string | boolean = task.id;
 
     if (changed && scope === "once") {
       const d = occurrenceEditDrafts({
@@ -202,6 +203,7 @@ export function useTaskSheetActions({
       });
       if (!(await split(task, d.skip, d.copy, { from: day, to: day }))) return false;
       if (spentDay === day) timeTask = nextId;
+      shown = to === day ? nextId : true;
     } else if (changed) {
       let from = day;
       if (!scope && to === day) {
@@ -237,11 +239,12 @@ export function useTaskSheetActions({
         if (!(await split(task, d.old, d.next, { from: plan.from, to: null }))) return false;
         if (spentDay >= plan.from) timeTask = nextId;
         coming = nextId;
+        shown = to === day ? nextId : true;
       }
     }
     await saveSpent(timeTask);
     saveNext(coming);
-    return true;
+    return shown;
   };
 
   /** "Move to Inbox": one undated task instead of this day, or instead of the rest of the series. */

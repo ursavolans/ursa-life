@@ -1,7 +1,14 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { currentPart, LARGE_SCREEN, projectLine, todayCaption, openAndDone } from "./large-screen";
+import {
+  currentPart,
+  LARGE_SCREEN,
+  openAndDone,
+  projectLine,
+  shownTask,
+  todayCaption,
+} from "./large-screen";
 import type { BoardProject, BoardTask } from "./today-board";
 
 const DAY = "2026-12-30";
@@ -107,4 +114,26 @@ test("a finished next step stands among the finished tasks, and nothing takes it
   expect(ids(task({ id: "n" }))).toEqual(["n", ["a", "c"], ["b", "d"]]);
   expect(ids(task({ id: "n", status: "done" }))).toEqual([null, ["a", "c"], ["n", "b", "d"]]);
   expect(ids(null)).toEqual([null, ["a", "c"], ["b", "d"]]);
+});
+
+test("shownTask keeps a valid selection, otherwise picks the first open task or first done task", () => {
+  const doneFirst = [
+    task({ id: "done-1", status: "done" }),
+    task({ id: "open-1", status: "open" }),
+    task({ id: "open-2", status: "open" }),
+  ];
+  expect(shownTask(doneFirst, null)).toBe("open-1");
+  expect(shownTask(doneFirst, "missing")).toBe("open-1");
+  expect(shownTask(doneFirst, "open-2")).toBe("open-2");
+  expect(shownTask(doneFirst, "done-1")).toBe("done-1");
+
+  const allDone = [task({ id: "done-1", status: "done" }), task({ id: "done-2", status: "done" })];
+  expect(shownTask(allDone, null)).toBe("done-1");
+  expect(shownTask([], "done-1")).toBeNull();
+
+  const repeating = [
+    task({ id: "rep-done", repeatDay: DAY, repeatDone: [DAY] }),
+    task({ id: "rep-open", repeatDay: DAY, repeatDone: [] }),
+  ];
+  expect(shownTask(repeating, null)).toBe("rep-open");
 });

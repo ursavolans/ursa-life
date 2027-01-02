@@ -164,6 +164,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 1 Jan 2027 | Large screens — “Карточки а / сферы да” and “И давай сделаем сделанные задачи по умолчанию открытыми, но в настройках сделаем возможность оставить их закрытыми?” (owner, translated: cards A, spheres yes; make finished tasks open by default with a setting to keep them folded). In landscape the list shows larger project cards (variant A: nearly square photo at the left without a veil, adaptive icon over it, 2-line title and caption beside it on the glass, sharing the free height; portrait shelf keeps `212 × 60`). On Spheres `Light & balance` stands larger and above the two-column sphere list with weekday dots under each full name and no personal context line. Finished tasks (`✓ N done`) start open by default on large screens; Settings offers `Fold finished tasks`. See [List and shelf](#list-and-shelf), [Today on the surface](#today-on-the-surface), [Spheres on the surface](#spheres-on-the-surface) and [Settings](#settings). |
 | 2 Jan 2027 | Today Timeline and Project history, both themes — “Мне кажется что ноут слишком крупным шрифтом. А в хистори хочется заметки как-то разграничить, мб тонкими линиями как сферы?”, then “Да” (owner, translated: the note feels too large in font size, and notes in History should be separated by thin lines like Spheres; yes). Timeline notes match Day notes (`15/22` in Frosted Light, `15.5/23` Literata in Celestial Atlas); consecutive notes of the same day in Project history are separated by a thin `1 px` Spheres-style rule below their actions. See [Today](#today) and [Project history](#project-history). |
 | 2 Jan 2027 | Today day strip, both themes — “Точки в прошедших днях убираем, только в будущих днях, где есть задачи. В прошлом они теряют свою информативную функцию - убираем.” (owner, translated: remove dots on past days, show them only on future days that have tasks; in the past they lose their informative function). Plan dots appear only on future days with open non-repeating tasks; past days and today have no dot. See [Today](#today). |
+| 2 Jan 2027 | Large screens, Today `Tasks` — split Today’s `Tasks` tab into two columns following `Habits`: the task list on the left with the chosen task highlighted, and the selected task’s full editor body inline on the right beside a vertical hairline, with no modal sheet over the surface (owner, 2 Jan 2027). See [Today on the surface](#today-on-the-surface) and [Tasks beside the list](#tasks-beside-the-list). |
 
 ## How to read the tables
 
@@ -514,7 +515,7 @@ The safe areas of the device are added at the top and at the bottom.
 ### Today on the surface
 
 - The tabs of the phone, 32 apart, stand together at the left (proposed).
-- **`All` and `Tasks` in Parts of the day** share one row of a task. `All` puts the habits and the day notes beside the tasks; `Tasks` gives the tasks the full width.
+- **`All` in Parts of the day** puts the habits and the day notes beside the tasks. **`Tasks`** outside Timeline pairs the task list with the [inline task editor](#tasks-beside-the-list) (owner, 2 Jan 2027).
 
 | Part | Geometry |
 | --- | --- |
@@ -630,6 +631,12 @@ Drawn and approved on 30 December 2026. It takes the place of Today on the surfa
 
 - An ordinary week fits a landscape iPad without scrolling; in a low window it scrolls.
 - **Motion:** no slide. The panel stays and its content appears in 250 ms, with Reduce Motion at once.
+
+### Tasks beside the list
+
+Outside Timeline on a large screen, Today’s `Tasks` tab uses the same 1 : 1 two-column split and vertical hairline as [Habits beside the list](#habits-beside-the-list) (owner, 2 Jan 2027). The left column holds the task list (with the chosen task lit with the current part of day material, finished tasks folded under `✓ N done` in Parts of the day, and `From Inbox ›` below); the right column holds the selected task’s full editor inline directly on the glass surface, with no sheet handle or modal backdrop.
+
+The right column starts with the form header (`Task` kind switch, `···` menu, `Save` enabled when edited, and `Cancel` shown while unsaved edits exist) and the fields of the [Task sheet](#task-sheet) flush with the column. Repeat settings and series-scope choices crossfade in place inside the right column. Keep the editor sticky at the top of its column while a long list scrolls; on a day without tasks, the empty state uses the full width without an editor column.
 
 ### Habits beside the list
 

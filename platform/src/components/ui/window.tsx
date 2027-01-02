@@ -6,6 +6,7 @@
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { cn } from "~/lib/utils";
+import { DialogScope } from "./sheet";
 import { useKeyboard } from "./use-keyboard";
 
 export function WindowFrame({
@@ -41,7 +42,7 @@ export function WindowFrame({
           }}
           className="fixed inset-x-0 z-9 m-auto flex h-fit w-window max-w-[calc(100%-2*var(--sp-6))] flex-col overflow-hidden rounded-sheet outline-none motion-safe:animate-menu-in motion-safe:data-[state=closed]:animate-part-out"
         >
-          {children}
+          <DialogScope>{children}</DialogScope>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

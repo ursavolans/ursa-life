@@ -9,6 +9,7 @@ import { partOfTime } from "./task-time";
 import {
   type BoardProject,
   type BoardTask,
+  cardDone,
   type PartKey,
   prepareGroups,
   tasksForDay,
@@ -62,6 +63,18 @@ export function projectLine(
   if (next) return { text: `Next · ${nameOf(next.title)}`, late: false };
   const open = tasks.some((t) => t.projectId === project.id && !t.deletedAt && t.status === "open");
   return { text: open ? "Choose the next step" : "Add a task", late: false };
+}
+
+/**
+ * The task beside the list on Today's Tasks tab (#895): keeps the chosen task while the list has it,
+ * otherwise picks the first open task, or the first task if all are done.
+ */
+export function shownTask(
+  tasks: readonly Pick<BoardTask, "id" | "status" | "repeatDay" | "repeatDone">[],
+  chosen: string | null | undefined,
+): string | null {
+  if (chosen && tasks.some((t) => t.id === chosen)) return chosen;
+  return (tasks.find((t) => !cardDone(t)) ?? tasks[0])?.id ?? null;
 }
 
 /**

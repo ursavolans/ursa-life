@@ -149,7 +149,14 @@ function Today() {
     forgetWantedRow();
   }, [ready, selected, asked, filter, setFilter]);
 
-  const openEdit = (task: BoardTask) => setSheet({ mode: "edit", taskId: task.id, day: selected });
+  const [chosenTask, chooseTask] = useKeptState<string | null>("task", null);
+  const openEdit = (task: BoardTask) => {
+    if (large && mode !== "timeline" && filter === "tasks") {
+      chooseTask(task.id);
+      return;
+    }
+    setSheet({ mode: "edit", taskId: task.id, day: selected });
+  };
   const [chosenHabit, chooseHabit] = useKeptState<string | null>("habit", null);
   const navigate = useNavigate();
   const openHabit = (habit: BoardHabit) => {
@@ -201,8 +208,11 @@ function Today() {
     />
   );
   const openNote = (id: string) => setNoteSheet({ mode: "edit", id });
-  // On a large screen the tasks of the parts of the day stand beside the habits and the notes (#844)
-  const beside = large && mode === "parts" && (filter === "all" || filter === "tasks");
+  // On a large screen: All shows tasks beside habits and notes (#844); Tasks shows tasks beside the inline editor (#895)
+  const beside = large && mode === "parts" && filter === "all";
+  const taskPair = large && mode !== "timeline" && filter === "tasks";
+  const fold = large && mode === "parts" && (filter === "all" || filter === "tasks");
+  const fromInbox = <FromInbox onOpen={() => setInboxOpen(true)} />;
   const habitsEnd =
     ready && filter === "habits" ? (
       <HabitsEnd onNew={() => setHabitSheet({ mode: "new", day: now })} />
@@ -213,8 +223,11 @@ function Today() {
       mode={mode}
       menu={menu}
       filter={beside ? "tasks" : filter}
-      fold={beside}
+      fold={fold}
+      pairTask={taskPair}
       chosenId={chosenHabit}
+      chosenTaskId={chosenTask}
+      onSelectTask={chooseTask}
       tasks={board.tasks}
       habits={board.habits}
       habitMarks={board.habitMarksById}
@@ -227,13 +240,13 @@ function Today() {
       {...rows}
     >
       {habitsEnd}
+      {ready && taskPair ? fromInbox : null}
     </TodayGroups>
   );
   const due =
     filter === "all" ? (
       <DueSubscriptions day={selected} currentDay={now} onOpen={setSubSheetId} />
     ) : null;
-  const fromInbox = <FromInbox onOpen={() => setInboxOpen(true)} />;
   const notes = (
     <DayLogs
       day={selected}
@@ -315,17 +328,15 @@ function Today() {
                       {groups}
                       {fromInbox}
                     </div>
-                    {filter === "all" ? (
-                      <div>
-                        <DayHabits
-                          day={selected}
-                          habits={board.habits}
-                          habitMarks={board.habitMarksById}
-                          {...rows}
-                        />
-                        {notes}
-                      </div>
-                    ) : null}
+                    <div>
+                      <DayHabits
+                        day={selected}
+                        habits={board.habits}
+                        habitMarks={board.habitMarksById}
+                        {...rows}
+                      />
+                      {notes}
+                    </div>
                   </div>
                 </>
               ) : filter === "notes" ? null : (
@@ -335,7 +346,9 @@ function Today() {
                 </>
               )}
               {mode === "timeline" ? habitsEnd : null}
-              {ready && !beside && (filter === "all" || filter === "tasks") ? fromInbox : null}
+              {ready && !beside && !taskPair && (filter === "all" || filter === "tasks")
+                ? fromInbox
+                : null}
               {ready && !beside && mode !== "timeline" && (filter === "all" || filter === "notes")
                 ? notes
                 : null}

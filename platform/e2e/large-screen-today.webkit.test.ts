@@ -87,7 +87,7 @@ afterAll(async () => {
   await db.end();
 });
 
-test("All: tasks beside habits and notes; Tasks: the same rows over the full width", async () => {
+test("All: tasks beside habits and notes; Tasks: tasks beside the inline task editor", async () => {
   await open();
   const work = await box('[data-slot="day-cols"] > :first-child');
   const side = await box('[data-slot="day-cols"] > :last-child');
@@ -107,10 +107,11 @@ test("All: tasks beside habits and notes; Tasks: the same rows over the full wid
 
   await tab(filters.tasks).tap();
   await loc('[data-slot="day-habits"]').waitFor({ state: "detached" });
-  expect((await box('[data-slot="day-cols"] > :first-child')).width).toBeCloseTo(
-    side.x + side.width - work.x,
-    0,
-  );
+  await loc('[data-slot="task-side"]').waitFor();
+  const taskList = await box('[data-slot="task-pair"] > div');
+  const taskSide = await box('[data-slot="task-side"]');
+  expect(taskList.x + taskList.width).toBeLessThan(taskSide.x);
+  expect(await loc('[data-slot="sheet"]').count()).toBe(0);
   expect(await loc('[data-slot="daylogs"]').count()).toBe(0);
   await tab(filters.all).tap();
 }, 60_000);
@@ -304,14 +305,21 @@ test("multi-line task titles never overlap the next row after switching Tasks ->
     const assertNoOverlap = (
       info: NonNullable<Awaited<ReturnType<typeof inspectPair>>>,
       label: string,
+      headSide: "left" | "above" = "left",
     ) => {
       const { rowA, bodyA, spanA, metaA, rowB, head } = info;
       expect(info.clipped, `${label}: title is not clipped`).toBe(false);
       expect(info.lineClamp, `${label}: -webkit-line-clamp reset`).toBe("none");
       expect(info.overflow, `${label}: overflow reset`).toBe("visible");
-      expect(head!.right, `${label}: part-head stays left of row`).toBeLessThanOrEqual(
-        rowA!.left + 0.5,
-      );
+      if (headSide === "left") {
+        expect(head!.right, `${label}: part-head stays left of row`).toBeLessThanOrEqual(
+          rowA!.left + 0.5,
+        );
+      } else {
+        expect(head!.bottom, `${label}: part-head stays above row`).toBeLessThanOrEqual(
+          rowA!.top + 0.5,
+        );
+      }
       expect(rowA!.bottom, `${label}: rowA.bottom <= rowB.top`).toBeLessThanOrEqual(
         rowB!.top + 0.5,
       );
@@ -337,10 +345,10 @@ test("multi-line task titles never overlap the next row after switching Tasks ->
 
     const tasksFirst = await inspectPair(long1Id, next1Id, "Tasks 1180x820 first");
     const tasksSecond = await inspectPair(longAId, nextAId, "Tasks 1180x820 second");
-    expect(tasksFirst.lines).toBe(1);
-    expect(tasksSecond.lines).toBe(1);
-    assertNoOverlap(tasksFirst, "Tasks 1180x820 first");
-    assertNoOverlap(tasksSecond, "Tasks 1180x820 second");
+    expect(tasksFirst.lines).toBeGreaterThanOrEqual(2);
+    expect(tasksSecond.lines).toBeGreaterThanOrEqual(2);
+    assertNoOverlap(tasksFirst, "Tasks 1180x820 first", "above");
+    assertNoOverlap(tasksSecond, "Tasks 1180x820 second", "above");
 
     await tab(filters.all).tap();
     await loc('[data-slot="day-habits"]').waitFor();
