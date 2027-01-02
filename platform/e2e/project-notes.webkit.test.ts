@@ -76,6 +76,8 @@ async function newNote(text: string, options: { pin?: boolean; photo?: boolean }
   const field = sheet().getByRole("textbox", { name: notes.textLabel });
   await field.waitFor();
   await sheetSettled(field);
+  expect(await sheet().getAttribute("data-window")).toBe("");
+  expect(await sheet().locator('[data-slot="sheet-grab"]').count()).toBe(0);
   await field.fill(text);
   if (options.photo) {
     await sheet()

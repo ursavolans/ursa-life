@@ -1089,6 +1089,35 @@
       flex: 0 1 var(--app-width);
     }
 
+    /* ── Modal sheets on a large screen: centered floating windows, no bottom drawer or grab handle (#900) ── */
+    [data-slot="sheet"]:not([data-window]) {
+      --sheet-foot: 0px;
+      top: var(--sheet-top);
+      bottom: var(--window-bottom);
+      height: fit-content;
+      max-height: var(--window-max-h);
+      width: min(var(--app-width), calc(100% - 2 * var(--ls-side)));
+      margin: auto;
+      padding-top: var(--window-pt);
+      padding-bottom: 0;
+      border: var(--frame-w) solid var(--menu-edge);
+      border-radius: var(--r-sheet);
+      box-shadow: var(--menu-sh);
+    }
+    [data-slot="sheet"]:not([data-window]).set-sheet {
+      height: min(var(--set-sheet-h), var(--window-max-h));
+    }
+    [data-slot="sheet"]:not([data-window]) > [data-slot="sheet-grab"] {
+      display: none;
+    }
+    [data-slot="smenu"] {
+      top: var(--sheet-top);
+      bottom: var(--window-bottom);
+      width: min(var(--window-w), calc(100% - 2 * var(--ls-side)));
+      height: fit-content;
+      margin: auto;
+    }
+
     /* The flowers of a plate keep their heads in a wide cover */
     :is([data-slot="pj-cover"], [data-slot="pfocus-media"])[data-plate] {
       background-position: 100% 18%;

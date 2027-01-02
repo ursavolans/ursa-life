@@ -95,6 +95,9 @@ test("a tap on a habit on Today opens its page; a new habit starts today", async
 test("yes/no: Done and Not done save the day and close the sheet", async () => {
   await todayCell().click();
   await sheetSettled(sheet());
+  const win = page.locator('[data-slot="sheet"][data-window]');
+  expect(await win.count()).toBe(1);
+  expect(await win.locator('[data-slot="sheet-grab"]').count()).toBe(0);
   await sheet().getByText(D.today, { exact: true }).waitFor();
   await sheet().getByRole("button", { name: D.done, exact: true }).click();
   await sheet().waitFor({ state: "detached" });

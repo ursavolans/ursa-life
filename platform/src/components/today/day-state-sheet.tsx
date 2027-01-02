@@ -1,6 +1,6 @@
-// Lightweight Day state check-in sheet (#537): calm mood word and 1–10 energy level for a day.
+// Lightweight Day state check-in window (#537, #900): calm mood word and 1–10 energy level for a day.
 // Saves immediately on tap; tapping the active choice clears it.
-import { Sheet } from "~/components/ui/sheet";
+import { Window } from "~/components/ui/window";
 import { useCollection, useRecords } from "~/data/use-data";
 import { type Day, today } from "~/lib/dates";
 import { ENERGY_STOPS, MOOD_WORDS, type MoodWord } from "~/lib/day-state";
@@ -14,9 +14,9 @@ export function DayStateSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <Sheet open={day !== null} onOpenChange={onOpenChange} title="Day state">
+    <Window open={day !== null} onOpenChange={onOpenChange} title="Day state">
       {day ? <DayStateBody key={day} day={day} /> : null}
-    </Sheet>
+    </Window>
   );
 }
 

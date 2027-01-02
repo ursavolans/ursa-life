@@ -57,6 +57,8 @@ async function clearNextStep() {
   await slot().locator('[data-slot="twrap"]').click();
   const sheet = page.locator('[data-slot="sheet"][data-state="open"]');
   await sheet.waitFor();
+  expect(await sheet.getAttribute("data-window")).toBeNull();
+  expect(await sheet.locator('[data-slot="sheet-grab"]').count()).toBe(1);
   await sheet.getByRole("button", { name: copy.common.more, exact: true }).click();
   await page.getByRole("menuitem", { name: copy.taskSheet.menu.removeFromNextStep }).click();
   await saveTask(page);
@@ -196,6 +198,8 @@ test("main link under Vision, Make main link swaps former main link, and Cover p
   await page.getByRole("menuitem", { name: screen.projectSettings }).tap();
   const sheet = page.locator('[data-slot="sheet"][data-state="open"]');
   await sheet.waitFor();
+  expect(await sheet.getAttribute("data-window")).toBeNull();
+  expect(await sheet.locator('[data-slot="sheet-grab"]').count()).toBe(1);
 
   // Cover row: Photo + 4 built-in drawings
   const coverGroup = sheet.getByRole("group", { name: copy.projects.sheet.coverGroup });
@@ -233,6 +237,8 @@ test("main link under Vision, Make main link swaps former main link, and Cover p
     .trim();
   await rows().first().getByRole("button", { name: links.edit }).tap();
   await sheet.waitFor();
+  expect(await sheet.getAttribute("data-window")).toBe("");
+  expect(await sheet.locator('[data-slot="sheet-grab"]').count()).toBe(0);
   await saved(page, "bookclub.example", () =>
     sheet.getByRole("button", { name: links.makeMain }).tap(),
   );

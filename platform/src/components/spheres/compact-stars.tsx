@@ -13,7 +13,8 @@ import {
 } from "react";
 import { Icon, PickIcon, pickIconInner } from "~/components/icons/icon";
 import { sphereIcon } from "~/components/icons/sphere-icon";
-import { SheetFrame, SheetBody, FormHead, SheetHead } from "~/components/ui/sheet";
+import { SheetBody, FormHead, SheetHead } from "~/components/ui/sheet";
+import { WindowFrame } from "~/components/ui/window";
 import { SaveErrorStrip } from "~/components/ui/state";
 import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { weekday, type Day } from "~/lib/dates";
@@ -1223,12 +1224,11 @@ export function CompactStars(props: Props) {
           </button>
         </div>
       </div>
-      <SheetFrame
+      <WindowFrame
         open={sheet.open}
         onOpenChange={(open) => {
           if (!open) show(null);
         }}
-        split
       >
         {picked ? (
           <Reflection
@@ -1239,7 +1239,7 @@ export function CompactStars(props: Props) {
             close={() => show(null)}
           />
         ) : null}
-      </SheetFrame>
+      </WindowFrame>
     </section>
   );
 }

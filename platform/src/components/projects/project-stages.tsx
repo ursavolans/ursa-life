@@ -10,7 +10,7 @@ import { useProjectStatus } from "~/components/projects/project-status-menu";
 import { StageForm } from "~/components/projects/stage-form";
 import { StageField } from "~/components/projects/stage-input";
 import { useStageMark } from "~/components/projects/use-stage-mark";
-import { SheetFrame } from "~/components/ui/sheet";
+import { WindowFrame } from "~/components/ui/window";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow } from "~/data/collections";
 import { OFFLINE_TEXT, useCloud } from "~/data/use-data";
@@ -199,15 +199,14 @@ function StageSheet({
   )
     setShown({ target, path, n: (shown?.n ?? 0) + (target === shown?.target ? 0 : 1) });
   return (
-    <SheetFrame
+    <WindowFrame
       open={target !== null}
       onOpenChange={(open) => !open && onClose()}
-      // "Undo" of a mark can stand beside the sheet; a tap on it is not a tap away from the sheet
+      // "Undo" of a mark can stand beside the window; a tap on it is not a tap away from the window
       onPointerDownOutside={(e) => {
         const at = e.detail.originalEvent.target;
         if (at instanceof Element && at.closest('[data-slot="toast"]')) e.preventDefault();
       }}
-      split
     >
       {shown ? (
         <StageForm
@@ -219,6 +218,6 @@ function StageSheet({
           onOpenDay={onOpenDay}
         />
       ) : null}
-    </SheetFrame>
+    </WindowFrame>
   );
 }

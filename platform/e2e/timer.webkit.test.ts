@@ -315,6 +315,8 @@ test("two task timers at once: overlapping time counts once in the day total (#6
     .click();
   const list = page.getByRole("dialog", { name: copy.timer.listTitle });
   await list.waitFor();
+  expect(await list.getAttribute("data-window")).toBe("");
+  expect(await list.locator('[data-slot="sheet-grab"]').count()).toBe(0);
   expect(await list.getByRole("radio").count()).toBe(2);
   await list.getByRole("radio", { name: titles[0]! }).click();
   await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });

@@ -1,4 +1,4 @@
-// Sheet of one note of a project: date, text, up to six photos, the pin, deleting.
+// Small window of one note of a project (#900): date, text, up to six photos, the pin, deleting.
 // Target: docs/design-reference.md, "Project note". Look: styles/project-screen.css.
 import { SaveErrorStrip } from "~/components/ui/state";
 import { useSheetSave } from "~/components/ui/use-sheet-save";
@@ -8,7 +8,8 @@ import { NotePhoto, PhotoViewer } from "~/components/projects/note-photo";
 import { MonthPicker } from "~/components/today/month-picker";
 import { Button } from "~/components/ui/button";
 import { GrowText } from "~/components/ui/field";
-import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { FormHead, SheetBody } from "~/components/ui/sheet";
+import { WindowFrame } from "~/components/ui/window";
 import { useSheetGrow } from "~/components/ui/sheet-motion";
 import { toast } from "~/components/ui/toast";
 import type { SaveNoteInput } from "~/data/use-project-notes";
@@ -54,16 +55,11 @@ export function ProjectNoteSheet({
   if (target && target !== shown.target) setShown({ target, n: shown.n + 1 });
 
   return (
-    <SheetFrame
-      open={target !== null}
-      onOpenChange={(open) => !open && onClose()}
-      split
-      className="max-h-sheet-task"
-    >
+    <WindowFrame open={target !== null} onOpenChange={(open) => !open && onClose()}>
       {shown.target ? (
         <NoteForm key={shown.n} note={shown.target.note} onClose={onClose} {...form} />
       ) : null}
-    </SheetFrame>
+    </WindowFrame>
   );
 }
 

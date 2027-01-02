@@ -5,7 +5,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { Sheet } from "~/components/ui/sheet";
+import { Window } from "~/components/ui/window";
 import { useTimer, useTimerControls, useTimerPool, useTimerSync } from "~/data/use-timers";
 import { showToday } from "~/lib/show-today";
 import { type TimerItem, type TimerState, clockText, elapsedMs, timerKey } from "~/lib/timer";
@@ -177,7 +177,7 @@ export function TimerPill() {
         ) : null}
       </div>
 
-      <Sheet open={choosing && several} onOpenChange={setChoosing} title="Timers">
+      <Window open={choosing && several} onOpenChange={setChoosing} title="Timers">
         <p data-slot="timers-hint">Choose the timer to show on the panel.</p>
         <div role="radiogroup" aria-label="Timers">
           {sessions.map((x) => {
@@ -203,7 +203,7 @@ export function TimerPill() {
             );
           })}
         </div>
-      </Sheet>
+      </Window>
     </>
   );
 }

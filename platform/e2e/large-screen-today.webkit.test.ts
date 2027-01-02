@@ -155,6 +155,24 @@ test("Settings can keep finished tasks folded on today while a past day stays op
     await app.page.getByRole("button", { name: copy.settings.openButton, exact: true }).tap();
     const sheet = app.page.locator('[data-slot="sheet"][data-state="open"]');
     await sheet.waitFor();
+    // Large-screen tall sheets open as centered floating windows without a grab handle (#900)
+    expect(await sheet.locator('[data-slot="sheet-grab"]').count()).toBe(0);
+    const sbox = (await sheet.boundingBox())!;
+    const vp = app.page.viewportSize()!;
+    expect(sbox.y).toBeGreaterThanOrEqual(24);
+    expect(sbox.y + sbox.height).toBeLessThanOrEqual(vp.height - 24);
+    expect(Math.abs(sbox.y + sbox.height / 2 - vp.height / 2)).toBeLessThanOrEqual(2);
+    const radii = await sheet.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return [
+        cs.borderTopLeftRadius,
+        cs.borderTopRightRadius,
+        cs.borderBottomLeftRadius,
+        cs.borderBottomRightRadius,
+      ];
+    });
+    expect(new Set(radii).size).toBe(1);
+    expect(parseFloat(radii[0]!)).toBeGreaterThan(0);
     const toggle = sheet.getByRole("switch", { name: copy.settings.foldFinishedTasks });
     await toggle.tap();
     expect(await toggle.getAttribute("aria-checked")).toBe("true");
