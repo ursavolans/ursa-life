@@ -40,7 +40,7 @@ export function WindowFrame({
       <Dialog.Portal>
         <Dialog.Overlay
           className={cn(
-            "fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] bg-scrim motion-safe:animate-part-in motion-safe:data-[state=closed]:animate-part-out",
+            "fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] bg-scrim data-[state=closed]:pointer-events-none! motion-safe:animate-part-in motion-safe:data-[state=closed]:animate-part-out",
             onTop ? "z-9" : "z-8",
           )}
         />
@@ -50,14 +50,24 @@ export function WindowFrame({
           {...(role ? { role } : {})}
           aria-describedby={describedBy}
           onEscapeKeyDown={onEscapeKeyDown}
-          onPointerDownOutside={onPointerDownOutside}
+          onPointerDownOutside={(e) => {
+            const at = e.detail.originalEvent.target;
+            // A tap on a toast action (e.g. Undo) must not dismiss the window even after
+            // React unmounts the toast button on click before Radix's deferred touch handler runs
+            if (
+              at instanceof Element &&
+              at.closest('[data-slot="toast"], [data-slot="toast-action"]')
+            )
+              return e.preventDefault();
+            onPointerDownOutside?.(e);
+          }}
           // The window itself takes the focus: a focused field would bring the keyboard at once
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             (e.currentTarget as HTMLElement).focus();
           }}
           className={cn(
-            "fixed inset-x-0 z-9 m-auto flex h-fit w-window max-w-[calc(100%-2*var(--sp-6))] flex-col overflow-hidden rounded-sheet outline-none motion-safe:animate-menu-in motion-safe:data-[state=closed]:animate-part-out",
+            "fixed inset-x-0 z-9 m-auto flex h-fit w-window max-w-[calc(100%-2*var(--sp-6))] flex-col overflow-hidden rounded-sheet outline-none data-[state=closed]:pointer-events-none! motion-safe:animate-menu-in motion-safe:data-[state=closed]:animate-part-out",
             className,
           )}
         >

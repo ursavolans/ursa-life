@@ -220,7 +220,7 @@ export function SheetFrame({
         <Dialog.Overlay
           ref={backdrop}
           className={cn(
-            "fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] bg-scrim",
+            "fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] bg-scrim data-[state=closed]:pointer-events-none!",
             large && "motion-safe:animate-part-in motion-safe:data-[state=closed]:animate-part-out",
             onTop ? "z-9" : "z-8",
           )}
@@ -232,6 +232,12 @@ export function SheetFrame({
         onPointerDownOutside={(e) => {
           const press = e.detail.originalEvent;
           if (press === closingTap.current || pressedOn(el, press)) return e.preventDefault();
+          const at = press.target;
+          if (
+            at instanceof Element &&
+            at.closest('[data-slot="toast"], [data-slot="toast-action"]')
+          )
+            return e.preventDefault();
           onPointerDownOutside?.(e);
         }}
         {...(role ? { role } : {})}
@@ -244,7 +250,7 @@ export function SheetFrame({
           (e.currentTarget as HTMLElement).focus();
         }}
         className={cn(
-          "fixed inset-x-0 bottom-[calc(var(--sheet-bottom)-var(--give))] z-9 mx-auto flex max-h-sheet w-[min(var(--app-width),100%)] flex-col overflow-hidden rounded-t-sheet pb-(--give) outline-none transition-[bottom] duration-320 ease-spring",
+          "fixed inset-x-0 bottom-[calc(var(--sheet-bottom)-var(--give))] z-9 mx-auto flex max-h-sheet w-[min(var(--app-width),100%)] flex-col overflow-hidden rounded-t-sheet pb-(--give) outline-none transition-[bottom] duration-320 ease-spring data-[state=closed]:pointer-events-none!",
           large && "motion-safe:animate-menu-in motion-safe:data-[state=closed]:animate-part-out",
           className,
         )}

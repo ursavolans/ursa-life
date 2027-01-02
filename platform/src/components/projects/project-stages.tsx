@@ -199,15 +199,7 @@ function StageSheet({
   )
     setShown({ target, path, n: (shown?.n ?? 0) + (target === shown?.target ? 0 : 1) });
   return (
-    <WindowFrame
-      open={target !== null}
-      onOpenChange={(open) => !open && onClose()}
-      // "Undo" of a mark can stand beside the window; a tap on it is not a tap away from the window
-      onPointerDownOutside={(e) => {
-        const at = e.detail.originalEvent.target;
-        if (at instanceof Element && at.closest('[data-slot="toast"]')) e.preventDefault();
-      }}
-    >
+    <WindowFrame open={target !== null} onOpenChange={(open) => !open && onClose()}>
       {shown ? (
         <StageForm
           key={shown.n}

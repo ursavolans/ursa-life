@@ -244,6 +244,7 @@ async function stageDay() {
     .locator('[data-slot="sheet"][data-state="open"]')
     .getByRole("button", { name: words.milestones.openInHistory, exact: true })
     .tap();
+  await app.page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
 }
 
 test("the pinned note is told once, and the jumps stay on the page", async () => {
