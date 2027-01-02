@@ -13,6 +13,7 @@ export const Route = createFileRoute("/_app/spheres/$sphereId")({
       context.queryClient.prefetchQuery(collectionQuery("tasks")),
       context.queryClient.prefetchQuery(collectionQuery("habits")),
       context.queryClient.prefetchQuery(collectionQuery("habitMarks")),
+      context.queryClient.prefetchQuery(collectionQuery("goals")),
       context.queryClient.prefetchQuery(taskSpheresQuery),
     ]),
   component: SphereRoute,

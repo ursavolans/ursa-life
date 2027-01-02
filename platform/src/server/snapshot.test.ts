@@ -137,7 +137,7 @@ const FIXTURE: SnapshotFile = {
       { id: "fx-idea-2", day: "2026-10-08", text: "", ...stamps },
       { id: "fx-idea-3", day: "2026-10-09", text: "Fictitious café", grownKind: "trip", ...stamps },
     ],
-    // Goals (#804): the second belongs to no year and is skipped.
+    // Goals (#804, #904): the second belongs to no year and is skipped; the third has no habitIds.
     goals: [
       {
         id: "fx-goal-1",
@@ -147,6 +147,7 @@ const FIXTURE: SnapshotFile = {
         status: "reached",
         closedAt: T,
         projectIds: ["fx-project-1"],
+        habitIds: ["fx-habit-1"],
         sphereIds: ["fx-sphere-1"],
         order: 2,
         ...stamps,
@@ -365,12 +366,14 @@ describe.skipIf(!hasDb)("download, erase, and upload", () => {
           status: "reached",
           closedAt: T,
           projectIds: ["fx-project-1"],
+          habitIds: ["fx-habit-1"],
           sphereIds: ["fx-sphere-1"],
           order: 2,
         });
         expect(after.data.goals?.find((g) => g.id === "fx-goal-3")).toMatchObject({
           status: "open",
           projectIds: [],
+          habitIds: [],
         });
         expect(after.data.shoppingItems?.find((s) => s.id === "fx-shop-1")).toMatchObject({
           list: "buy",

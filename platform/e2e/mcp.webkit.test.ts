@@ -24,11 +24,13 @@ const READ_TOOLS = [
   "get_inbox",
   "get_project",
   "get_shopping_lists",
+  "list_goals",
   "list_projects",
   "list_spheres",
   "search_tasks",
 ];
 const WRITE_TOOLS = [
+  "add_goal",
   "add_idea",
   "add_shopping_items",
   "add_subscription",
@@ -39,6 +41,7 @@ const WRITE_TOOLS = [
   "move_task",
   "restore_task",
   "set_task_done",
+  "update_goal",
 ];
 
 let browser: Browser;
@@ -336,6 +339,22 @@ test("read and write mode: adds, completes, reschedules, and marks habit", async
     done: true,
   });
   expect(future.isError).toBe(true);
+
+  const goalTitle = `Agent goal ${STAMP}`;
+  const createdGoal = await agent.read("add_goal", {
+    title: goalTitle,
+    year: 2030,
+    habit_ids: [habit.id],
+  });
+  expect(createdGoal).toMatchObject({ title: goalTitle, year: 2030, habitIds: [habit.id] });
+  const listedGoals = await agent.read("list_goals", { year: 2030 });
+  expect(listedGoals.goals.map((g: { id: string }) => g.id)).toContain(createdGoal.id);
+  const dayHabit = (await agent.read("get_day")).habits.find(
+    (h: { id: string }) => h.id === habit.id,
+  );
+  expect(dayHabit?.goals?.map((g: { id: string }) => g.id)).toContain(createdGoal.id);
+  const updatedGoal = await agent.read("update_goal", { id: createdGoal.id, habit_ids: [] });
+  expect(updatedGoal.habitIds).toEqual([]);
   await agent.client.close();
 }, 90_000);
 

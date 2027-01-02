@@ -164,6 +164,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 1 Jan 2027 | Large screens — “Карточки а / сферы да” and “И давай сделаем сделанные задачи по умолчанию открытыми, но в настройках сделаем возможность оставить их закрытыми?” (owner, translated: cards A, spheres yes; make finished tasks open by default with a setting to keep them folded). In landscape the list shows larger project cards (variant A: nearly square photo at the left without a veil, adaptive icon over it, 2-line title and caption beside it on the glass, sharing the free height; portrait shelf keeps `212 × 60`). On Spheres `Light & balance` stands larger and above the two-column sphere list with weekday dots under each full name and no personal context line. Finished tasks (`✓ N done`) start open by default on large screens; Settings offers `Fold finished tasks`. See [List and shelf](#list-and-shelf), [Today on the surface](#today-on-the-surface), [Spheres on the surface](#spheres-on-the-surface) and [Settings](#settings). |
 | 2 Jan 2027 | Today Timeline and Project history, both themes — “Мне кажется что ноут слишком крупным шрифтом. А в хистори хочется заметки как-то разграничить, мб тонкими линиями как сферы?”, then “Да” (owner, translated: the note feels too large in font size, and notes in History should be separated by thin lines like Spheres; yes). Timeline notes match Day notes (`15/22` in Frosted Light, `15.5/23` Literata in Celestial Atlas); consecutive notes of the same day in Project history are separated by a thin `1 px` Spheres-style rule below their actions. See [Today](#today) and [Project history](#project-history). |
 | 2 Jan 2027 | Today day strip, both themes — “Точки в прошедших днях убираем, только в будущих днях, где есть задачи. В прошлом они теряют свою информативную функцию - убираем.” (owner, translated: remove dots on past days, show them only on future days that have tasks; in the past they lose their informative function). Plan dots appear only on future days with open non-repeating tasks; past days and today have no dot. See [Today](#today). |
+| 2 Jan 2027 | Large screens, Today — the grouping mode menu moves out of the first part heading and Timeline overlay onto the right end of the Today tab bar (`All | Tasks | Habits | Notes`). See [Today on the surface](#today-on-the-surface). |
 | 2 Jan 2027 | Large screens, Today `Tasks` — split Today’s `Tasks` tab into two columns following `Habits`: the task list on the left with the chosen task highlighted, and the selected task’s full editor body inline on the right beside a vertical hairline, with no modal sheet over the surface (owner, 2 Jan 2027). See [Today on the surface](#today-on-the-surface) and [Tasks beside the list](#tasks-beside-the-list). |
 
 ## How to read the tables
@@ -452,7 +453,7 @@ The list, the surface and the bottom bar stand still on every route; only the co
 | List and surface begin | 100 | the surface at 172, because the summary of the day has a line of its own; the same on every route | 88 |
 | List | 30 % of the width without margins and gap (owner, 30 Dec: about 30 / 70) | shelf, 73 tall with its hairline, on the foot of the surface | as landscape |
 | Surface | the rest | full width without margins | as landscape |
-| Bottom bar | 64, full width | 64 | 54 on every route |
+| Bottom bar | 64, full width; `+` centred between `Projects` and `Spheres` (owner, 2 Jan 2027) | 64 | 54 on every route |
 
 The glass of the list and of the surface has one height on every route and with any content. Its foot goes behind the bottom bar; only the upper corners are round and it does not fade out (owner, 1 Jan 2027).
 
@@ -486,7 +487,7 @@ The safe areas of the device are added at the top and at the bottom.
 
 ### List and shelf
 
-- **Today** comes first: icon 40, title, one quiet line `4 left · Water seedlings`, the number of open tasks of today and the next one (owner, 30 Dec). With none left: `All done`; on a day without tasks: `Nothing planned for this day.` (proposed). Chosen, it is a card; otherwise it has no fill.
+- **Today** comes first: icon 40, title, one quiet line `4 left · Water seedlings`, the number of open tasks of today and the next one (owner, 30 Dec). With none left: `All done`; on a day without tasks: `Nothing planned for this day.` (proposed). Chosen, it is a card with the same 1 px `--ink` border as a selected project card (owner, 2 Jan 2027); otherwise it has no fill.
 - **Projects** follow as cards with their picture (owner, 31 Dec), in the order of the Projects screen: in focus, then in progress. Finished and frozen projects are not in the list; when one is open, no card is chosen.
 
 | Card of a project | Landscape | Shelf |
@@ -514,14 +515,14 @@ The safe areas of the device are added at the top and at the bottom.
 
 ### Today on the surface
 
-- The tabs of the phone, 32 apart, stand together at the left (proposed).
+- The tabs of the phone, 32 apart, stand together at the left, with the [menu of groupings](#today) aligned at the right end of the same row (at least 44 tall touch area, dropdown aligned to the right edge) whenever grouping applies — in `All`, `Tasks`, `Habits`, and all tabs of `Timeline`, and absent on `Notes` outside `Timeline` (owner, 2 Jan 2027). In `Timeline` the button stays in the tab bar instead of floating over the list.
 - **`All` in Parts of the day** puts the habits and the day notes beside the tasks. **`Tasks`** outside Timeline pairs the task list with the [inline task editor](#tasks-beside-the-list) (owner, 2 Jan 2027).
 
 | Part | Geometry |
 | --- | --- |
 | Columns of `All` | tasks and habits 3 : 2, under 1100 wide the habits keep 265; 16 (12), a hairline, 16 (12) between them |
 | Part of the day | padding 6 / 8, r 16, 6 between parts, 2 in a low window, 24 in a portrait window from 960 tall; an empty part is absent |
-| Name of the part | in a column of 104 at the left, 11/16 caps, level with the title of the first task; the menu of the modes stands under the first name |
+| Name of the part | in a column of 104 at the left, 11/16 caps, level with the title of the first task |
 | Current part | card with the fill `rgba(201,230,255,.09)` and a top light `rgba(239,250,255,.15)`; its name takes the full ink and a dot of 4 (owner, 30 Dec: softly) |
 | Task | the row of the phone, not a card (owner, 1 Jan 2027), at least 54 tall, 48 in a low window; the title is shown whole, in as many lines as it needs; the time and the timer stand in one column at the right edge |
 | Finished tasks | one line under the last part, 48 tall: `✓ 2 done`, at the right the time they took and a chevron (owner, 31 Dec) |
@@ -560,7 +561,7 @@ One page without tabs (owner, 31 Dec): the left column is the work and its histo
 | Stages | the row of [Stages](#stages) as wide as the right column, or `+ Add stages` in its place. Its list opens as a card at the top of the right column, so the name and `Next step` keep their places (proposed) |
 | Cover | not in the head of a project in progress; its picture stands in the list |
 
-**Columns:** about 60 / 40, gap 28 (433 and 289 at 1180). Both scroll with the surface.
+**Columns:** about 60 / 40, gap 28 (433 and 289 at 1180). The head stands fixed at the top of the panel; inside the left column `History` scrolls independently below `Next step` and `Tasks` (at least 160 tall, shrinking the upper tasks block into its own scroll only when expanded), and the right column scrolls independently (owner, 2 Jan 2027).
 
 | Left column | Geometry |
 | --- | --- |
@@ -1001,9 +1002,9 @@ Headings and rows are those of [Projects](#projects): the row of a future year w
 
 (proposed) Built from the parts of [Project settings](#project-settings); the owner reviews the look in the application (30 Dec: “If anything, we will redesign it; the main thing is that there is structure and logic”, translated).
 
-**Structure, top to bottom:** handle · `Cancel`, `New goal` or `Goal`, `Save` · `What do you want?` · `Why` · `Year` · `Spheres` · `Projects`: linked ones, `→ Project` and `Link existing` in two equal columns · `Outcome` · `Delete goal`. The last two are absent for a new goal.
+**Structure, top to bottom:** handle · `Cancel`, `New goal` or `Goal`, `Save` · `What do you want?` · `Why` · `Year` · `Spheres` · `Projects`: linked ones, `→ Project` and `Link existing` in two equal columns · `Habits`: linked ones and `Link habit` · `Outcome` · `Delete goal`. The last two are absent for a new goal.
 
-On the `Project` tab of a project its goal is a card of the theme above the vision: flag 17, name 14 w500, `Goal · 2027` 12, `›`.
+On the `Project` tab of a project, and above the year map on the [Habit page](#habit-page) (and side detail), its goal is a card of the theme: flag 17, name 14 w500, `Goal · 2027` 12, `›`. On the [Screen of the goals](#screen-of-the-goals), linked habits also appear as clickable chips below the row text.
 
 #### Plate of a project without a photo
 
@@ -2300,7 +2301,7 @@ The list of every habit, opened from Menu: to find one, to set the order for Tod
 
 A sheet for a new habit and for an existing one, opened by `+` and by `Edit habit`. Five questions: name and icon, how to mark, on which days, when, for which sphere. There is no type for giving something up: the wanted behavior becomes the name.
 
-**Structure, top to bottom:** handle · `Cancel`, title, `Save` · icon and name · `Track` with the goal · `Days` · `Part of day` · `Spheres` · `Project` · `In Today`.
+**Structure, top to bottom:** handle · `Cancel`, title, `Save` · icon and name · `Track` with the goal · `Days` · `Part of day` · `Spheres` · `Project` · `Goals` · `In Today`.
 
 **Geometry.** Counted from the top of the sheet.
 
@@ -2317,6 +2318,7 @@ A sheet for a new habit and for an existing one, opened by `+` and by `Edit habi
 | Goal number | ink field of the theme; A keeps the ink fill, without a gold focus frame (owner, 29 Dec) |
 | Spheres | chips 34 tall, gap 8; `All 7 ›` on the right of the label, as in the task sheet (owner, 24 Dec) |
 | `Project` | row 48 tall under a rule, 14 below the chips; text 15, value on the right |
+| `Goals` | row 48 tall under a rule right below `Project`; text 15, value on the right |
 | `In Today` | card of the theme, padding 2 × 12, with the row of the habit as on Today |
 
 **Icon and color.** The icon button opens a card under the name, 10 below it, padding 10; another tap closes it.
@@ -2338,12 +2340,13 @@ A sheet for a new habit and for an existing one, opened by `+` and by `Edit habi
 | Goal | `At least`, `At most`; placeholder of the unit `glasses, km, pages`; for time `min a day` |
 | Under `Days` | `Every day`, `Weekdays`, `3 days a week` |
 | `Project` | `None ›` or the name of the project |
+| `Goals` | `None ›` or comma-separated names of the linked goals |
 
 **Behavior**
 
 - A new habit starts with the leaf icon, `Yes / no`, every day and `Any time`. Switching to `Count` suggests 3, to `Time` 20 minutes. From a sphere or a project that sphere or project is already chosen.
 - The goal is for one day; the number and the unit are free. `At most` is for a limit. The step of `−` and `+` on Today is always 1, another amount is entered by a tap on the value.
-- One day always stays chosen. Several spheres can be chosen, one project or none; a tap on `Project` opens the list in place (owner, 24 Dec).
+- One day always stays chosen. Several spheres can be chosen, one project or none, and any number of open goals; a tap on `Project` or `Goals` opens its list in place (owner, 24 Dec and 2 Jan 2027).
 - `In Today` follows every change at once and cannot be tapped. A new habit has empty dots (owner, 24 Dec).
 - `Save` cannot be used while the name or, for `Count` and `Time`, the number is empty (the number: owner, 24 Dec). `Cancel` drops the changes.
 - A changed goal and changed days count from today on; past days keep what they had (owner, 24 Dec).
@@ -2357,7 +2360,7 @@ A sheet for a new habit and for an existing one, opened by `+` and by `Edit habi
 
 On a phone, open the page from `All habits`, Today or a sphere. On large screens the same details appear [beside the list](#habits-beside-the-list). Shows how the habit is kept over the year and the month. No streaks, no percentages, no red.
 
-**Structure, top to bottom:** Back and `···` · icon, name, caption · year map (for looking only) · month calendar with arrows · one line about the current week.
+**Structure, top to bottom:** Back and `···` · icon, name, caption · linked goals (when any, same card as on a project) · year map (for looking only) · month calendar with arrows · one line about the current week.
 
 **Geometry.** Drawn with side margins of 16; the margin is 20 as on every screen, and the numbers below include it.
 
