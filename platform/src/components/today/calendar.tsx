@@ -66,20 +66,20 @@ export function useCalendarSlide() {
   );
 
   const open = useCallback(() => {
-    setCalendarOpen(true);
     setPhase((p) => {
       if (p === "leave") return "open";
       if (p !== "closed") return p;
       return inPlace() ? "open" : "enter";
     });
+    setCalendarOpen(true);
   }, []);
   const close = useCallback(() => {
-    setCalendarOpen(false);
     setPhase((p) => (p === "closed" ? p : inPlace() ? "closed" : "leave"));
+    setCalendarOpen(false);
   }, []);
   const done = useCallback(() => {
-    setCalendarOpen(false);
     setPhase((p) => (p === "leave" ? "closed" : p));
+    setCalendarOpen(false);
   }, []);
 
   // Stay in sync with the shared calendar state across large-screen ↔ phone transitions (#889)
@@ -87,7 +87,7 @@ export function useCalendarSlide() {
     return subscribeSelectedDay(() => {
       const want = getSelectedDaySnapshot().calendarOpen;
       setPhase((p) => {
-        if (want && p === "closed") return "open";
+        if (want && p === "closed") return inPlace() ? "open" : "enter";
         if (!want && p !== "closed") return inPlace() ? "closed" : "leave";
         return p;
       });
