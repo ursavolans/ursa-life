@@ -1017,7 +1017,7 @@
     }
 
     /* ── Calendar: on the working surface under the shared Today header, own controls inside the panel ── */
-    html[data-cal-open] [data-slot="app"] {
+    &[data-cal-open] [data-slot="app"] {
       visibility: hidden;
       pointer-events: none;
     }

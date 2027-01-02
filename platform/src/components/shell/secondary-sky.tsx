@@ -29,20 +29,15 @@ export function SecondarySurface({
   children: ReactNode;
 }) {
   const large = useLargeScreen();
-  if (large) {
-    return (
-      <div data-slot="sec-panel">
-        {head}
-        {extra}
-        {children}
-      </div>
-    );
-  }
   return (
     <>
-      {head}
-      {extra}
-      <div data-slot="sec-panel">{children}</div>
+      {large ? null : head}
+      {large ? null : extra}
+      <div data-slot="sec-panel">
+        {large ? head : null}
+        {large ? extra : null}
+        {children}
+      </div>
     </>
   );
 }

@@ -17,4 +17,4 @@
 - [x] 3.1 Update `docs/design-spec.md` (§2.4), `docs/design-reference.md` ("Decisions after the approval", "Large screens"), and `docs/design-system.md` in place.
 - [x] 3.2 Update `platform/e2e/large-screen.webkit.test.ts` and `platform/e2e/large-screen-calendar.webkit.test.ts` for the persistent Today header, in-panel route headers, cross-route interactions, and `+ Mood` top clearance.
 - [x] 3.3 Run `bun run check` (`lint`, `format --check`, `typecheck`, `check:specs`, unit tests) and verify all checks pass.
-- [ ] 3.4 Run WebKit touch E2E (`large-screen*.webkit.test.ts`) and perform Visual acceptance checks (landscape, short landscape, portrait, and 390 px phone in both themes) before archiving.
+- [x] 3.4 Run WebKit touch E2E (`large-screen*.webkit.test.ts`) and perform Visual acceptance checks (landscape, short landscape, portrait, and 390 px phone in both themes) before archiving.

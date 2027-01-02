@@ -179,6 +179,7 @@ test("the list stays in use: Today closes the calendar, a project opens", async 
   await tapAt(row(copy.seed.projects.garden));
   await page.waitForURL(/\/projects\/.+/);
   await closed();
+  await page.locator('[data-slot="pj-page"]').waitFor();
   // Calendar can also be opened directly from a non-Today route via the shared header
   await tapAt(page.locator('[data-slot="date-btn"]'));
   await cal().waitFor();
