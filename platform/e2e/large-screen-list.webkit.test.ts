@@ -345,9 +345,32 @@ test("long-press drag reorders project cards in landscape and portrait shelf wit
     // Regular quick tap still navigates normally
     await card("Dummy next").tap();
     await app.page.waitForURL(`${E2E_URL}/projects/${id("a")}`);
+    await app.page.locator('[data-slot="pj-page"]').waitFor();
     expect(app.errors).toEqual([]);
   } finally {
     await db`update ursa.projects set "order" = 900 where id = ${id("a")}`;
     await db`update ursa.projects set "order" = 901 where id = ${id("b")}`;
   }
+}, 60_000);
+
+test("chosen Today card carries the same 1 px selection border as a chosen project card (#898)", async () => {
+  await open("/", LANDSCAPE);
+  const border = await list()
+    .locator('[data-slot="prow"][aria-current="page"]')
+    .evaluate((el) => {
+      const after = getComputedStyle(el, "::after");
+      return {
+        borderTopWidth: after.borderTopWidth,
+        borderTopStyle: after.borderTopStyle,
+        borderTopColor: after.borderTopColor,
+        ink: getComputedStyle(el).getPropertyValue("--ink").trim(),
+      };
+    });
+  expect(border.borderTopWidth).toBe("1px");
+  expect(border.borderTopStyle).toBe("solid");
+  await open(`/projects/${id("a")}`, LANDSCAPE);
+  const projectBorder = await list()
+    .locator('[data-slot="ls-card"][aria-current="page"]')
+    .evaluate((el) => getComputedStyle(el, "::after").borderTopColor);
+  expect(border.borderTopColor).toBe(projectBorder);
 }, 60_000);

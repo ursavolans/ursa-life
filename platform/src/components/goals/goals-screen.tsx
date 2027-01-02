@@ -1,6 +1,7 @@
 // Goals of a year (#804) on a screen of their own (#816), opened by their row on the board: the open
 // ones first, then what became of the others. Look: rows of styles/projects-list.css, goals.css; the
 // frame of a secondary screen in secondary.css.
+import { Link } from "@tanstack/react-router";
 import { type CSSProperties, useState } from "react";
 import { ListGate } from "~/components/cloud-notice";
 import type { GoalTarget } from "~/components/goals/goal-form";
@@ -10,9 +11,16 @@ import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky"
 import { useGoBack } from "~/components/shell/use-go-back";
 import { useKeptScroll } from "~/components/shell/use-kept";
 import { Round } from "~/components/ui/button";
-import type { ProjectRow, Row } from "~/data/collections";
+import type { HabitRow, ProjectRow, Row } from "~/data/collections";
 import { useCollection } from "~/data/use-data";
-import { goalOutcome, goalProjects, goalProjectsText, goalsOfYear, goalStateIn } from "~/lib/goals";
+import {
+  goalHabits,
+  goalLinksText,
+  goalOutcome,
+  goalProjects,
+  goalsOfYear,
+  goalStateIn,
+} from "~/lib/goals";
 import { currentYear, mainSphere } from "~/lib/projects";
 import { FALLBACK_COLOR } from "~/lib/spheres";
 
@@ -21,6 +29,7 @@ export function GoalsScreen({ year }: { year: number }) {
   const place = useKeptScroll();
   const goals = goalsOfYear(useCollection("goals").data ?? [], year);
   const projects = useCollection("projects").data ?? [];
+  const habits = useCollection("habits").data ?? [];
   const spheres = useCollection("spheres").data ?? [];
   const [target, setTarget] = useState<GoalTarget | null>(null);
   const past = year < currentYear();
@@ -33,6 +42,7 @@ export function GoalsScreen({ year }: { year: number }) {
       goal={goal}
       year={year}
       projects={projects}
+      habits={habits}
       spheres={spheres}
       onOpen={() => setTarget({ mode: "edit", id: goal.id })}
     />
@@ -49,7 +59,7 @@ export function GoalsScreen({ year }: { year: number }) {
       </div>
       <div data-slot="sec-panel">
         <SecondaryScroll>
-          <ListGate colls={["goals", "projects", "spheres"]} what="goals">
+          <ListGate colls={["goals", "projects", "habits", "spheres"]} what="goals">
             <div ref={place} data-slot="goals">
               {goals.length ? null : <p data-slot="pempty">What do you want from {year}?</p>}
               {open.length ? <Heading title="Open" count={open.length} /> : null}
@@ -71,6 +81,7 @@ export function GoalsScreen({ year }: { year: number }) {
         target={target}
         onClose={() => setTarget(null)}
         projects={projects}
+        habits={habits}
         spheres={spheres}
       />
     </section>
@@ -90,18 +101,22 @@ function GoalRow({
   goal,
   year,
   projects,
+  habits,
   spheres,
   onOpen,
 }: {
   goal: Row<"goals">;
   year: number;
   projects: ProjectRow[];
+  habits: HabitRow[];
   spheres: Row<"spheres">[];
   onOpen: () => void;
 }) {
   const state = goalStateIn(goal, year);
   const sphere = mainSphere(goal, spheres);
-  const linked = goalProjectsText(goalProjects(goal, projects));
+  const linkedProjects = goalProjects(goal, projects);
+  const linkedHabits = goalHabits(goal, habits);
+  const linked = goalLinksText(linkedProjects, linkedHabits);
   return (
     <div
       data-slot="prow-wrap"
@@ -121,6 +136,16 @@ function GoalRow({
           </span>
         </span>
       </button>
+      {linkedHabits.length ? (
+        <div data-slot="goal-habits">
+          {linkedHabits.map((h) => (
+            <Link key={h.id} to="/habits/$habitId" params={{ habitId: h.id }}>
+              <i style={{ background: h.color }} aria-hidden="true" />
+              <span>{h.title.trim() || "Untitled"}</span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

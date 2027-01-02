@@ -94,7 +94,11 @@ export function useKeptPlaces(
     const el = scrollRef.current;
     const target = el?.querySelector<HTMLElement>(selector);
     if (page) {
-      if (el && target) showEntry(el, target, LIT_JUMP);
+      const scroller =
+        target?.closest<HTMLElement>(
+          '[data-slot="ph-list"], [data-slot="pj-upper"], [data-slot="pj-side"], [data-slot="sec-scroll"]',
+        ) ?? el;
+      if (scroller && target) showEntry(scroller, target, LIT_JUMP);
       return true;
     }
     const line = el?.querySelector<HTMLElement>('[data-slot="ph-line"]');
@@ -108,9 +112,14 @@ export function useKeptPlaces(
     return true;
   };
 
-  /** The heading of the history at the top of the page */
+  /** The heading of the history at the top of the page, or the independent History list back to its top (#905) */
   const toHistory = (behavior: ScrollBehavior) => {
     const el = scrollRef.current;
+    const list = el?.querySelector<HTMLElement>('[data-slot="pj-page"] [data-slot="ph-list"]');
+    if (list && list.scrollHeight > list.clientHeight) {
+      list.scrollTo({ top: 0, behavior });
+      return;
+    }
     const head = el?.querySelector<HTMLElement>('[data-slot="pj-history"]');
     if (!el || !head) return;
     const by = head.getBoundingClientRect().top - el.getBoundingClientRect().top;

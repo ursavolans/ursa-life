@@ -1,0 +1,1 @@
+ALTER TABLE "ursa"."goals" ADD COLUMN "habit_ids" text[] DEFAULT '{}' NOT NULL;

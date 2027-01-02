@@ -13,6 +13,7 @@ export const Route = createFileRoute("/_app/projects/goals/$year")({
       Promise.all([
         context.queryClient.prefetchQuery(collectionQuery("goals")),
         context.queryClient.prefetchQuery(collectionQuery("projects")),
+        context.queryClient.prefetchQuery(collectionQuery("habits")),
         context.queryClient.prefetchQuery(collectionQuery("spheres")),
       ]),
     ),

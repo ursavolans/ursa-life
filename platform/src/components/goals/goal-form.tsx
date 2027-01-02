@@ -12,10 +12,11 @@ import { useSheetGrow } from "~/components/ui/sheet-motion";
 import { SaveErrorStrip } from "~/components/ui/state";
 import { toast } from "~/components/ui/toast";
 import { useSheetSave } from "~/components/ui/use-sheet-save";
-import type { ProjectRow, Row } from "~/data/collections";
+import type { HabitRow, ProjectRow, Row } from "~/data/collections";
 import { useCollection, useRecords } from "~/data/use-data";
 import { draftStore } from "~/lib/drafts";
 import {
+  goalHabits,
   goalNextYear,
   goalOutcome,
   goalProjects,
@@ -23,6 +24,7 @@ import {
   goalYear,
   moveGoalYears,
 } from "~/lib/goals";
+import { liveHabits } from "~/lib/habits";
 import { newId } from "~/lib/id";
 import { currentYear, isEndedStatus, liveProjects, projectInYear, statusOf } from "~/lib/projects";
 
@@ -43,19 +45,22 @@ type Form = {
   year: number;
   sphereIds: string[];
   projectIds: string[];
+  habitIds: string[];
 };
 /** Left by a pull down or a tap outside; laid over the goal when it is opened again. */
-const drafts = draftStore<{ base: number; form: Form }>("goal");
+const drafts = draftStore<{ base: number; form: Form }>("goal-v2");
 
 export function GoalForm({
   target,
   projects,
+  habits,
   spheres,
   onProject,
   onClose,
 }: {
   target: GoalTarget;
   projects: ProjectRow[];
+  habits: HabitRow[];
   spheres: Row<"spheres">[];
   onProject: (goal: GrowingGoal) => void;
   onClose: () => void;
@@ -82,6 +87,7 @@ export function GoalForm({
       year: editing ? goalYear(editing) : target.mode === "new" ? target.year : cy,
       sphereIds: (editing?.sphereIds ?? []).filter((id) => spheres.some((s) => s.id === id)),
       projectIds: editing?.projectIds ?? [],
+      habitIds: editing?.habitIds ?? [],
     };
   });
   const change = (patch: Partial<Form>) =>
@@ -92,9 +98,13 @@ export function GoalForm({
     });
 
   const [linking, setLinking] = useState(false);
+  const [linkingHabit, setLinkingHabit] = useState(false);
   const [ending, setEnding] = useState(false);
   const body = useRef<HTMLDivElement>(null);
-  useSheetGrow(body, [linking, ending, form.projectIds.length].join());
+  useSheetGrow(
+    body,
+    [linking, linkingHabit, ending, form.projectIds.length, form.habitIds.length].join(),
+  );
 
   // A new goal starts with its name; an existing one opens for reading
   const nameRef = useRef<HTMLInputElement>(null);
@@ -112,6 +122,8 @@ export function GoalForm({
   const free = liveProjects(projects)
     .filter((p) => !form.projectIds.includes(p.id) && !isEndedStatus(statusOf(p)))
     .sort((a, b) => Number(projectInYear(b, form.year)) - Number(projectInYear(a, form.year)));
+  const linkedHabits = goalHabits(form, habits);
+  const freeHabits = liveHabits(habits).filter((h) => !form.habitIds.includes(h.id) && !h.archived);
 
   const title = form.title.trim();
   const off = !title || sheetSave.busy;
@@ -132,6 +144,7 @@ export function GoalForm({
           years: moveGoalYears(editing?.years ?? [form.year], form.year),
           sphereIds: form.sphereIds,
           projectIds: form.projectIds,
+          habitIds: form.habitIds,
           ...(editing
             ? {}
             : { order: 1 + Math.max(0, ...rows.map((g) => (g.deletedAt ? 0 : (g.order ?? 0)))) }),
@@ -281,6 +294,63 @@ export function GoalForm({
                   }}
                 >
                   <span>{p.title.trim() || "Untitled"}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <FormLabel>Habits</FormLabel>
+          {linkedHabits.length ? (
+            <ul data-slot="pf-rows">
+              {linkedHabits.map((h) => {
+                const name = h.title.trim() || "Untitled";
+                return (
+                  <li key={h.id}>
+                    <span>
+                      <Link
+                        to="/habits/$habitId"
+                        params={{ habitId: h.id }}
+                        onClick={() => onClose()}
+                      >
+                        {name}
+                      </Link>
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Unlink ${name}`}
+                      onClick={() =>
+                        change({ habitIds: form.habitIds.filter((id) => id !== h.id) })
+                      }
+                    >
+                      <Icon name="close" size={16} stroke={1.6} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          <div data-slot="goal-habit-acts">
+            <Button
+              variant="ghost"
+              disabled={!freeHabits.length}
+              aria-expanded={linkingHabit}
+              onClick={() => setLinkingHabit((v) => !v)}
+            >
+              Link habit
+            </Button>
+          </div>
+          {linkingHabit && freeHabits.length ? (
+            <div data-slot="pf-options" role="group" aria-label="Habits to link">
+              {freeHabits.map((h) => (
+                <button
+                  key={h.id}
+                  type="button"
+                  onClick={() => {
+                    change({ habitIds: [...form.habitIds, h.id] });
+                    setLinkingHabit(false);
+                  }}
+                >
+                  <span>{h.title.trim() || "Untitled"}</span>
                 </button>
               ))}
             </div>
