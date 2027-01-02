@@ -337,6 +337,8 @@ export const copy = {
     row: {
       markDone: "Mark done",
       clearMark: "Clear mark",
+      markNotDone: "Mark not done",
+      clearNotDone: "Clear not done",
       less: "One less",
       more: "One more",
       minutes: (value: number, goal: number, mode: "saved" | "live" = "saved") =>

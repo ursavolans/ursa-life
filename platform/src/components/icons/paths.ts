@@ -91,6 +91,11 @@ export const UI_ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   filter: '<path d="M3 5h18M6 12h12M10 19h4"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
+  // Delicate line-art thumbs-up / thumbs-down matching UI_ICONS proportions
+  thumbsUp:
+    '<path d="M7.5 10.5v10"/><path d="M7.5 10.5 10.2 5.1c.5-1 1.4-1.6 2.3-1.6 1.1 0 1.9.9 1.6 2.1L13.2 10h4.9a1.9 1.9 0 0 1 1.86 2.3l-1.45 6.7a1.9 1.9 0 0 1-1.86 1.5H5.5A1.5 1.5 0 0 1 4 19v-7a1.5 1.5 0 0 1 1.5-1.5Z"/>',
+  thumbsDown:
+    '<path d="M16.5 13.5v-10"/><path d="M16.5 13.5 13.8 18.9c-.5 1-1.4 1.6-2.3 1.6-1.1 0-1.9-.9-1.6-2.1L10.8 14H5.9a1.9 1.9 0 0 1-1.86-2.3l1.45-6.7A1.9 1.9 0 0 1 7.35 3.5H18.5A1.5 1.5 0 0 1 20 5v7a1.5 1.5 0 0 1-1.5 1.5Z"/>',
   chevronUp: '<path d="m6 15 6-6 6 6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',

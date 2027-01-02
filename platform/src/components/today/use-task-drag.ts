@@ -8,6 +8,7 @@ import { useHoldDrag } from "~/components/today/use-hold-drag";
 export const NOT_A_HANDLE = [
   "ring",
   "habit-box",
+  "habit-thumbs",
   "habit-step",
   "habit-value",
   "row-timer",

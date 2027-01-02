@@ -11,6 +11,7 @@ import {
   PROTO_ICON_GROUPS,
   SPHERE_ICONS,
   SPHERE_PICTOGRAMS,
+  UI_ICONS,
 } from "./paths";
 import { SPHERE_ICON_ALIASES, sphereIcon } from "./sphere-icon";
 
@@ -69,6 +70,14 @@ test("old keys of a sphere are drawn as the pictograms, other keys stay (#553)",
   expect(sphereIcon("paperPlane")).toBe("paperPlane");
   expect(sphereIcon("toString")).toBe("toString" as never);
   expect(sphereIcon(null)).toBe("star");
+});
+
+test("UI thumbs-up and thumbs-down icons use valid minimal SVG path geometry", () => {
+  for (const key of ["thumbsUp", "thumbsDown"] as const) {
+    expect(UI_ICONS[key]).toMatch(
+      /^(<(path|circle|rect|line|polyline|polygon|ellipse)( [a-z-]+="[^"<>]*")+\/>)+$/,
+    );
+  }
 });
 
 test("pictograms have their own keys and can be stored for a sphere", () => {
