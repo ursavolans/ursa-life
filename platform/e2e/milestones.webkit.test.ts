@@ -268,9 +268,13 @@ test("Cancel drops the draft; the arrows move the stage; delete asks first", asy
   expect(await titles()).toEqual([GAMMA, ALPHA, BETA]);
 
   await edit(BETA);
+  expect(await sheet().getAttribute("data-window")).toBe("");
+  expect(await sheet().locator('[data-slot="sheet-grab"]').count()).toBe(0);
   await button(words.deleteButton).click();
   const confirm = page.getByRole("alertdialog");
   await confirm.getByRole("heading", { name: words.deleteTitle }).waitFor();
+  expect(await confirm.getAttribute("data-window")).toBe("");
+  expect(await confirm.locator('[data-slot="sheet-grab"]').count()).toBe(0);
   await confirm.getByText(BETA, { exact: true }).waitFor();
   await confirm.getByRole("button", { name: words.deleteButton }).click();
   await row(BETA).waitFor({ state: "detached" });

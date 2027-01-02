@@ -228,9 +228,10 @@
     mask-composite: exclude;
     pointer-events: none;
   }
-  /* A small window of the same glass stands in the middle of the screen and ends with its own edge (#866) */
+  /* A small window of the same glass stands in the middle of the screen and ends with its own edge (#866, #900) */
   [data-slot="sheet"][data-window] {
     --sheet-foot: calc(-1 * var(--sp-6));
+    --form-title-end: var(--sp-8);
     top: var(--sheet-top);
     bottom: var(--window-bottom);
     max-height: var(--window-max-h);
