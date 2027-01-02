@@ -1,5 +1,6 @@
 // Time spent in the task sheet (#655): the total of the day with "Start"; a tap opens hours and
 // minutes. While the timer runs the row shows it instead, with Pause and "Stop".
+import { useId } from "react";
 import { Icon } from "~/components/icons/icon";
 import { useTimerClock, useTimerControls } from "~/components/shell/timer";
 import { Button } from "~/components/ui/button";
@@ -33,6 +34,7 @@ export function TimeSpent({
 }) {
   const { toggle, stop } = useTimerControls();
   const clock = useTimerClock(session, true);
+  const fieldsId = useId();
 
   if (session) {
     const running = session.runningSince !== null;
@@ -69,7 +71,7 @@ export function TimeSpent({
           type="button"
           data-slot="ts-spent"
           aria-expanded={open}
-          aria-controls="task-time"
+          aria-controls={fieldsId}
           disabled={!ready}
           onClick={onToggle}
         >
@@ -83,7 +85,7 @@ export function TimeSpent({
         </Button>
       </div>
       {open && ready ? (
-        <div id="task-time" data-slot="ts-time-fields" className="animate-part-in">
+        <div id={fieldsId} data-slot="ts-time-fields" className="animate-part-in">
           <NumberField
             label="Hours"
             max={23}

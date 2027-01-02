@@ -3,31 +3,53 @@
 // Behavior: docs/design-spec.md, 2.4. Look: docs/design-reference.md, "Large screens";
 // styles/large-screen.css.
 import { Link, useLocation, useParams } from "@tanstack/react-router";
-import { type CSSProperties, type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import { useCornerTone } from "~/components/projects/use-cover-tone";
 import { LargeHeader } from "~/components/shell/large-header";
+import { useLargeCardReorder } from "~/components/shell/use-large-card-reorder";
 import type { ProjectRow } from "~/data/collections";
 import { useAutoshift } from "~/data/use-autoshift";
-import { useCollection } from "~/data/use-data";
+import { useCollection, useRecords } from "~/data/use-data";
 import { useTodayBoard } from "~/data/use-today-board";
 import { today } from "~/lib/dates";
-import { projectLine, todayCaption } from "~/lib/large-screen";
+import { type CardGroup, projectLine, reorderLargeCards, todayCaption } from "~/lib/large-screen";
 import { plateOf } from "~/lib/project-plate";
 import { activeProjects, currentYear, okCover } from "~/lib/projects";
 import { showToday } from "~/lib/show-today";
 
 export default function LargeShell(): ReactNode {
   const day = today();
+  const year = currentYear();
   const board = useTodayBoard(day);
   const projects = useCollection("projects").data;
+  const { save } = useRecords("projects");
   const { projectId } = useParams({ strict: false });
-  const shown = useMemo(() => {
-    const { inFocus, rest } = activeProjects(projects, currentYear());
-    return [...inFocus, ...rest];
-  }, [projects]);
+  const { inFocus, shown } = useMemo(() => {
+    const groups = activeProjects(projects, year);
+    return { inFocus: groups.inFocus, shown: [...groups.inFocus, ...groups.rest] };
+  }, [projects, year]);
+  const focusIds = useMemo(() => new Set(inFocus.map((p) => p.id)), [inFocus]);
   const scroller = useListPlace(shown.map((p) => p.id).join(), projectId);
+  const onReorder = useCallback(
+    (group: CardGroup, ids: string[]) => {
+      for (const patch of reorderLargeCards(projects, year, group, ids)) save(patch);
+    },
+    [projects, year, save],
+  );
+  useLargeCardReorder({
+    boxRef: scroller,
+    enabled: shown.length > 0,
+    onReorder,
+  });
   // The list counts the tasks of today, also when Today itself has not been opened
   useAutoshift();
 
@@ -59,6 +81,7 @@ export default function LargeShell(): ReactNode {
               <ProjectPictureCard
                 key={p.id}
                 project={p}
+                group={focusIds.has(p.id) ? "focus" : "rest"}
                 line={board.loading ? null : projectLine(p, board.tasks, day)}
                 current={p.id === projectId}
                 // From one project to another "Back" does not walk through all that were looked at
@@ -79,6 +102,7 @@ export default function LargeShell(): ReactNode {
 function useListPlace(ids: string, projectId: string | undefined) {
   const scroller = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
+  const hasCards = ids !== "";
 
   const placed = useRef(false);
   useLayoutEffect(() => {
@@ -90,7 +114,7 @@ function useListPlace(ids: string, projectId: string | undefined) {
     // A chosen card glides to its place; at the opening and when the window turns it already stands there
     const still = !placed.current || matchMedia("(prefers-reduced-motion: reduce)").matches;
     reveal(still ? "instant" : "smooth");
-    placed.current = ids !== "";
+    placed.current = hasCards;
     let width = list.clientWidth;
     const size = new ResizeObserver(() => {
       if (list.clientWidth === width) return;
@@ -100,7 +124,7 @@ function useListPlace(ids: string, projectId: string | undefined) {
     size.observe(list);
     return () => size.disconnect();
     // The address changes before the open project does, so both are followed
-  }, [pathname, projectId, ids]);
+  }, [pathname, projectId, hasCards]);
 
   useLayoutEffect(() => {
     const list = scroller.current!;
@@ -121,11 +145,13 @@ function useListPlace(ids: string, projectId: string | undefined) {
  *  over it and no veil; title (up to 2 lines) and caption beside it on the glass. */
 function ProjectPictureCard({
   project,
+  group,
   line,
   current,
   replace,
 }: {
   project: ProjectRow;
+  group: CardGroup;
   line: { text: string; late: boolean } | null;
   current: boolean;
   replace: boolean;
@@ -138,7 +164,10 @@ function ProjectPictureCard({
       to="/projects/$projectId"
       params={{ projectId: project.id }}
       replace={replace}
+      draggable={false}
       data-slot="ls-card"
+      data-id={project.id}
+      data-group={group}
       aria-current={current ? "page" : undefined}
     >
       <span

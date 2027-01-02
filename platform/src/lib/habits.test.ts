@@ -28,6 +28,7 @@ import {
   habitWeek,
   habitWeekDots,
   habitWeekPeriod,
+  habitYesNoState,
   lastHabitOrder,
   liveHabits,
   markPatch,
@@ -103,6 +104,14 @@ describe("marks and the goal of a day", () => {
     expect(habitDone(h, day, [mk("q", day, 2)], now)).toBe(true);
     expect(habitDone(h, day, [mk("q", day, 3, true)], now)).toBe(false);
     expect(habitDone(h, now, [], now)).toBe(false);
+  });
+
+  test("habitYesNoState distinguishes done, skip (not done), and unmarked (including deleted)", () => {
+    const h = H("y", "Stretch");
+    expect(habitYesNoState(h, day, marks([]))).toBe("none");
+    expect(habitYesNoState(h, day, marks([mk("y", day, 1)]))).toBe("done");
+    expect(habitYesNoState(h, day, marks([mk("y", day, 0)]))).toBe("skip");
+    expect(habitYesNoState(h, day, marks([{ ...mk("y", day, 1), deletedAt: stamp }]))).toBe("none");
   });
 });
 

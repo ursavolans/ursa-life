@@ -1,6 +1,6 @@
-// The sheet of a task, a habit or a day note, and the small window of an idea (#625, #866). An existing one
-// can be turned into another kind (#694): its form then gives way to the form of that kind, and choosing
-// the first kind again brings it back.
+// The sheet of a task or a habit, and the small window of a day note or an idea (#625, #866, #900). An
+// existing one can be turned into another kind (#694): its form then gives way to the form of that kind,
+// and choosing the first kind again brings it back.
 // Forms: task-sheet, habit-sheet, day-logs, ideas/idea-form. The switch and what it writes: turn-into.tsx.
 import { useMemo, useState } from "react";
 import { IdeaForm, type IdeaTarget } from "~/components/ideas/idea-form";
@@ -124,8 +124,10 @@ function EntrySheet({
   const kind = shown?.turned?.kind ?? shown?.entry.kind;
   const frame = { open: entry !== null, onOpenChange, onTop };
 
-  // An idea stays in its window also while it is turned into another kind
-  if (shown?.entry.kind === "idea") return <WindowFrame {...frame}>{form()}</WindowFrame>;
+  // An idea or day note stays in its window also while it is turned into another kind
+  if (shown?.entry.kind === "idea" || shown?.entry.kind === "note") {
+    return <WindowFrame {...frame}>{form()}</WindowFrame>;
+  }
   return (
     <SheetFrame
       {...frame}

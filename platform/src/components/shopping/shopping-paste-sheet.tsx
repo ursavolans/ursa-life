@@ -1,7 +1,8 @@
 // Sheet for pasting a Markdown shopping list (#72): headings become sections, list lines become Buy now items.
 import { useMemo, useState } from "react";
 import { Textarea } from "~/components/ui/field";
-import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { FormHead, SheetBody } from "~/components/ui/sheet";
+import { WindowFrame } from "~/components/ui/window";
 import { SaveErrorStrip } from "~/components/ui/state";
 import { toast } from "~/components/ui/toast";
 import { useSheetSave } from "~/components/ui/use-sheet-save";
@@ -72,7 +73,7 @@ export function ShoppingPasteSheet({
   };
 
   return (
-    <SheetFrame open={open} onOpenChange={(o) => !o && close()} split>
+    <WindowFrame open={open} onOpenChange={(o) => !o && close()}>
       <div data-slot="shop-paste-ed" className="flex min-h-0 flex-1 flex-col">
         <FormHead
           title="Paste list"
@@ -106,6 +107,6 @@ export function ShoppingPasteSheet({
           ) : null}
         </SheetBody>
       </div>
-    </SheetFrame>
+    </WindowFrame>
   );
 }

@@ -1,0 +1,24 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Yes/no habit row on Today shows left icon and right thumbs controls
+Every yes/no habit row on Today (`HabitDayRow`) SHALL display the habit's icon in the left slot (matching count and time habits, without repeating the icon before the week dots) and a thumbs-up / thumbs-down pair of buttons on the right side. Source: `docs/design-spec.md` 6.1, `docs/design-reference.md` Today.
+
+#### Scenario: Layout of a yes/no habit row on Today
+- **GIVEN** a yes/no habit is scheduled for today (where a new day starts at 04:00 in Finland)
+- **WHEN** Today is opened
+- **THEN** the row displays the habit icon on the left, seven week dots directly below the title with no duplicate icon, and the thumbs-up and thumbs-down buttons on the right
+
+### Requirement: Thumbs-up and thumbs-down toggle done, not done, and unmarked states
+Tapping thumbs-up on a yes/no habit row on Today SHALL mark that day as done (or clear the mark if already done), and tapping thumbs-down SHALL mark that day as explicitly not done (or clear the mark if already not done), updating `aria-pressed` and the today week dot immediately. Source: `docs/design-spec.md` 6.1.
+
+#### Scenario: Marking done, switching to not done, and clearing
+- **GIVEN** a yes/no habit is unmarked for today (Finland day starting at 04:00)
+- **WHEN** the user taps thumbs-up, then thumbs-down, then thumbs-down again
+- **THEN** the first tap marks the day as done (`aria-pressed="true"` on thumbs-up, today's dot is done), the second tap switches the day to explicitly not done (`aria-pressed="true"` on thumbs-down, today's dot is not done), and the third tap clears the mark (`aria-pressed="false"` on both buttons)
+
+#### Scenario: Re-marking a cleared habit mark on the same day
+- **GIVEN** a yes/no habit mark for today (Finland day starting at 04:00) was cleared
+- **WHEN** the user taps thumbs-up or thumbs-down again for the same habit and day
+- **THEN** the mark is saved as live and reflected on screen without staying deleted

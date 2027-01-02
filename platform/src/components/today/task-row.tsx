@@ -12,6 +12,7 @@ import { cn } from "~/lib/utils";
 
 export function TaskRow({
   task,
+  chosen,
   minutes,
   caption,
   end,
@@ -22,6 +23,7 @@ export function TaskRow({
   onOpen,
 }: {
   task: BoardTask;
+  chosen?: boolean;
   minutes: number;
   caption: RowCaption;
   /** Stands in place of the timer button; a running timer takes the place back */
@@ -48,6 +50,7 @@ export function TaskRow({
     <div
       data-slot="twrap"
       data-id={task.id}
+      aria-current={chosen ? "true" : undefined}
       data-open={dragOpen === undefined ? undefined : dragOpen ? "1" : "0"}
       data-has-date={dragHasDate === undefined ? undefined : dragHasDate ? "1" : "0"}
       data-note-mode={note ? noteMode : undefined}

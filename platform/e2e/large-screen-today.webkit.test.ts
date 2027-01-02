@@ -12,7 +12,7 @@ const YESTERDAY = addDays(today(), -1);
 const { filters, groupModes } = copy.today;
 const label = copy.largeScreen;
 const name = (key: string) => `Dummy ${key} ${STAMP}`;
-const LONG_TITLE = `Compare rainwater cistern pump specs and greenhouse layout ${STAMP}`;
+const LONG_TITLE = `Compare rainwater cistern pump specs and greenhouse layout details ${STAMP}`;
 const TASKS = [
   ["one", "morning", "open", today()],
   ["two", "morning", "open", today()],
@@ -87,7 +87,7 @@ afterAll(async () => {
   await db.end();
 });
 
-test("All: tasks beside habits and notes; Tasks: the same rows over the full width", async () => {
+test("All: tasks beside habits and notes; Tasks: tasks beside the inline task editor", async () => {
   await open();
   const work = await box('[data-slot="day-cols"] > :first-child');
   const side = await box('[data-slot="day-cols"] > :last-child');
@@ -107,10 +107,11 @@ test("All: tasks beside habits and notes; Tasks: the same rows over the full wid
 
   await tab(filters.tasks).tap();
   await loc('[data-slot="day-habits"]').waitFor({ state: "detached" });
-  expect((await box('[data-slot="day-cols"] > :first-child')).width).toBeCloseTo(
-    side.x + side.width - work.x,
-    0,
-  );
+  await loc('[data-slot="task-side"]').waitFor();
+  const taskList = await box('[data-slot="task-pair"] > div');
+  const taskSide = await box('[data-slot="task-side"]');
+  expect(taskList.x + taskList.width).toBeLessThan(taskSide.x);
+  expect(await loc('[data-slot="sheet"]').count()).toBe(0);
   expect(await loc('[data-slot="daylogs"]').count()).toBe(0);
   await tab(filters.all).tap();
 }, 60_000);
@@ -155,6 +156,24 @@ test("Settings can keep finished tasks folded on today while a past day stays op
     await app.page.getByRole("button", { name: copy.settings.openButton, exact: true }).tap();
     const sheet = app.page.locator('[data-slot="sheet"][data-state="open"]');
     await sheet.waitFor();
+    // Large-screen tall sheets open as centered floating windows without a grab handle (#900)
+    expect(await sheet.locator('[data-slot="sheet-grab"]').count()).toBe(0);
+    const sbox = (await sheet.boundingBox())!;
+    const vp = app.page.viewportSize()!;
+    expect(sbox.y).toBeGreaterThanOrEqual(24);
+    expect(sbox.y + sbox.height).toBeLessThanOrEqual(vp.height - 24);
+    expect(Math.abs(sbox.y + sbox.height / 2 - vp.height / 2)).toBeLessThanOrEqual(2);
+    const radii = await sheet.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return [
+        cs.borderTopLeftRadius,
+        cs.borderTopRightRadius,
+        cs.borderBottomLeftRadius,
+        cs.borderBottomRightRadius,
+      ];
+    });
+    expect(new Set(radii).size).toBe(1);
+    expect(parseFloat(radii[0]!)).toBeGreaterThan(0);
     const toggle = sheet.getByRole("switch", { name: copy.settings.foldFinishedTasks });
     await toggle.tap();
     expect(await toggle.getAttribute("aria-checked")).toBe("true");
@@ -360,14 +379,21 @@ test("multi-line task titles never overlap the next row after switching Tasks ->
     const assertNoOverlap = (
       info: NonNullable<Awaited<ReturnType<typeof inspectPair>>>,
       label: string,
+      headSide: "left" | "above" = "left",
     ) => {
       const { rowA, bodyA, spanA, metaA, rowB, head } = info;
       expect(info.clipped, `${label}: title is not clipped`).toBe(false);
       expect(info.lineClamp, `${label}: -webkit-line-clamp reset`).toBe("none");
       expect(info.overflow, `${label}: overflow reset`).toBe("visible");
-      expect(head!.right, `${label}: part-head stays left of row`).toBeLessThanOrEqual(
-        rowA!.left + 0.5,
-      );
+      if (headSide === "left") {
+        expect(head!.right, `${label}: part-head stays left of row`).toBeLessThanOrEqual(
+          rowA!.left + 0.5,
+        );
+      } else {
+        expect(head!.bottom, `${label}: part-head stays above row`).toBeLessThanOrEqual(
+          rowA!.top + 0.5,
+        );
+      }
       expect(rowA!.bottom, `${label}: rowA.bottom <= rowB.top`).toBeLessThanOrEqual(
         rowB!.top + 0.5,
       );
@@ -393,10 +419,10 @@ test("multi-line task titles never overlap the next row after switching Tasks ->
 
     const tasksFirst = await inspectPair(long1Id, next1Id, "Tasks 1180x820 first");
     const tasksSecond = await inspectPair(longAId, nextAId, "Tasks 1180x820 second");
-    expect(tasksFirst.lines).toBe(1);
-    expect(tasksSecond.lines).toBe(1);
-    assertNoOverlap(tasksFirst, "Tasks 1180x820 first");
-    assertNoOverlap(tasksSecond, "Tasks 1180x820 second");
+    expect(tasksFirst.lines).toBeGreaterThanOrEqual(2);
+    expect(tasksSecond.lines).toBeGreaterThanOrEqual(2);
+    assertNoOverlap(tasksFirst, "Tasks 1180x820 first", "above");
+    assertNoOverlap(tasksSecond, "Tasks 1180x820 second", "above");
 
     await tab(filters.all).tap();
     await loc('[data-slot="day-habits"]').waitFor();
@@ -431,5 +457,58 @@ test("multi-line task titles never overlap the next row after switching Tasks ->
     }
   } finally {
     await db`delete from ursa.tasks where id in (${long1Id}, ${next1Id}, ${longAId}, ${nextAId})`;
+  }
+}, 60_000);
+
+test("yes/no habit on large screen: icon on left, thumbs-up / thumbs-down on right without overlap", async () => {
+  const habitId = `${T}-yesno`;
+  const habitTitle = `Dummy stretch ${STAMP}`;
+  await db`insert into ursa.habits (id, title, kind, dir, goal, color, icon, day_part, "order", start_date)
+    values (${habitId}, ${habitTitle}, 'yesno', 'build', 1, '#4cc38a', 'leaf', 'morning', -50, ${today()})`;
+  try {
+    await open({ width: 1180, height: 820 });
+    const hRow = loc(`[data-slot="day-habits"] [data-slot="twrap"][data-id="${habitId}"]`);
+    await hRow.waitFor();
+    expect(await hRow.locator('[data-slot="habit-ic"] svg').count()).toBe(1);
+    expect(await hRow.locator('[data-slot="habit-week"] > svg').count()).toBe(0);
+    const up = hRow.locator('[data-thumb="up"]');
+    const down = hRow.locator('[data-thumb="down"]');
+    const [icBox, bodyBox, upBox, downBox] = await Promise.all([
+      hRow.locator('[data-slot="habit-ic"]').boundingBox(),
+      hRow.locator('[data-slot="tbody"]').boundingBox(),
+      up.boundingBox(),
+      down.boundingBox(),
+    ]);
+    expect(icBox!.x + icBox!.width).toBeLessThanOrEqual(bodyBox!.x + 1);
+    expect(upBox!.x).toBeGreaterThanOrEqual(bodyBox!.x + bodyBox!.width - 1);
+    expect(upBox!.width).toBeGreaterThanOrEqual(44);
+    expect(upBox!.height).toBeGreaterThanOrEqual(44);
+    expect(downBox!.width).toBeGreaterThanOrEqual(44);
+    expect(downBox!.height).toBeGreaterThanOrEqual(44);
+    expect(upBox!.x + upBox!.width).toBeLessThanOrEqual(downBox!.x + 0.5);
+
+    await app.page.touchscreen.tap(upBox!.x + upBox!.width / 2, upBox!.y + upBox!.height / 2);
+    await hRow.and(loc(".met")).waitFor();
+    expect(await up.getAttribute("aria-pressed")).toBe("true");
+    await app.page.touchscreen.tap(
+      downBox!.x + downBox!.width / 2,
+      downBox!.y + downBox!.height / 2,
+    );
+    await hRow.and(loc(":not(.met)")).waitFor();
+    expect(await down.getAttribute("aria-pressed")).toBe("true");
+    await app.page.touchscreen.tap(
+      downBox!.x + downBox!.width / 2,
+      downBox!.y + downBox!.height / 2,
+    );
+    await app.page.waitForFunction(
+      (id) =>
+        document
+          .querySelector(`[data-slot="twrap"][data-id="${id}"] [data-thumb="down"]`)
+          ?.getAttribute("aria-pressed") === "false",
+      habitId,
+    );
+  } finally {
+    await db`delete from ursa.habit_marks where habit_id = ${habitId}`;
+    await db`delete from ursa.habits where id = ${habitId}`;
   }
 }, 60_000);

@@ -307,6 +307,24 @@
       line-height: 1.24;
       color: var(--ink);
       text-decoration: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    [data-slot="ls-card"].is-drag {
+      z-index: 3;
+      border-color: var(--frost-on-sky-edge);
+      background: var(--frost-drag-fill);
+      box-shadow: var(--drag-sh);
+      transition: none;
+    }
+    [data-slot="ls-card"].is-shifting {
+      transition: transform 0.22s var(--ease);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-slot="ls-card"].is-shifting {
+        transition: none;
+      }
     }
     [data-slot="ls-card-picture"] {
       position: relative;
@@ -504,19 +522,22 @@
     /* The name of a part stands beside its tasks, level with the title of the first one.
        Rows flow in their own block column rather than grid tracks under a multi-row head span,
        so narrowing from Tasks to All never leaves a stale row height in WebKit (#890). */
-    [data-slot="parts"][data-fold] > [data-slot="part"] {
+    [data-slot="day-cols"] [data-slot="parts"][data-fold] > [data-slot="part"] {
       padding: var(--sp-3) var(--sp-4);
       border-radius: var(--ls-part-r);
     }
-    [data-slot="parts"][data-fold] > [data-slot="part"]:not([data-empty]),
-    [data-slot="parts"][data-fold][data-dragging] > [data-slot="part"] {
+    [data-slot="day-cols"] [data-slot="parts"][data-fold] > [data-slot="part"]:not([data-empty]),
+    [data-slot="day-cols"] [data-slot="parts"][data-fold][data-dragging] > [data-slot="part"] {
       display: flex;
       align-items: flex-start;
     }
-    [data-slot="parts"][data-fold] > [data-slot="part"]:not([data-empty]) ~ [data-slot="part"] {
+    [data-slot="day-cols"]
+      [data-slot="parts"][data-fold]
+      > [data-slot="part"]:not([data-empty])
+      ~ [data-slot="part"] {
       margin-top: var(--ls-part-gap);
     }
-    [data-slot="parts"][data-fold] [data-slot="part-head"] {
+    [data-slot="day-cols"] [data-slot="parts"][data-fold] [data-slot="part-head"] {
       flex: 0 0 var(--ls-part-name-w);
       min-width: 0;
       flex-direction: column;
@@ -526,20 +547,23 @@
       /* A task without a caption has its title in the middle of the row */
       padding-top: var(--ls-part-name-mid);
     }
-    [data-slot="parts"][data-fold]
+    [data-slot="day-cols"]
+      [data-slot="parts"][data-fold]
       [data-slot="part-head"]:has(
         + [data-slot="part-rows"] > [data-slot="twrap"]:first-child [data-slot="meta"]
       ) {
       padding-top: var(--ls-part-name-y);
     }
-    [data-slot="parts"][data-fold] [data-slot="part-name"] {
+    [data-slot="day-cols"] [data-slot="parts"][data-fold] [data-slot="part-name"] {
       margin: 0;
     }
-    [data-slot="parts"][data-fold] [data-slot="part-rows"] {
+    [data-slot="day-cols"] [data-slot="parts"][data-fold] [data-slot="part-rows"] {
       flex: 1 1 0%;
       min-width: 0;
     }
-    [data-slot="parts"][data-fold] > [data-slot="part"][aria-current="time"] {
+    [data-slot="day-cols"]
+      [data-slot="parts"][data-fold]
+      > [data-slot="part"][aria-current="time"] {
       background: var(--ls-part-now);
       box-shadow: inset 0 1px 0 var(--ls-part-now-light);
     }
@@ -556,12 +580,63 @@
     [data-slot="day-cols"] [data-slot="done-rows"] {
       margin-left: var(--ls-part-name-w);
     }
-    [data-slot="day-cols"] [data-slot="from-inbox"] {
+    /* ── Today: inline Inbox below "From Inbox" (#891) ── */
+    [data-slot="inline-inbox"] {
+      margin-top: var(--sp-2);
+    }
+    [data-slot="day-cols"] [data-slot="from-inbox"],
+    [data-slot="day-cols"] [data-slot="inline-inbox"] {
       margin-top: 0;
       padding: 0 var(--sp-4);
     }
+    [data-slot="inline-inbox"] > [data-slot="from-inbox"] {
+      width: 100%;
+      margin-top: 0;
+      padding: 0;
+      text-align: left;
+    }
+    [data-slot="inline-inbox"] > [data-slot="from-inbox"] > span {
+      flex: 1;
+    }
+    [data-slot="inline-inbox"] > [data-slot="from-inbox"] > svg:last-child {
+      margin-right: var(--sp-2);
+      transition: transform 0.18s;
+    }
+    [data-slot="inline-inbox"] > [data-slot="from-inbox"][aria-expanded="true"] > svg:last-child {
+      transform: rotate(180deg);
+    }
+    [data-slot="inline-inbox-body"] {
+      padding: var(--sp-2) 0 var(--sp-4);
+      border-top: 1px solid var(--ls-rule);
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-row"] > div {
+      margin-inline: calc(-1 * var(--sp-4));
+      padding-inline: calc(var(--sp-4) - 1px);
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-row"] > div::after {
+      inset: auto var(--sp-4) 0;
+    }
+    [data-slot="inline-inbox-body"]
+      section:last-of-type
+      > [data-slot="ib-row"]:last-child
+      > div::after {
+      opacity: 0;
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-acts"] > div {
+      max-width: var(--app-width);
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-empty"] {
+      min-height: 0;
+      padding: var(--sp-7) 0;
+      text-align: left;
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-foot"] {
+      height: var(--btn-l);
+      margin-top: var(--sp-3);
+      padding: 0;
+    }
 
-    [data-slot="parts"][data-mode="now"]:not([data-filter="habits"]):not(
+    [data-slot="parts"][data-mode="now"]:not([data-filter="habits"], [data-filter="tasks"]):not(
         :has([data-slot="day-empty"])
       ) {
       display: grid;
@@ -569,7 +644,7 @@
       align-items: start;
       gap: var(--part-gap) var(--sp-10);
     }
-    [data-slot="parts"][data-mode="now"]:not([data-filter="habits"])
+    [data-slot="parts"][data-mode="now"]:not([data-filter="habits"], [data-filter="tasks"])
       > [data-slot="part"][data-slot] {
       margin-top: 0;
     }
@@ -762,8 +837,8 @@
       font-size: var(--fs-h3);
       text-align: left;
     }
-    [data-slot="pj-upper"] > [data-list] + [data-line] {
-      margin-top: var(--sp-2);
+    [data-slot="pj-upper"] > [data-list] + [data-slot="pj-line"] {
+      margin-top: var(--sp-4);
     }
     [data-slot="pj-page"]
       :is([data-slot="pj-tasks"], [data-slot="done-rows"])
@@ -772,7 +847,11 @@
     }
     [data-slot="pj-work"] > [data-slot="pj-history"] {
       flex: none;
-      margin-top: var(--sp-5);
+    }
+    [data-slot="pj-work"] > [data-slot="pj-history"]:not(:first-child) {
+      margin-top: var(--sp-8);
+      padding-top: var(--sp-4);
+      border-top: 1px solid var(--ls-rule);
     }
 
     /* What the project is for: the first heading stands in the line of "Next step" */
@@ -780,12 +859,25 @@
       margin: 0;
       line-height: var(--btn-l);
     }
+    [data-slot="pj-side"] > :not([data-slot="stages-at"]) ~ :not([data-slot="stages-at"]) {
+      margin-top: var(--sp-7);
+      padding-top: var(--sp-7);
+      border-top: 1px solid var(--ls-rule);
+    }
+    [data-slot="pj-side"]
+      > :not([data-slot="stages-at"])
+      ~ :not([data-slot="stages-at"])
+      > [data-slot="pj-label"] {
+      margin-top: 0;
+    }
+    /* Links begins with a 44 px action line whose label is vertically centered, so less top padding keeps
+       the same optical distance below the hairline as the other right-column headings */
+    [data-slot="pj-side"] > :not([data-slot="stages-at"]) ~ [data-slot="pj-links"] {
+      padding-top: var(--sp-1);
+    }
     [data-slot="pj-side"] :is([data-slot="pj-text"], [data-slot="pj-notext"]) {
       font-size: var(--ls-pj-vision);
       line-height: 1.4118;
-    }
-    [data-slot="pj-side"] > [data-slot="pj-line"] {
-      margin-top: var(--sp-4);
     }
     [data-slot="pj-side"] [data-slot="pl-list"] {
       margin: 0;
@@ -881,7 +973,8 @@
       transform: rotate(180deg);
     }
     @media (prefers-reduced-motion: reduce) {
-      [data-slot="done-fold"] > button > svg {
+      [data-slot="done-fold"] > button > svg,
+      [data-slot="inline-inbox"] > [data-slot="from-inbox"] > svg:last-child {
         transition: none;
       }
     }
@@ -1235,32 +1328,78 @@
       padding: var(--sp-4) var(--sp-8) var(--sp-4);
     }
 
-    /* The chosen habit stays in reach as the list moves. */
-    [data-slot="habit-pair"] {
+    /* The chosen habit or task stays in reach as the list moves (#878, #895). */
+    :is([data-slot="habit-pair"], [data-slot="task-pair"]) {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--sp-10);
       align-items: start;
     }
-    [data-slot="habit-pair"] > div {
+    :is([data-slot="habit-pair"], [data-slot="task-pair"]) > div {
       min-width: 0;
     }
-    [data-slot="habit-pair"] :is([data-slot="habit-row"], [data-slot="twrap"]) {
+    :is([data-slot="habit-pair"], [data-slot="task-pair"])
+      :is([data-slot="habit-row"], [data-slot="twrap"]) {
       padding-inline: var(--sp-4);
     }
-    [data-slot="habit-pair"]
+    :is([data-slot="habit-pair"], [data-slot="task-pair"])
       :is([data-slot="habit-row"], [data-slot="twrap"])[aria-current="true"] {
       border-radius: var(--ls-part-r);
       background: var(--ls-part-now);
       box-shadow: inset 0 1px var(--ls-part-now-light);
     }
-    [data-slot="habit-side"] {
-      --hp-day: var(--ls-hp-day);
+    [data-slot="task-pair"] {
+      --trow-h: var(--ls-trow-h);
+      --trow-pad: var(--ls-trow-pad);
+    }
+    [data-slot="task-pair"] [data-slot="tt"] span {
+      display: block;
+      -webkit-box-orient: initial;
+      -webkit-line-clamp: none;
+      overflow: visible;
+    }
+    [data-slot="task-pair"] [data-slot="done-fold"] {
+      margin-top: var(--sp-4);
+      padding: 0 var(--sp-4);
+    }
+    [data-slot="task-pair"] [data-slot="done-fold"] > button {
+      min-height: var(--ls-done-h);
+    }
+    [data-slot="task-pair"] [data-slot="from-inbox"] {
+      margin-top: 0;
+      padding: 0 var(--sp-4);
+    }
+    [data-slot="habit-side"],
+    [data-slot="task-side"] {
       position: sticky;
       top: 0;
       min-width: 0;
       padding-left: var(--sp-8);
       border-left: 1px solid var(--ls-rule);
+    }
+    [data-slot="habit-side"] {
+      --hp-day: var(--ls-hp-day);
+    }
+    [data-slot="task-side"] {
+      overflow-x: clip;
+    }
+    [data-slot="task-side"] :is([data-slot="form-head"], [data-slot="scope-head"]) {
+      padding-inline: 0;
+    }
+    [data-slot="task-side"] [data-slot="form-head"]::after {
+      inset: auto 0 0;
+    }
+    [data-slot="task-side"] [data-slot="sheet-body"] {
+      overflow: visible;
+      padding-inline: 0;
+      padding-bottom: var(--sp-6);
+    }
+    [data-slot="task-side"] [data-slot="segmented"] button {
+      min-width: 0;
+      padding-inline: var(--sp-2);
+    }
+    [data-slot="task-side"] [data-slot="ts-all"]::after {
+      inset: calc(-1 * var(--sp-5)) 0 calc(-1 * var(--sp-3));
     }
     [data-slot="habit-side-head"] {
       display: flex;
@@ -1300,6 +1439,35 @@
       flex: 0 1 var(--app-width);
       align-items: center;
       margin-left: 0;
+    }
+
+    /* ── Modal sheets on a large screen: centered floating windows, no bottom drawer or grab handle (#900) ── */
+    [data-slot="sheet"]:not([data-window]) {
+      --sheet-foot: 0px;
+      top: var(--sheet-top);
+      bottom: var(--window-bottom);
+      height: fit-content;
+      max-height: var(--window-max-h);
+      width: min(var(--app-width), calc(100% - 2 * var(--ls-side)));
+      margin: auto;
+      padding-top: var(--window-pt);
+      padding-bottom: 0;
+      border: var(--frame-w) solid var(--menu-edge);
+      border-radius: var(--r-sheet);
+      box-shadow: var(--menu-sh);
+    }
+    [data-slot="sheet"]:not([data-window]).set-sheet {
+      height: min(var(--set-sheet-h), var(--window-max-h));
+    }
+    [data-slot="sheet"]:not([data-window]) > [data-slot="sheet-grab"] {
+      display: none;
+    }
+    [data-slot="smenu"] {
+      top: var(--sheet-top);
+      bottom: var(--window-bottom);
+      width: min(var(--window-w), calc(100% - 2 * var(--ls-side)));
+      height: fit-content;
+      margin: auto;
     }
 
     /* The flowers of a plate keep their heads in a wide cover */
@@ -1431,6 +1599,8 @@
       flex-direction: column;
       gap: var(--ls-card-gap);
       min-height: 0;
+      margin-inline: calc(-1 * var(--sp-4));
+      padding-inline: var(--sp-4);
       border-radius: var(--r-card);
       overflow: hidden auto;
       scroll-padding-bottom: var(--ls-list-fade);

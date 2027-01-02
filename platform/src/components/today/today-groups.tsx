@@ -8,6 +8,7 @@ import { useLargeScreen } from "~/components/shell/use-large-screen";
 import { DoneFold } from "~/components/today/done-fold";
 import { HabitDayRow } from "~/components/today/habit-day-row";
 import { TaskRow } from "~/components/today/task-row";
+import { TaskPair } from "~/components/today/task-side";
 import { useMinute } from "~/components/today/use-minute";
 import { useTaskDrag, type TaskDropResult } from "~/components/today/use-task-drag";
 import { type Day, today } from "~/lib/dates";
@@ -15,7 +16,7 @@ import { type DayFilter, emptyDayText } from "~/lib/day-filter";
 import { fmtMin } from "~/lib/format";
 import type { GroupMode } from "~/lib/group-mode";
 import type { HabitMarkRecord } from "~/lib/habits";
-import { currentPart } from "~/lib/large-screen";
+import { currentPart, shownTask } from "~/lib/large-screen";
 import {
   type BoardHabit,
   type BoardItem,
@@ -36,7 +37,7 @@ export type DayRowActions = {
   onToggleDone: (task: BoardTask) => void;
   onOpenTask: (task: BoardTask) => void;
   onOpenHabit: (habit: BoardHabit) => void;
-  onHabitTap: (habit: BoardHabit) => void;
+  onHabitTap: (habit: BoardHabit, choice?: "done" | "skip") => void;
   onHabitStep: (habit: BoardHabit, delta: 1 | -1) => void;
   onHabitMark: (habit: BoardHabit) => void;
 };
@@ -47,7 +48,10 @@ export function TodayGroups({
   menu,
   filter = "all",
   fold = false,
+  pairTask = false,
   chosenId,
+  chosenTaskId,
+  onSelectTask,
   children,
   tasks,
   habits,
@@ -67,7 +71,11 @@ export function TodayGroups({
   filter?: DayFilter;
   /** Finished tasks stand in one line under the parts of the day, on a large screen (#844) */
   fold?: boolean;
+  /** Show the chosen task's inline editor beside the list on Today's Tasks tab (#895) */
+  pairTask?: boolean;
   chosenId?: string | null;
+  chosenTaskId?: string | null;
+  onSelectTask?: (taskId: string) => void;
   children?: ReactNode;
   tasks: BoardTask[];
   habits: BoardHabit[];
@@ -85,7 +93,7 @@ export function TodayGroups({
   useTaskDrag({
     boxRef,
     enabled: dragEnabled,
-    sideways: large && mode === "now" && filter !== "habits",
+    sideways: large && mode === "now" && filter !== "habits" && !pairTask,
     onDrop,
   });
 
@@ -136,6 +144,16 @@ export function TodayGroups({
           chosenId,
         )
       : null;
+  const shownTaskId =
+    large && pairTask
+      ? shownTask(
+          [
+            ...groups.flatMap((g) => g.items.filter((i): i is BoardTask => !isBoardHabit(i))),
+            ...(fold ? finished : []),
+          ],
+          chosenTaskId,
+        )
+      : null;
   const row = (item: BoardItem) =>
     isBoardHabit(item) ? (
       <HabitDayRow
@@ -146,7 +164,7 @@ export function TodayGroups({
         marks={habitMarks}
         end={end(item)}
         onOpen={() => on.onOpenHabit(item)}
-        onTap={() => on.onHabitTap(item)}
+        onTap={(choice) => on.onHabitTap(item, choice)}
         onStep={(delta) => on.onHabitStep(item, delta)}
         onOpenMark={() => on.onHabitMark(item)}
       />
@@ -154,6 +172,7 @@ export function TodayGroups({
       <TaskRow
         key={item.id}
         task={item}
+        chosen={shownTaskId === item.id}
         minutes={minutesByTask.get(item.id) ?? 0}
         caption={rowCaption(item, mode, spheres, projects)}
         end={end(item)}
@@ -165,8 +184,8 @@ export function TodayGroups({
   // "Now" stands also without rows
   const first = groups.find((g) => g.items.length || g.key === "now");
 
-  return (
-    <HabitPair id={shown}>
+  const body = (
+    <>
       <div
         ref={boxRef}
         data-slot="parts"
@@ -218,8 +237,17 @@ export function TodayGroups({
         </DoneFold>
       ) : null}
       {children}
-    </HabitPair>
+    </>
   );
+
+  if (shownTaskId) {
+    return (
+      <TaskPair id={shownTaskId} day={day} onSelect={onSelectTask}>
+        {body}
+      </TaskPair>
+    );
+  }
+  return <HabitPair id={shown}>{body}</HabitPair>;
 }
 
 /** Habits of a day beside its tasks, on a large screen: one list in the order of the day (#844). */
@@ -245,7 +273,7 @@ export function DayHabits({
           day={day}
           marks={habitMarks}
           onOpen={() => on.onOpenHabit(habit)}
-          onTap={() => on.onHabitTap(habit)}
+          onTap={(choice) => on.onHabitTap(habit, choice)}
           onStep={(delta) => on.onHabitStep(habit, delta)}
           onOpenMark={() => on.onHabitMark(habit)}
         />

@@ -238,10 +238,10 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 | `Switch` | `switch.tsx` | switch on its own; a row that toggles as a whole keeps `role="switch"` and holds `data-slot="sw"` |
 | `Field`, `Input`, `Textarea`, `GrowText` | `field.tsx` | text inputs (minimum 16 px); `Field` adds the label and the error line; `GrowText` is a text without a frame that grows with its lines |
 | `AddButton` | `add-button.tsx` | "Add …" row with dashed circle (or custom `icon`) |
-| `Sheet` | `sheet.tsx` | bottom sheet (`open`, `onOpenChange`, `title`, `actions`); the header stays, the body scrolls; closes by button, backdrop tap, Escape, pull-down or flick; its movement is in `use-sheet-move.ts` |
+| `Sheet` | `sheet.tsx` | bottom sheet on phones, centered floating window without grab handle or pull-to-dismiss on large screens (`open`, `onOpenChange`, `title`, `actions`); the header stays, the body scrolls; closes by button, backdrop tap, Escape, or (on phones) pull-down or flick; its movement is in `use-sheet-move.ts` |
 | `SheetFrame`, `FormHead`, `SheetBody` | `sheet.tsx` | sheet with a form: `<SheetFrame split>` holds `FormHead` (Cancel, title, `···`, Save) and `SheetBody` |
-| `SheetHead` | `sheet.tsx` | title and close button of a sheet without a form, for a view inside `SheetFrame` |
-| `WindowFrame` | `window.tsx` | small window in the middle of the screen, for Quick add and for a short text edited apart from a list (`open`, `onOpenChange`, `onTop`); holds `SheetHead` or `FormHead`, and `SheetBody`; closes by its buttons, a tap outside or Escape |
+| `SheetHead` | `sheet.tsx` | title and close button of a sheet or window without a form, for a view inside `SheetFrame` or `WindowFrame` |
+| `WindowFrame`, `Window` | `window.tsx` | small floating window in the middle of the screen (no grab handle) for confirmations, Quick add, compact pickers, and short-text or nested editors across phone and large screens (`open`, `onOpenChange`, `onTop`, `role`, `describedBy`, `onPointerDownOutside`); `Window` pairs `WindowFrame` with `SheetHead` and `SheetBody`; closes by its buttons, a tap outside or Escape |
 | `LookCard` | `look-card.tsx` | card with twelve icons and `All icons ›`; what stands under them is passed in (colors of a habit, photo of a project) |
 | `SheetViews`, `useSheetGrow` | `sheet-motion.tsx` | one view of a sheet replaces another; a sheet changes its height smoothly when a part opens |
 | `Menu` … | `menu.tsx` | small menu; `danger` puts a row under a rule, a caption goes into `<small>`; inside a sheet it darkens the sheet (`MenuTrigger`, `MenuContent`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`) |
@@ -250,7 +250,7 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 | `Notice` | `notice.tsx` | state of the screen as the first row of the list (`icon`, `title`, `text`, `action`) |
 | `ListSkeleton`, `LoadErrorState`, `SaveErrorStrip` | `state.tsx` | delayed loading skeleton, empty load-error state, and inline failed-save strip for sheets (paired with `useSheetSave` in `use-sheet-save.ts`) |
 
-`<Toaster />` and `<ConfirmHost />` are mounted once at the root (`routes/__root.tsx`). Sheet and Menu use Radix primitives (via shadcn/ui) for keyboard and screen-reader accessibility; focus does not auto-jump into text fields on open so mobile keyboards do not pop up unexpectedly; only Quick add, a new task and a new project put it into their first field once the window or sheet stands. With the keyboard open a sheet stands on it and a window in the middle of the space above it (`use-keyboard.ts`).
+`<Toaster />` and `<ConfirmHost />` are mounted once at the root (`routes/__root.tsx`). Sheet and Menu use Radix primitives (via shadcn/ui) for keyboard and screen-reader accessibility; focus does not auto-jump into text fields on open so mobile keyboards do not pop up unexpectedly; only Quick add, a new task and a new project put it into their first field once the window or sheet stands. With the keyboard open a phone sheet stands on it, while `WindowFrame` / `Window` and large-screen centered windows stand in the middle of the space above it (`use-keyboard.ts`).
 
 ## Icons
 
