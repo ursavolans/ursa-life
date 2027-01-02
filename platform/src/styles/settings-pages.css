@@ -611,6 +611,7 @@
     [data-slot="ring"],
     [data-slot="tl-check"],
     [data-slot="habit-box"],
+    [data-slot="habit-thumbs"],
     [data-slot="habit-value"],
     [data-slot="habit-step"]
   ) {

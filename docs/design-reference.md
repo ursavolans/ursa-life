@@ -166,6 +166,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 2 Jan 2027 | Today Timeline and Project history, both themes — “Мне кажется что ноут слишком крупным шрифтом. А в хистори хочется заметки как-то разграничить, мб тонкими линиями как сферы?”, then “Да” (owner, translated: the note feels too large in font size, and notes in History should be separated by thin lines like Spheres; yes). Timeline notes match Day notes (`15/22` in Frosted Light, `15.5/23` Literata in Celestial Atlas); consecutive notes of the same day in Project history are separated by a thin `1 px` Spheres-style rule below their actions. See [Today](#today) and [Project history](#project-history). |
 | 2 Jan 2027 | Today day strip, both themes — “Точки в прошедших днях убираем, только в будущих днях, где есть задачи. В прошлом они теряют свою информативную функцию - убираем.” (owner, translated: remove dots on past days, show them only on future days that have tasks; in the past they lose their informative function). Plan dots appear only on future days with open non-repeating tasks; past days and today have no dot. See [Today](#today). |
 | 2 Jan 2027 | Large screens, Today — the grouping mode menu moves out of the first part heading and Timeline overlay onto the right end of the Today tab bar (`All | Tasks | Habits | Notes`). See [Today on the surface](#today-on-the-surface). |
+| 2 Jan 2027 | Yes/no habits on Today, both themes — move the habit icon into the left slot in place of the checkbox (without repeating the icon before the week dots), and replace the checkbox with a thumbs-up / thumbs-down pair on the right side to mark done, mark explicitly not done, or clear an active mark (owner, 2 Jan 2027). See [Today](#today). |
 | 2 Jan 2027 | Large screens, Project page — separate distinct semantic blocks in both columns with hairline rules and balanced spacing (`History` below `Tasks` / `✓ N done` in the left column, and stacked right-column sections after the first visible block), with no top rule on the first visible block in a column (owner). See [Project on the surface](#project-on-the-surface). |
 
 ## How to read the tables
@@ -735,10 +736,10 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Timer button | triangle 20 at the right edge, touch area 44 × 44 |
 | Running timer | pill 32 tall, padding 12, r 16, pause sign 12 and time 14 in the progress color on the same color at 17 % |
 | `+ Now`, `In Now` | 32 tall in a 44 touch area, 13, padding 10; `In Now` w500 on the fill of a chosen segment |
-| Yes/no habit | square 21, r 7, line 1.5 px of the habit color; done: filled, dark tick 13 |
+| Yes/no habit | icon 22 on the left; thumbs-up / thumbs-down pill 38 tall on the right (buttons 44 × 44 touch area, pill highlight 40 × 30, icons 17): done fills the thumbs-up pill in the habit color with dark ink and fills the habit icon; not done highlights thumbs-down on a chosen-segment pill in warning ink; inactive in tertiary ink (owner, 2 Jan 2027) |
 | Count habit | icon 22 on the left; stepper on the right: pill 38 tall, buttons 30, sign 17, value 14 w500 at least 38 wide |
 | Time habit | icon 22 on the left; `12 / 20 min` 13 and the timer button on the right |
-| Week of a habit | 4 below the name: for yes/no the icon 17 first, then seven dots 7, gap 5. Today has a ring 1 px, 2 px outside |
+| Week of a habit | 4 below the name: seven dots 7, gap 5. Today has a ring 1 px, 2 px outside (owner, 2 Jan 2027) |
 | `Now` | the card of the theme, 8 wider than the list on each side, padding 12 / 12 / 6, 18 below; scrolls inside when taller than 160; grip of six dots 16 × 18 at the right |
 | `Later` | titles at 69 % |
 
