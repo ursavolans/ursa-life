@@ -26,6 +26,7 @@ import {
   addStep,
   habitMarkId,
   habitOnDay,
+  habitYesNoState,
   liveHabits,
   markPatch,
   type HabitMarkRecord,
@@ -34,6 +35,7 @@ import { mainSphere } from "~/lib/projects";
 import { FALLBACK_COLOR } from "~/lib/spheres";
 import {
   dropPatch,
+  habitRecord,
   isBoardHabit,
   toBoardHabit,
   type BoardHabit,
@@ -406,10 +408,32 @@ export function useTodayActions(day: Day) {
     return true;
   };
 
-  /** One tap on a yes/no habit. */
-  const tapHabit = (habit: BoardHabit, marks: ReadonlyMap<string, HabitMarkRecord>) => {
-    const mark = marks.get(habitMarkId(habit.id, day));
-    setMark(habit.id, day, { value: mark?.value ? 0 : habit.goal || 1, slip: false }, habit.title);
+  const clearMark = (habitId: string, markDay: Day, label?: string) => {
+    if (!cloud.ok) {
+      toast(OFFLINE_TEXT);
+      return false;
+    }
+    habitMarks.remove(habitMarkId(habitId, markDay), label ? { label } : undefined);
+    return true;
+  };
+
+  /** One tap on a yes/no habit: mark done, mark not done, or clear an active mark. */
+  const tapHabit = (
+    habit: BoardHabit,
+    marks: ReadonlyMap<string, HabitMarkRecord>,
+    choice: "done" | "skip" = "done",
+  ) => {
+    const state = habitYesNoState(habitRecord(habit), day, marks);
+    if (state === choice) {
+      clearMark(habit.id, day, habit.title);
+      return;
+    }
+    setMark(
+      habit.id,
+      day,
+      { value: choice === "done" ? habit.goal || 1 : 0, slip: false },
+      habit.title,
+    );
   };
 
   /** "−" and "+" of a counted habit: always one unit, another amount is entered by hand. */

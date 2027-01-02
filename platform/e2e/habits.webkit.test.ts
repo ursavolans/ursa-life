@@ -110,7 +110,7 @@ test("icon and color: the card opens under the name, all icons open in place", a
   await form.waitFor({ state: "detached" });
 }, 45_000);
 
-test("yes/no: a new habit on Today, the square marks the day and clears it", async () => {
+test("yes/no: habit icon on the left, thumbs-up / thumbs-down on the right mark done, not done, and clear", async () => {
   const form = await newHabit(page);
   await nameField(form).fill(PILLS);
   await saveHabit(form);
@@ -118,14 +118,67 @@ test("yes/no: a new habit on Today, the square marks the day and clears it", asy
   const row = habitRow(PILLS);
   await row.waitFor();
   expect(await row.getAttribute("data-habit")).toBe("yesno");
+  // Habit icon sits in the left slot; no duplicate icon inside the week dots row
+  expect(await row.locator('[data-slot="habit-ic"] svg').count()).toBe(1);
+  expect(await row.locator('[data-slot="habit-box"]').count()).toBe(0);
+  expect(await row.locator('[data-slot="habit-week"] > svg').count()).toBe(0);
   expect(await row.locator('[data-slot="week-dots"] i').count()).toBe(7);
   const dot = row.locator('[data-slot="week-dots"] i[data-today]');
   expect(await dot.getAttribute("data-day")).toBe(today());
 
-  await row.getByRole("button", { name: copy.habits.row.markDone }).click();
+  const thumbs = row.locator('[data-slot="habit-thumbs"]');
+  const up = thumbs.locator('[data-thumb="up"]');
+  const down = thumbs.locator('[data-thumb="down"]');
+  const [leftIcon, body, upBox, downBox] = await Promise.all([
+    row.locator('[data-slot="habit-ic"]').boundingBox(),
+    row.locator('[data-slot="tbody"]').boundingBox(),
+    up.boundingBox(),
+    down.boundingBox(),
+  ]);
+  expect(leftIcon!.x + leftIcon!.width).toBeLessThanOrEqual(body!.x + 1);
+  expect(upBox!.x).toBeGreaterThanOrEqual(body!.x + body!.width - 1);
+  expect(upBox!.width).toBeGreaterThanOrEqual(44);
+  expect(upBox!.height).toBeGreaterThanOrEqual(44);
+  expect(downBox!.width).toBeGreaterThanOrEqual(44);
+  expect(downBox!.height).toBeGreaterThanOrEqual(44);
+  expect(upBox!.x + upBox!.width).toBeLessThanOrEqual(downBox!.x + 0.5);
+
+  const tapCenter = async (loc: Locator) => {
+    const b = (await loc.boundingBox())!;
+    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+  };
+
+  // Mark done
+  expect(await up.getAttribute("aria-pressed")).toBe("false");
+  expect(await down.getAttribute("aria-pressed")).toBe("false");
+  await tapCenter(row.getByRole("button", { name: copy.habits.row.markDone }));
   await row.and(page.locator(".met")).waitFor();
+  expect(await up.getAttribute("aria-pressed")).toBe("true");
+  expect(await down.getAttribute("aria-pressed")).toBe("false");
   expect(await dot.getAttribute("data-dot")).toBe("done");
-  await row.getByRole("button", { name: copy.habits.row.clearMark }).click();
+
+  // Switch straight to not done
+  await tapCenter(row.getByRole("button", { name: copy.habits.row.markNotDone }));
+  await row.and(page.locator(":not(.met)")).waitFor();
+  expect(await up.getAttribute("aria-pressed")).toBe("false");
+  expect(await down.getAttribute("aria-pressed")).toBe("true");
+  expect(await dot.getAttribute("data-dot")).not.toBe("done");
+
+  // Clear not done
+  await tapCenter(row.getByRole("button", { name: copy.habits.row.clearNotDone }));
+  await page.waitForFunction((title) => {
+    const r = [...document.querySelectorAll('[data-slot="twrap"][data-habit]')].find((el) =>
+      el.textContent?.includes(title),
+    );
+    return r?.querySelector('[data-thumb="down"]')?.getAttribute("aria-pressed") === "false";
+  }, PILLS);
+  expect(await up.getAttribute("aria-pressed")).toBe("false");
+  expect(await down.getAttribute("aria-pressed")).toBe("false");
+
+  // Mark done and clear via thumbs-up again
+  await tapCenter(row.getByRole("button", { name: copy.habits.row.markDone }));
+  await row.and(page.locator(".met")).waitFor();
+  await tapCenter(row.getByRole("button", { name: copy.habits.row.clearMark }));
   await row.and(page.locator(":not(.met)")).waitFor();
   expect(await dot.getAttribute("data-dot")).not.toBe("done");
 }, 60_000);

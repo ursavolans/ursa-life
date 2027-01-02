@@ -13,6 +13,7 @@ import {
   useRef,
 } from "react";
 import { Icon } from "~/components/icons/icon";
+import { useLargeScreen } from "~/components/shell/use-large-screen";
 import { useOffline } from "~/data/use-data";
 import { cn } from "~/lib/utils";
 import { Button, Round } from "./button";
@@ -233,67 +234,84 @@ export function SheetFrame({
   split?: boolean;
   onPointerDownOutside?: ComponentProps<typeof Dialog.Content>["onPointerDownOutside"];
 }) {
-  const { shown, sheet: el, ref, backdrop } = useSheetMove(open, () => onOpenChange(false));
+  const large = useLargeScreen();
+  const { shown, sheet: el, ref, backdrop } = useSheetMove(open, () => onOpenChange(false), !large);
   const closingTap = useClosingTap(el, open);
   useKeyboard(open);
 
+  const portalBody = (
+    <>
+      {scrim ? (
+        <Dialog.Overlay
+          ref={backdrop}
+          className={cn(
+            "fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] bg-scrim data-[state=closed]:pointer-events-none!",
+            large && "motion-safe:animate-part-in motion-safe:data-[state=closed]:animate-part-out",
+            onTop ? "z-9" : "z-8",
+          )}
+        />
+      ) : null}
+      <Dialog.Content
+        ref={ref}
+        onEscapeKeyDown={onEscapeKeyDown}
+        onPointerDownOutside={(e) => {
+          const press = e.detail.originalEvent;
+          if (press === closingTap.current || pressedOn(el, press)) return e.preventDefault();
+          const at = press.target;
+          if (
+            at instanceof Element &&
+            at.closest('[data-slot="toast"], [data-slot="toast-action"]')
+          )
+            return e.preventDefault();
+          onPointerDownOutside?.(e);
+        }}
+        {...(role ? { role } : {})}
+        aria-describedby={describedBy}
+        data-slot="sheet"
+        // Match prototype: avoid auto-focusing the first button or input (which triggers mobile
+        // keyboard); focus the sheet container instead for screen readers.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
+        className={cn(
+          "fixed inset-x-0 bottom-[calc(var(--sheet-bottom)-var(--give))] z-9 mx-auto flex max-h-sheet w-[min(var(--app-width),100%)] flex-col overflow-hidden rounded-t-sheet pb-(--give) outline-none transition-[bottom] duration-320 ease-spring data-[state=closed]:pointer-events-none!",
+          large && "motion-safe:animate-menu-in motion-safe:data-[state=closed]:animate-part-out",
+          className,
+        )}
+      >
+        {large ? null : (
+          <div
+            data-grab
+            data-slot="sheet-grab"
+            aria-hidden="true"
+            className="grid h-grab-zone flex-none cursor-grab place-items-center"
+          >
+            <i className="h-grab-h w-grab-w rounded-grab bg-grab" />
+          </div>
+        )}
+        <DialogScope>{split ? children : <SheetBody>{children}</SheetBody>}</DialogScope>
+      </Dialog.Content>
+    </>
+  );
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      {shown ? (
-        <Dialog.Portal forceMount>
-          {scrim ? (
-            <Dialog.Overlay
-              ref={backdrop}
-              className={cn(
-                "fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] bg-scrim",
-                onTop ? "z-9" : "z-8",
-              )}
-            />
-          ) : null}
-          <Dialog.Content
-            ref={ref}
-            onEscapeKeyDown={onEscapeKeyDown}
-            onPointerDownOutside={(e) => {
-              const press = e.detail.originalEvent;
-              if (press === closingTap.current || pressedOn(el, press)) return e.preventDefault();
-              onPointerDownOutside?.(e);
-            }}
-            {...(role ? { role } : {})}
-            aria-describedby={describedBy}
-            data-slot="sheet"
-            // Match prototype: avoid auto-focusing the first button or input (which triggers mobile
-            // keyboard); focus the sheet container instead for screen readers.
-            onOpenAutoFocus={(e) => {
-              e.preventDefault();
-              el?.focus();
-            }}
-            className={cn(
-              "fixed inset-x-0 bottom-[calc(var(--sheet-bottom)-var(--give))] z-9 mx-auto flex max-h-sheet w-[min(var(--app-width),100%)] flex-col overflow-hidden rounded-t-sheet pb-(--give) outline-none transition-[bottom] duration-320 ease-spring",
-              className,
-            )}
-          >
-            <div
-              data-grab
-              data-slot="sheet-grab"
-              aria-hidden="true"
-              className="grid h-grab-zone flex-none cursor-grab place-items-center"
-            >
-              <i className="h-grab-h w-grab-w rounded-grab bg-grab" />
-            </div>
-            <DialogScope>{split ? children : <SheetBody>{children}</SheetBody>}</DialogScope>
-          </Dialog.Content>
-        </Dialog.Portal>
+      {large ? (
+        <Dialog.Portal>{portalBody}</Dialog.Portal>
+      ) : shown ? (
+        <Dialog.Portal forceMount>{portalBody}</Dialog.Portal>
       ) : null}
     </Dialog.Root>
   );
 }
 
 /**
- * Pointer press started while the sheet is animating out (#277). Radix keeps it mounted until
- * exit transition ends and defers outside dismissal until click — by which time tapping the
- * trigger has already reopened the sheet. Remember those presses so they do not dismiss it.
+ * Pointer press started while the sheet or window is animating out (#277). Radix keeps it mounted
+ * until exit animation ends and defers outside dismissal until click — by which time tapping the
+ * trigger has already reopened it. Remember those presses so they do not dismiss it.
  */
-function useClosingTap(sh: HTMLElement | null, open: boolean) {
+export function useClosingTap(sh: HTMLElement | null, open: boolean) {
   const tap = useRef<PointerEvent | null>(null);
   useEffect(() => {
     if (open || !sh) return; // Still mounted while closed means it is animating out

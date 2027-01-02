@@ -3,7 +3,7 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { eq, like } from "drizzle-orm";
 import { appDb } from "~/db/client";
-import { diary, projectSpheres, projects, spheres } from "~/db/schema";
+import { diary, habitMarks, habits, projectSpheres, projects, spheres } from "~/db/schema";
 import { listRecords, removeRecord, restoreSphere, saveRecord } from "./records";
 
 const hasDb = !!process.env.DATABASE_URL;
@@ -122,5 +122,47 @@ describe.skipIf(!hasDb)("diary: saving a day whose entry was deleted", () => {
     expect(again.record.text).toBe("Новая выдуманная запись");
     const rows = (await listRecords("diary")).filter((r) => r.id === day);
     expect(rows).toHaveLength(1);
+  });
+});
+
+describe.skipIf(!hasDb)("habitMarks: saving a cleared mark revives it", () => {
+  const habitId = `test-hm-${Date.now().toString(36)}`;
+  const day = "1900-01-03";
+  const markId = `${habitId}_${day}`;
+  afterAll(async () => {
+    await appDb().delete(habitMarks).where(eq(habitMarks.id, markId));
+    await appDb().delete(habits).where(eq(habits.id, habitId));
+  });
+
+  test("a cleared yes/no mark is restored by a new save rather than staying deleted", async () => {
+    const habit = await saveRecord(
+      "habits",
+      { id: habitId, title: "Dummy habit", kind: "yesno", dir: "build", goal: 1, color: "#4cc38a" },
+      null,
+    );
+    expect(habit.ok).toBe(true);
+
+    const first = await saveRecord(
+      "habitMarks",
+      { id: markId, habitId, day, value: 1, slip: false },
+      null,
+    );
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+
+    const removed = await removeRecord("habitMarks", markId, first.record.updatedAt);
+    expect(removed.ok).toBe(true);
+    if (!removed.ok) return;
+    expect(removed.record.deletedAt).not.toBeNull();
+
+    const again = await saveRecord(
+      "habitMarks",
+      { id: markId, habitId, day, value: 0, slip: false },
+      removed.record.updatedAt,
+    );
+    expect(again.ok).toBe(true);
+    if (!again.ok) return;
+    expect(again.record.deletedAt).toBeNull();
+    expect(again.record.value).toBe(0);
   });
 });

@@ -10,7 +10,7 @@ import { DayTabs, useDayFilter } from "~/components/today/day-tabs";
 import { GroupMenu } from "~/components/today/group-menu";
 import type { HabitSheetTarget } from "~/components/today/habit-sheet";
 import { HabitsEnd } from "~/components/today/habits-end";
-import { FromInbox, InboxSheet } from "~/components/today/inbox-sheet";
+import { FromInbox, InboxSheet, InlineInbox } from "~/components/today/inbox-sheet";
 import type { TaskSheetTarget } from "~/components/today/task-sheet";
 import { DayHabits, type DayRowActions, TodayGroups } from "~/components/today/today-groups";
 import { TodayTimeline } from "~/components/today/today-timeline";
@@ -100,6 +100,7 @@ function Today() {
   const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
   const [subSheetId, setSubSheetId] = useState<string | null>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [inlineInboxOpen, setInlineInboxOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { mode, setMode } = useGroupMode();
   const [filter, setFilter] = useDayFilter();
@@ -191,7 +192,7 @@ function Today() {
     onToggleDone: actions.toggleDone,
     onOpenTask: openEdit,
     onOpenHabit: openHabit,
-    onHabitTap: (habit) => actions.tapHabit(habit, board.habitMarksById),
+    onHabitTap: (habit, choice) => actions.tapHabit(habit, board.habitMarksById, choice),
     onHabitStep: (habit, delta) => actions.stepHabit(habit, delta, board.habitMarksById),
     onHabitMark: (habit) => setHabitMark({ habit: habitRecord(habit), day: selected }),
   };
@@ -215,7 +216,15 @@ function Today() {
   const beside = large && mode === "parts" && filter === "all";
   const taskPair = large && mode !== "timeline" && filter === "tasks";
   const fold = large && mode === "parts" && (filter === "all" || filter === "tasks");
-  const fromInbox = <FromInbox onOpen={() => setInboxOpen(true)} />;
+  const fromInbox = large ? (
+    <InlineInbox
+      open={inlineInboxOpen}
+      onOpenChange={setInlineInboxOpen}
+      onOpenTask={openInboxEdit}
+    />
+  ) : (
+    <FromInbox onOpen={() => setInboxOpen(true)} />
+  );
   const habitsEnd =
     ready && filter === "habits" ? (
       <HabitsEnd onNew={() => setHabitSheet({ mode: "new", day: now })} />
@@ -361,8 +370,16 @@ function Today() {
         {/* The swipe to the calendar also begins at the edge, where iOS would go back to another section */}
         {hasBack && !large ? <EdgeGuard side="left" /> : null}
         <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
-        <InboxSheet open={inboxOpen} onOpenChange={setInboxOpen} onOpenTask={openInboxEdit} />
-        <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} onTop={inboxOpen} />
+        <InboxSheet
+          open={!large && inboxOpen}
+          onOpenChange={setInboxOpen}
+          onOpenTask={openInboxEdit}
+        />
+        <TaskSheet
+          target={sheet}
+          onOpenChange={(o) => !o && setSheet(null)}
+          onTop={!large && inboxOpen}
+        />
         <DayLogSheet target={noteSheet} onOpenChange={(o) => !o && setNoteSheet(null)} />
         <HabitSheet target={habitSheet} onOpenChange={(o) => !o && setHabitSheet(null)} />
         <DayPhoto day={photoDay} onClose={() => setPhotoDay(null)} />

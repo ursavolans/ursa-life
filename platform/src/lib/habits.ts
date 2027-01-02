@@ -232,6 +232,20 @@ export const habitSlip = (
   return !!(m && m.slip);
 };
 
+export type HabitYesNoState = "done" | "skip" | "none";
+
+/** Yes/no state of a habit on a day: done, explicitly marked not done ("skip"), or unmarked ("none"). */
+export function habitYesNoState(
+  h: Pick<HabitRecord, "id" | "goal">,
+  day: Day,
+  marks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[],
+): HabitYesNoState {
+  const mark = habitMarkOf(marks, h.id, day);
+  if (!mark) return "none";
+  const goal = habitPlanOn(h, day).goal || 1;
+  return mark.value >= goal ? "done" : "skip";
+}
+
 export const markPatch = (
   h: Pick<HabitRecord, "dir" | "goal">,
   value: number,

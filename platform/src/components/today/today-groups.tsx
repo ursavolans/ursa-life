@@ -37,7 +37,7 @@ export type DayRowActions = {
   onToggleDone: (task: BoardTask) => void;
   onOpenTask: (task: BoardTask) => void;
   onOpenHabit: (habit: BoardHabit) => void;
-  onHabitTap: (habit: BoardHabit) => void;
+  onHabitTap: (habit: BoardHabit, choice?: "done" | "skip") => void;
   onHabitStep: (habit: BoardHabit, delta: 1 | -1) => void;
   onHabitMark: (habit: BoardHabit) => void;
 };
@@ -164,7 +164,7 @@ export function TodayGroups({
         marks={habitMarks}
         end={end(item)}
         onOpen={() => on.onOpenHabit(item)}
-        onTap={() => on.onHabitTap(item)}
+        onTap={(choice) => on.onHabitTap(item, choice)}
         onStep={(delta) => on.onHabitStep(item, delta)}
         onOpenMark={() => on.onHabitMark(item)}
       />
@@ -273,7 +273,7 @@ export function DayHabits({
           day={day}
           marks={habitMarks}
           onOpen={() => on.onOpenHabit(habit)}
-          onTap={() => on.onHabitTap(habit)}
+          onTap={(choice) => on.onHabitTap(habit, choice)}
           onStep={(delta) => on.onHabitStep(habit, delta)}
           onOpenMark={() => on.onHabitMark(habit)}
         />

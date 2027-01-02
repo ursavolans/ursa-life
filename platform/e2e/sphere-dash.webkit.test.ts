@@ -172,6 +172,9 @@ test("feeling 0–10 rating and period note persist on Compact Stars", async () 
   expect(await actions.last().textContent()).toContain("8/10");
 
   await actions.first().click({ scroll: "none" });
+  const win = page.locator('[data-slot="sheet"][data-window]');
+  await win.waitFor();
+  expect(await win.locator('[data-slot="sheet-grab"]').count()).toBe(0);
   const note = page.locator(".pearl-sheet textarea");
   await note.fill("Quiet and steady week");
   await page.getByRole("button", { name: copy.common.save, exact: true }).click();

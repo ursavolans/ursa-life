@@ -317,9 +317,12 @@ export async function saveRecord<C extends CollName>(
     if (current && isNewer(current.updatedAt, knownUpdatedAt)) {
       return { ok: false, code: "conflict", record: stripUserId(current) as unknown as Row<C> };
     }
-    // Date and period records reuse a deterministic ID when saved again after clearing.
+    // Date, mark, and period records reuse a deterministic ID when saved again after clearing.
     const revive =
-      coll === "diary" || coll === "sphereRatings" || coll === "spherePeriodNotes"
+      coll === "diary" ||
+      coll === "habitMarks" ||
+      coll === "sphereRatings" ||
+      coll === "spherePeriodNotes"
         ? { deletedAt: null }
         : {};
     const [saved] = (await tx

@@ -3,7 +3,13 @@
 import type { ProjectRow } from "~/data/collections";
 import { clockTime, type Day, diffDays, today } from "./dates";
 import { emptyDayText } from "./day-filter";
-import { projectDeadlineText } from "./projects";
+import {
+  activeProjects,
+  currentYear,
+  liveProjects,
+  projectDeadlineText,
+  reorderWithin,
+} from "./projects";
 import { type DashTask, nextTask } from "./projects-dash";
 import { partOfTime } from "./task-time";
 import {
@@ -91,4 +97,70 @@ export function openAndDone<T extends { status: string }>(
     open: rows.filter((task) => !finished(task)),
     done: [...(next && finished(next) ? [next] : []), ...rows.filter(finished)],
   };
+}
+
+export type CardGroup = "focus" | "rest";
+
+export type CardSlot = { pos: number; size: number; center: number };
+
+/**
+ * Closest slot index along one axis (vertical in landscape, horizontal on the portrait shelf)
+ * given the lifted card's original index, all slot bounds at drag start, and its content-space
+ * displacement `delta = (pointer - pointer0) + (scroll - scroll0)`.
+ */
+export function cardSlotTarget(slots: readonly CardSlot[], from: number, delta: number): number {
+  const origin = slots[from];
+  if (!origin || slots.length < 2) return from;
+  const center = origin.center + delta;
+  let to = from;
+  let best = Math.abs(center - origin.center);
+  for (let i = 0; i < slots.length; i++) {
+    const dist = Math.abs(center - slots[i]!.center);
+    if (dist < best) {
+      best = dist;
+      to = i;
+    }
+  }
+  return to;
+}
+
+/**
+ * Pixel shift for sibling card `index` when card `from` hovers over slot `to`.
+ * Returns 0 for the dragged card itself and for cards outside the `[from, to]` span.
+ */
+export function cardSlotShift(
+  slots: readonly CardSlot[],
+  from: number,
+  to: number,
+  index: number,
+): number {
+  if (index === from || from === to) return 0;
+  let at = index;
+  if (to > from && index > from && index <= to) at = index - 1;
+  else if (to < from && index < from && index >= to) at = index + 1;
+  if (at === index) return 0;
+  const a = slots[index];
+  const b = slots[at];
+  return a && b ? b.pos - a.pos : 0;
+}
+
+/**
+ * Reorders one group of active projects shown in the large-screen list (`focus` or `rest`) after a
+ * long-press drag (#892). Each group stays within its own slots so Focus membership is never silently
+ * altered, and projects outside the dragged group keep their places.
+ */
+export function reorderLargeCards(
+  projects: ProjectRow[] | undefined,
+  year: number,
+  group: CardGroup,
+  orderedIds: readonly string[],
+  cy = currentYear(),
+): { id: string; order: number }[] {
+  const { inFocus, rest } = activeProjects(projects, year, cy);
+  const current = (group === "focus" ? inFocus : rest).map((p) => p.id);
+  const allowed = new Set(current);
+  const unique = orderedIds.filter((id, i) => allowed.has(id) && orderedIds.indexOf(id) === i);
+  const next = [...unique, ...current.filter((id) => !unique.includes(id))];
+  if (next.length === current.length && next.every((id, i) => id === current[i])) return [];
+  return reorderWithin(liveProjects(projects), next);
 }

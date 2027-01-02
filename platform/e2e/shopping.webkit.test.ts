@@ -74,6 +74,9 @@ test("Menu opens Shopping; Buy now quick add, Markdown paste, Bought, and Clear 
   const paste = page.locator('[data-slot="shop-paste-ed"]');
   await paste.waitFor();
   await sheetSettled(paste);
+  const win = page.locator('[data-slot="sheet"][data-window]');
+  expect(await win.count()).toBe(1);
+  expect(await win.locator('[data-slot="sheet-grab"]').count()).toBe(0);
   await paste
     .getByLabel(shopping.pasteField, { exact: true })
     .fill("## Produce\n- [ ] Apples\n- Spinach\n\n## Dairy\n* Oat milk");

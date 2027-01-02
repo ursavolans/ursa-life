@@ -6,7 +6,8 @@ import { useState } from "react";
 import { habitTint } from "~/components/habits/habit-tile";
 import { Icon } from "~/components/icons/icon";
 import { Button } from "~/components/ui/button";
-import { SheetFrame } from "~/components/ui/sheet";
+import { SheetBody } from "~/components/ui/sheet";
+import { WindowFrame } from "~/components/ui/window";
 import { type Day, today } from "~/lib/dates";
 import { dayFull, fmtNum } from "~/lib/format";
 import {
@@ -46,26 +47,28 @@ export function HabitDaySheet({
   const now = today();
 
   return (
-    <SheetFrame open={target !== null} onOpenChange={onOpenChange}>
-      {shown ? (
-        <div data-slot="hday" data-tint="" style={habitTint(shown.habit.color)}>
-          <Dialog.Title asChild>
-            <h3 data-slot="sheet-title">{dayFull(shown.day)}</h3>
-          </Dialog.Title>
-          {shown.day > now ? null : (
-            <p data-slot="hday-note">{shown.day === now ? "Today" : "Changing a past day"}</p>
-          )}
-          <DayMark
-            key={`${shown.habit.id}_${shown.day}`}
-            habit={habitPlanOn(shown.habit, shown.day)}
-            day={shown.day}
-            marks={marks}
-            onSave={onSave}
-            onDone={close}
-          />
-        </div>
-      ) : null}
-    </SheetFrame>
+    <WindowFrame open={target !== null} onOpenChange={onOpenChange}>
+      <SheetBody className="pt-sp-6 pb-sp-8">
+        {shown ? (
+          <div data-slot="hday" data-tint="" style={habitTint(shown.habit.color)}>
+            <Dialog.Title asChild>
+              <h3 data-slot="sheet-title">{dayFull(shown.day)}</h3>
+            </Dialog.Title>
+            {shown.day > now ? null : (
+              <p data-slot="hday-note">{shown.day === now ? "Today" : "Changing a past day"}</p>
+            )}
+            <DayMark
+              key={`${shown.habit.id}_${shown.day}`}
+              habit={habitPlanOn(shown.habit, shown.day)}
+              day={shown.day}
+              marks={marks}
+              onSave={onSave}
+              onDone={close}
+            />
+          </div>
+        ) : null}
+      </SheetBody>
+    </WindowFrame>
   );
 }
 

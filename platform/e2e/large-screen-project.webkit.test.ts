@@ -133,7 +133,13 @@ test("a repeating task opens its sheet; a frozen project has no → Today", asyn
   const { title } = TASKS.series;
   expect(await toToday(title).count()).toBe(0);
   await day(title, label.today).tap();
-  await app.page.locator('[data-slot="sheet"][data-state="open"]').waitFor();
+  const sheet = app.page.locator('[data-slot="sheet"][data-state="open"]');
+  await sheet.waitFor();
+  expect(await sheet.locator('[data-slot="sheet-grab"]').count()).toBe(0);
+  const sbox = (await sheet.boundingBox())!;
+  const vp = app.page.viewportSize()!;
+  expect(sbox.y).toBeGreaterThanOrEqual(24);
+  expect(sbox.y + sbox.height).toBeLessThanOrEqual(vp.height - 24);
   await app.page.keyboard.press("Escape");
   await app.page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
   await db`update ursa.projects set status = 'frozen' where id = ${PROJECT}`;
