@@ -1080,13 +1080,15 @@
       left: calc(50% + var(--ls-work-x) / 2);
     }
 
-    /* ── Bottom bar over the full width, its sections as close as on the phone ── */
+    /* ── Bottom bar over the full width, with Quick add centered between the sections (#902) ── */
     [data-slot="navdock"] {
       width: 100%;
       justify-content: center;
     }
     [data-slot="nav"] {
       flex: 0 1 var(--app-width);
+      align-items: center;
+      margin-left: 0;
     }
 
     /* The flowers of a plate keep their heads in a wide cover */
