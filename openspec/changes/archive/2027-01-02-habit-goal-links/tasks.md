@@ -8,4 +8,4 @@
 - [x] Add Habits picker in `GoalForm` and clickable habit links on `GoalsScreen`
 - [x] Add Goals picker in `HabitForm` and `HabitGoals` cards on `HabitPage` and `HabitSide`
 - [x] Update `docs/design-spec.md`, `docs/design-reference.md`, and `docs/tech-spec.md`
-- [ ] Run WebKit E2E tests (`goals.webkit.test.ts`, `habits.webkit.test.ts`, `habit-page.webkit.test.ts`, `mcp.webkit.test.ts`)
+- [x] Run WebKit E2E tests (`goals.webkit.test.ts`, `habits.webkit.test.ts`, `habit-page.webkit.test.ts`, `mcp.webkit.test.ts`)
