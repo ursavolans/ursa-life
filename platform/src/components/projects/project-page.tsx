@@ -178,18 +178,20 @@ export function ProjectPage(props: ProjectPageProps) {
           <ResultsSection project={project} onResults={props.onResults} />
           <PinnedSection {...props} />
           <ProjectHabits projectId={project.id} />
-          <Line title="Links">
-            <button type="button" onClick={props.onNewLink}>
-              + Link
-            </button>
-          </Line>
-          {project.links.length ? (
-            <ProjectLinksTab
-              links={project.links}
-              onNew={props.onNewLink}
-              onEdit={props.onEditLink}
-            />
-          ) : null}
+          <div data-slot="pj-links">
+            <Line title="Links">
+              <button type="button" onClick={props.onNewLink}>
+                + Link
+              </button>
+            </Line>
+            {project.links.length ? (
+              <ProjectLinksTab
+                links={project.links}
+                onNew={props.onNewLink}
+                onEdit={props.onEditLink}
+              />
+            ) : null}
+          </div>
         </div>
       </div>
     </div>

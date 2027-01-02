@@ -175,7 +175,7 @@ export function ProjectHabits({ projectId }: { projectId: string }) {
   if (!habits.length) return null;
 
   return (
-    <>
+    <div>
       <h2 data-slot="pj-label">Habits</h2>
       <div data-slot="pj-habits" data-list="">
         {habits.map((h) => (
@@ -188,6 +188,6 @@ export function ProjectHabits({ projectId }: { projectId: string }) {
         onSave={actions.setMark}
         onOpenChange={(o) => !o && setTarget(null)}
       />
-    </>
+    </div>
   );
 }

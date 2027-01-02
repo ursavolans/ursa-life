@@ -116,6 +116,15 @@ test("tasks, history, vision, note and links stand on one page; a narrow window 
     expect((await page().locator(part).boundingBox())!.width).toBeCloseTo(work.width, 0);
   for (const part of ['[data-slot="pj-text"]', "[data-pinned]", '[data-slot="pl-row"]'])
     expect((await page().locator(part).boundingBox())!.x).toBeGreaterThanOrEqual(side.x);
+  const tasksBox = (await page().locator('[data-slot="pj-tasks"]').boundingBox())!;
+  const historyEl = page().locator('[data-slot="pj-history"]');
+  const historyBox = (await historyEl.boundingBox())!;
+  expect(await historyEl.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("1px");
+  expect(Math.round(historyBox.y - tasksBox.y - tasksBox.height)).toBeGreaterThanOrEqual(16);
+  const sideBorders = await page()
+    .locator('[data-slot="pj-side"] > :not([data-slot="stages-at"])')
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).borderTopWidth));
+  expect(sideBorders).toEqual(["0px", "1px", "1px"]);
   await inView(slot());
 
   await app.page.setViewportSize(DEFAULT_VIEWPORT);
@@ -347,5 +356,10 @@ test("a new, a frozen and an ended project say what fits them", async () => {
   expect(await button(label.firstTask).count()).toBe(0);
   expect(await button(words.milestones.addStagesButton).count()).toBe(0);
   expect(await button(words.screen.addResults).count()).toBe(1);
+  expect(
+    await page()
+      .locator('[data-slot="pj-history"]')
+      .evaluate((el) => getComputedStyle(el).borderTopWidth),
+  ).toBe("0px");
   expect(app.errors).toEqual([]);
 }, 60_000);
