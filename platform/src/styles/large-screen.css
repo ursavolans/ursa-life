@@ -413,9 +413,60 @@
     [data-slot="day-cols"] [data-slot="done-rows"] {
       margin-left: var(--ls-part-name-w);
     }
-    [data-slot="day-cols"] [data-slot="from-inbox"] {
+    /* ── Today: inline Inbox below "From Inbox" (#891) ── */
+    [data-slot="inline-inbox"] {
+      margin-top: var(--sp-2);
+    }
+    [data-slot="day-cols"] [data-slot="from-inbox"],
+    [data-slot="day-cols"] [data-slot="inline-inbox"] {
       margin-top: 0;
       padding: 0 var(--sp-4);
+    }
+    [data-slot="inline-inbox"] > [data-slot="from-inbox"] {
+      width: 100%;
+      margin-top: 0;
+      padding: 0;
+      text-align: left;
+    }
+    [data-slot="inline-inbox"] > [data-slot="from-inbox"] > span {
+      flex: 1;
+    }
+    [data-slot="inline-inbox"] > [data-slot="from-inbox"] > svg:last-child {
+      margin-right: var(--sp-2);
+      transition: transform 0.18s;
+    }
+    [data-slot="inline-inbox"] > [data-slot="from-inbox"][aria-expanded="true"] > svg:last-child {
+      transform: rotate(180deg);
+    }
+    [data-slot="inline-inbox-body"] {
+      padding: var(--sp-2) 0 var(--sp-4);
+      border-top: 1px solid var(--ls-rule);
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-row"] > div {
+      margin-inline: calc(-1 * var(--sp-4));
+      padding-inline: calc(var(--sp-4) - 1px);
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-row"] > div::after {
+      inset: auto var(--sp-4) 0;
+    }
+    [data-slot="inline-inbox-body"]
+      section:last-of-type
+      > [data-slot="ib-row"]:last-child
+      > div::after {
+      opacity: 0;
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-acts"] > div {
+      max-width: var(--app-width);
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-empty"] {
+      min-height: 0;
+      padding: var(--sp-7) 0;
+      text-align: left;
+    }
+    [data-slot="inline-inbox-body"] [data-slot="ib-foot"] {
+      height: var(--btn-l);
+      margin-top: var(--sp-3);
+      padding: 0;
     }
 
     [data-slot="parts"][data-mode="now"]:not([data-filter="habits"]):not(
@@ -692,7 +743,8 @@
       transform: rotate(180deg);
     }
     @media (prefers-reduced-motion: reduce) {
-      [data-slot="done-fold"] > button > svg {
+      [data-slot="done-fold"] > button > svg,
+      [data-slot="inline-inbox"] > [data-slot="from-inbox"] > svg:last-child {
         transition: none;
       }
     }

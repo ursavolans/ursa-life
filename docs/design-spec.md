@@ -70,6 +70,7 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 - The tabs and the menu of modes are those of the phone ([§3.1](#31-parts-of-the-day-and-view-modes)); the tabs stand together at the left (proposed).
 - In Parts of the day `All` shows the tasks on the left and the habits with the day notes on the right; `Tasks` gives the tasks the full width. The other modes and `Notes` keep their phone content except for the habit selection below.
 - Finished tasks of all parts stand under one line with their number and time, open by default; it folds and opens in place, and a finished task can be returned from there. Settings offers `Fold finished tasks` on a large screen to keep today's finished tasks closed by default; on a past day the line stays open (owner, 1 January 2027). This does not apply to the other modes.
+- Tapping `From Inbox` expands Inbox inline directly below it in the tasks column (and below the list in other modes where `From Inbox` is shown) instead of opening the modal Inbox sheet, keeping the same `Added <day>` / `Earlier` groups, row actions (`+ Today`, `✓ Done`, `Edit`), empty state and `Undo` status line. `Edit` opens the task sheet directly over Today without a modal Inbox sheet behind it (owner, 2 January 2027). Phones and `Menu → Inbox` keep the modal sheet.
 - The current part of the day is marked softly.
 - The day strip stays on Today.
 - The summary of the day stands in the header, for the shown day: photo, mood, energy, facts and the time; the panel has no summary handle. The other screens do not show it (owner, 1 January 2027).
@@ -107,7 +108,7 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 
 **Same application**
 
-- The functions of the phone stay reachable: the day strip, `+`, `From Inbox ›`, the habits of the day, and the bottom bar.
+- The functions of the phone stay reachable: the day strip, `+`, `From Inbox`, the habits of the day, and the bottom bar.
 - Rows, habits, notes and the bottom bar keep the type and proportions of the phone.
 - Sheets keep the width of the phone and open in the middle of the window.
 - Reduce Motion replaces the content of the surface without a transition.
