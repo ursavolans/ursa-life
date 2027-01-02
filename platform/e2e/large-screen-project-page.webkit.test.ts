@@ -289,6 +289,33 @@ test("the pinned note is told once, and the jumps stay on the page", async () =>
   await app.page.emulateMedia({ reducedMotion: null });
 }, 60_000);
 
+test("History scrolls independently while the project head, tasks and right column stay in place (#905)", async () => {
+  await open();
+  const list = page().locator('[data-slot="ph-list"]');
+  const canScroll = await list.evaluate((el) => el.scrollHeight > el.clientHeight);
+  expect(canScroll).toBe(true);
+  const tops = () =>
+    page().evaluate((el) => {
+      const y = (s: string) => Math.round(el.querySelector(s)!.getBoundingClientRect().top);
+      return {
+        head: y('[data-slot="pj-top"]'),
+        upper: y('[data-slot="pj-upper"]'),
+        histHead: y('[data-slot="pj-history"]'),
+        side: y('[data-slot="pj-side"]'),
+      };
+    });
+  const before = await tops();
+  await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const afterScroll = await list.evaluate((el) => el.scrollTop);
+  expect(afterScroll).toBeGreaterThan(0);
+  expect(await tops()).toEqual(before);
+  await button(words.history.latest).tap();
+  await app.page.waitForFunction(
+    () =>
+      (document.querySelector('[data-slot="pj-page"] [data-slot="ph-list"]')?.scrollTop ?? 1) === 0,
+  );
+}, 60_000);
+
 test("a new, a frozen and an ended project say what fits them", async () => {
   await open(FRESH);
   for (const name of [

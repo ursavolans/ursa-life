@@ -465,9 +465,24 @@
       box-shadow: var(--strip-dot-sh);
     }
 
-    /* ── Project: one page. Its head, then the work beside what the project is for ── */
+    /* ── Project: one page. Its head, then independently scrolling columns and History (#905) ── */
+    [data-sec-page="project"]:has([data-slot="pj-page"])
+      > [data-slot="sec-panel"]
+      > [data-slot="sec-scroll"] {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+    [data-slot="pj-page"] {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
     [data-slot="pj-top"] {
       display: grid;
+      flex: none;
       grid-template-columns: var(--ls-pj-cols);
       gap: var(--ls-pj-gap);
       align-items: center;
@@ -529,12 +544,38 @@
     }
     [data-slot="pj-cols"] {
       display: grid;
+      flex: 1;
       grid-template-columns: var(--ls-pj-cols);
       gap: var(--ls-pj-gap);
-      align-items: start;
+      align-items: stretch;
+      min-height: 0;
     }
     [data-slot="pj-cols"] > * {
       min-width: 0;
+      min-height: 0;
+    }
+    [data-slot="pj-work"] {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    [data-slot="pj-upper"] {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    [data-slot="pj-side"] {
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding-bottom: var(--sp-10);
+    }
+    :is(
+      [data-slot="pj-upper"],
+      [data-slot="pj-side"],
+      [data-slot="pj-page"] [data-slot="ph-list"]
+    )::-webkit-scrollbar {
+      display: none;
     }
     /* A heading with its actions: their texts end at the edge of the column */
     [data-slot="pj-page"] [data-line] {
@@ -589,7 +630,7 @@
       font-size: var(--fs-h3);
       text-align: left;
     }
-    [data-slot="pj-work"] > [data-list] + [data-line] {
+    [data-slot="pj-upper"] > [data-list] + [data-line] {
       margin-top: var(--sp-2);
     }
     [data-slot="pj-page"]
@@ -598,6 +639,7 @@
       min-height: var(--ls-pj-row-h);
     }
     [data-slot="pj-work"] > [data-slot="pj-history"] {
+      flex: none;
       margin-top: var(--sp-5);
     }
 
@@ -617,9 +659,13 @@
       margin: 0;
     }
 
-    /* ── Project: a day of the history has its date in a column of its own ── */
+    /* ── Project: a day of the history has its date in a column of its own; list scrolls independently (#905) ── */
     [data-slot="pj-page"] [data-slot="ph-list"] {
+      flex: 1 0 var(--ls-pj-hist-min);
       min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding-bottom: var(--sp-10);
     }
     [data-slot="pj-page"] [data-slot="ph-day"] {
       display: grid;
