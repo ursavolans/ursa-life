@@ -410,9 +410,10 @@ html:has([data-main]) {
   -webkit-mask-image: none;
   mask-image: none;
 }
-/* Timeline: the menu of groupings lies over the upper right corner, the rows dissolve before it (#845) */
+/* Timeline: on a phone the menu of groupings lies over the upper right corner, the rows dissolve before it (#845) */
 [data-main="today"]
-  [data-slot="panel-scroll"]:has(> [data-slot="day-list"] [data-slot="timeline"]) {
+  [data-slot="tl-menu"]
+  + [data-slot="panel-scroll"]:has(> [data-slot="day-list"] [data-slot="timeline"]) {
   --corner:
     linear-gradient(transparent var(--tl-corner-from), black var(--tl-corner-to)),
     linear-gradient(
@@ -427,7 +428,8 @@ html:has([data-main]) {
 }
 [data-skin="atlas"]
   [data-main="today"]
-  [data-slot="panel-scroll"]:has(> [data-slot="day-list"] [data-slot="timeline"]) {
+  [data-slot="tl-menu"]
+  + [data-slot="panel-scroll"]:has(> [data-slot="day-list"] [data-slot="timeline"]) {
   -webkit-mask-image: var(--corner);
   mask-image: var(--corner);
   -webkit-mask-composite: source-over;
@@ -597,9 +599,15 @@ html:has([data-main]) [data-slot="navdock"]::before {
   position: relative;
   display: flex;
   flex: none;
-  justify-content: space-between;
+  align-items: center;
   height: var(--modes-h);
   margin: 0 var(--sp-8);
+}
+[data-slot="day-tab-group"] {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  height: 100%;
 }
 [data-main="today"] [data-slot="panel"] > [data-slot="day-tabs"] {
   margin: 0 var(--sp-8);
@@ -611,7 +619,7 @@ html:has([data-main]) [data-slot="navdock"]::before {
   height: var(--divider-h);
   background: var(--modes-hairline);
 }
-[data-slot="day-tabs"] button {
+[data-slot="day-tab-group"] button {
   position: relative;
   flex: none;
   height: 100%;
@@ -619,16 +627,16 @@ html:has([data-main]) [data-slot="navdock"]::before {
   font-size: var(--fs-act);
   color: var(--ink3);
 }
-[data-slot="day-tabs"] button::before {
+[data-slot="day-tab-group"] button::before {
   content: "";
   position: absolute;
   inset: 0 calc(-1 * var(--sp-7));
 }
-[data-slot="day-tabs"] button[aria-pressed="true"] {
+[data-slot="day-tab-group"] button[aria-pressed="true"] {
   color: var(--ink);
 }
 /* The rule under the row lights up below the chosen word */
-[data-slot="day-tabs"] button[aria-pressed="true"]::after {
+[data-slot="day-tab-group"] button[aria-pressed="true"]::after {
   content: "";
   position: absolute;
   z-index: 1;

@@ -220,6 +220,62 @@ test("Habits stand beside the first habit; the other modes show the list of the 
   expect(app.errors).toEqual([]);
 }, 60_000);
 
+test("the grouping menu stays at the right end of the tab bar across tabs, modes and empty states (#894)", async () => {
+  await open();
+  const barMenu = loc('[data-slot="day-tabs"] > [data-slot="group-menu"]');
+  const anyMenu = loc('[data-slot="group-menu"]');
+  const expectOnlyInBar = async () => {
+    await barMenu.waitFor();
+    expect(await anyMenu.count()).toBe(1);
+    expect(await loc('[data-slot="part-head"] [data-slot="group-menu"]').count()).toBe(0);
+    expect(await loc('[data-slot="day-empty"] [data-slot="group-menu"]').count()).toBe(0);
+    expect(await loc('[data-slot="tl-menu"]').count()).toBe(0);
+  };
+  try {
+    // Parts of day: All, Tasks, Habits show the single menu in the tab bar; Notes hides it
+    await expectOnlyInBar();
+    await tab(filters.tasks).tap();
+    await expectOnlyInBar();
+    await tab(filters.habits).tap();
+    await loc('[data-slot="habit-side"]').waitFor();
+    await expectOnlyInBar();
+    await tab(filters.notes).tap();
+    await loc('[data-slot="daylogs"]').waitFor();
+    expect(await anyMenu.count()).toBe(0);
+
+    // Every mode keeps the menu in the tab bar; Timeline keeps it on Notes too
+    await tab(filters.all).tap();
+    for (const mode of [
+      groupModes.projects,
+      groupModes.spheres,
+      groupModes.now,
+      groupModes.timeline,
+    ]) {
+      await setMode(app.page, mode);
+      await expectOnlyInBar();
+    }
+    await tab(filters.notes).tap();
+    await expectOnlyInBar();
+
+    // Empty day: still only in the tab bar, never inside day-empty
+    await tab(filters.all).tap();
+    await setMode(app.page, groupModes.parts);
+    await loc('[data-slot="date-btn"]').tap();
+    const past = addDays(today(), -21);
+    await loc(`[data-slot="cal"] [data-slot="day"][data-d="${past}"]`).tap();
+    await app.page.getByRole("button", { name: copy.calendar.openDay }).tap();
+    await loc('[data-slot="cal"]').waitFor({ state: "detached" });
+    await loc('[data-slot="day-empty"]').waitFor();
+    await expectOnlyInBar();
+    await tab(filters.habits).tap();
+    await app.page.getByText(copy.today.emptyHabits, { exact: true }).waitFor();
+    await expectOnlyInBar();
+  } finally {
+    await tab(filters.all).tap();
+    await setMode(app.page, groupModes.parts);
+  }
+}, 60_000);
+
 test("the name of a running timer leads to its task from another tab", async () => {
   await open({ width: 1133, height: 660 });
   await row("noon").locator('[data-slot="row-timer"]').tap();

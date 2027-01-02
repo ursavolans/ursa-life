@@ -254,6 +254,8 @@ export const copy = {
     toProject: "→ Project",
     linkExisting: "Link existing",
     toLink: "Projects to link",
+    linkHabit: "Link habit",
+    habitsToLink: "Habits to link",
     outcome: /^Outcome/,
     reached: "Reached",
     letGo: "Let go",

@@ -3,10 +3,19 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { eq, inArray } from "drizzle-orm";
 import { appDb } from "~/db/client";
-import { tasks } from "~/db/schema";
+import { goals, tasks } from "~/db/schema";
 import { loadAgentData } from "./agent-data";
-import { addTask, archiveTask, moveTask, Refusal, restoreTask, setTaskDone } from "./agent-write";
-import { dayView, inboxView, searchTasks } from "~/lib/agent-view";
+import {
+  addGoal,
+  addTask,
+  archiveTask,
+  moveTask,
+  Refusal,
+  restoreTask,
+  setTaskDone,
+  updateGoal,
+} from "./agent-write";
+import { dayView, goalsView, goalView, inboxView, searchTasks } from "~/lib/agent-view";
 
 const hasDb = !!process.env.DATABASE_URL;
 const DAY = "2031-03-14";
@@ -114,5 +123,42 @@ describe.skipIf(!hasDb)("time of a task for agents (#665)", () => {
       "needs a date",
     );
     expect(await row(id)).toMatchObject({ date: DAY, dayPart: "day", time: "14:30" });
+  });
+});
+
+describe.skipIf(!hasDb)("goals and habitIds for agents (#904)", () => {
+  const createdGoals: string[] = [];
+  afterAll(async () => {
+    if (createdGoals.length) await appDb().delete(goals).where(inArray(goals.id, createdGoals));
+  });
+
+  test("adds and updates goal habitIds and refuses unknown ids", async () => {
+    const dataBefore = await loadAgentData();
+    const habit = dataBefore.habits.find((h) => !h.deletedAt);
+    const id = await addGoal({
+      title: "Fictitious agent goal",
+      year: 2031,
+      habitIds: habit ? [habit.id] : [],
+    });
+    createdGoals.push(id);
+
+    const view = goalView(await loadAgentData(), id);
+    expect(view).toMatchObject({
+      title: "Fictitious agent goal",
+      year: 2031,
+      habitIds: habit ? [habit.id] : [],
+    });
+    expect(goalsView(await loadAgentData(), 2031).goals.map((g) => g.id)).toContain(id);
+
+    await updateGoal(id, { habitIds: [], status: "reached" });
+    expect(goalView(await loadAgentData(), id)).toMatchObject({
+      habitIds: [],
+      status: "reached",
+    });
+
+    expect(await refusal(updateGoal("no-such-goal-904", { title: "X" }))).toContain("No goal");
+    expect(
+      await refusal(addGoal({ title: "Bad habit", habitIds: ["no-such-habit-904"] })),
+    ).toContain("No habit");
   });
 });

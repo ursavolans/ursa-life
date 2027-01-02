@@ -272,3 +272,6 @@
   inset: auto;
   min-height: 0;
 }
+:is([data-sec-page="habit"], [data-slot="habit-side"]) [data-slot="pj-goals"] {
+  margin: 0 0 var(--sp-6);
+}

@@ -5,10 +5,12 @@
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { type CollName, collections, type Draft, type Row } from "~/data/collections";
 import { appDb } from "~/db/client";
-import { habitMarks, habits, projects, spheres, tasks } from "~/db/schema";
+import { goals, habitMarks, habits, projects, spheres, tasks } from "~/db/schema";
 import { type Day, today } from "~/lib/dates";
+import { type GoalStatus, moveGoalYears } from "~/lib/goals";
 import { habitMarkId, habitPlanOn, markPatch } from "~/lib/habits";
 import { newId } from "~/lib/id";
+import { currentYear } from "~/lib/projects";
 import { repeatShownOn, seriesOver, toggleDay } from "~/lib/repeat";
 import { nextOrderInPart } from "~/lib/task-sheet";
 import { partOfTime } from "~/lib/task-time";
@@ -60,6 +62,36 @@ async function checkSpheres(ids: readonly string[] | undefined) {
     );
   if (found.length !== new Set(ids).size) {
     throw new Refusal("No sphere with that id. Use list_spheres.");
+  }
+}
+
+async function checkProjects(ids: readonly string[] | undefined) {
+  if (!ids?.length) return;
+  const found = await appDb()
+    .select({ id: projects.id })
+    .from(projects)
+    .where(
+      and(
+        inArray(projects.id, [...ids]),
+        eq(projects.userId, OWNER_USER_ID),
+        isNull(projects.deletedAt),
+      ),
+    );
+  if (found.length !== new Set(ids).size) {
+    throw new Refusal("No project with that id. Use list_projects.");
+  }
+}
+
+async function checkHabits(ids: readonly string[] | undefined) {
+  if (!ids?.length) return;
+  const found = await appDb()
+    .select({ id: habits.id })
+    .from(habits)
+    .where(
+      and(inArray(habits.id, [...ids]), eq(habits.userId, OWNER_USER_ID), isNull(habits.deletedAt)),
+    );
+  if (found.length !== new Set(ids).size) {
+    throw new Refusal("No habit with that id. Use get_day.");
   }
 }
 
@@ -261,5 +293,89 @@ export async function markHabit({ habitId, date = today(), done, value }: HabitA
     "habitMarks",
     { id: mark?.id ?? habitMarkId(habitId, date), habitId, day: date, ...patch },
     mark?.updatedAt ?? null,
+  );
+}
+
+const uniq = (ids: readonly string[]) => [...new Set(ids)];
+
+export type NewGoal = {
+  title: string;
+  why?: string;
+  year?: number;
+  sphereIds?: string[];
+  projectIds?: string[];
+  habitIds?: string[];
+};
+
+export async function addGoal(input: NewGoal): Promise<string> {
+  await checkSpheres(input.sphereIds);
+  await checkProjects(input.projectIds);
+  await checkHabits(input.habitIds);
+  const existing = await listRecords("goals", OWNER_USER_ID);
+  const id = newId();
+  await save(
+    "goals",
+    {
+      id,
+      title: input.title,
+      why: input.why?.trim() ?? "",
+      years: [input.year ?? currentYear()],
+      status: "open",
+      closedAt: null,
+      sphereIds: uniq(input.sphereIds ?? []),
+      projectIds: uniq(input.projectIds ?? []),
+      habitIds: uniq(input.habitIds ?? []),
+      order: 1 + Math.max(0, ...existing.map((g) => (g.deletedAt ? 0 : (g.order ?? 0)))),
+    },
+    null,
+  );
+  return id;
+}
+
+export type GoalUpdate = {
+  title?: string;
+  why?: string;
+  year?: number;
+  status?: GoalStatus;
+  sphereIds?: string[];
+  projectIds?: string[];
+  habitIds?: string[];
+};
+
+export async function updateGoal(id: string, patch: GoalUpdate, now = new Date()) {
+  const [raw] = await appDb()
+    .select()
+    .from(goals)
+    .where(and(eq(goals.id, id), eq(goals.userId, OWNER_USER_ID), isNull(goals.deletedAt)));
+  if (!raw) throw new Refusal("No goal with that id. Use list_goals.");
+  const row = stripUserId(raw);
+  await checkSpheres(patch.sphereIds);
+  await checkProjects(patch.projectIds);
+  await checkHabits(patch.habitIds);
+
+  const status = patch.status ?? row.status;
+  const closedAt =
+    patch.status === undefined
+      ? row.closedAt
+      : status === "open"
+        ? null
+        : row.status === "open"
+          ? now
+          : row.closedAt;
+  const { createdAt: _c, updatedAt: _u, deletedAt: _d, ...base } = row;
+  await save(
+    "goals",
+    {
+      ...base,
+      title: patch.title ?? row.title,
+      why: patch.why !== undefined ? patch.why.trim() : row.why,
+      years: patch.year !== undefined ? moveGoalYears(row.years, patch.year) : row.years,
+      status,
+      closedAt,
+      sphereIds: patch.sphereIds !== undefined ? uniq(patch.sphereIds) : row.sphereIds,
+      projectIds: patch.projectIds !== undefined ? uniq(patch.projectIds) : row.projectIds,
+      habitIds: patch.habitIds !== undefined ? uniq(patch.habitIds) : row.habitIds,
+    },
+    row.updatedAt,
   );
 }
