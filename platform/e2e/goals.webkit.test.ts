@@ -310,7 +310,7 @@ test("habits link to goals in both directions and navigate between Goals screen 
     await hform.waitFor();
     await sheetSettled(hform);
     await hform.locator('[data-slot="hf-goals-row"]').tap();
-    await hform.getByRole("group", { name: "Goals" }).getByRole("button", { name: LAKE }).tap();
+    await hform.getByRole("group", { name: goals.title }).getByRole("button", { name: LAKE }).tap();
     await hform.getByRole("button", { name: copy.common.save, exact: true }).tap();
     await closed();
     await until(async () => ((await saved(LAKE))?.habit_ids ?? []).length === 0);
