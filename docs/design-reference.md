@@ -994,9 +994,9 @@ Headings and rows are those of [Projects](#projects): the row of a future year w
 
 (proposed) Built from the parts of [Project settings](#project-settings); the owner reviews the look in the application (30 Dec: “If anything, we will redesign it; the main thing is that there is structure and logic”, translated).
 
-**Structure, top to bottom:** handle · `Cancel`, `New goal` or `Goal`, `Save` · `What do you want?` · `Why` · `Year` · `Spheres` · `Projects`: linked ones, `→ Project` and `Link existing` in two equal columns · `Outcome` · `Delete goal`. The last two are absent for a new goal.
+**Structure, top to bottom:** handle · `Cancel`, `New goal` or `Goal`, `Save` · `What do you want?` · `Why` · `Year` · `Spheres` · `Projects`: linked ones, `→ Project` and `Link existing` in two equal columns · `Habits`: linked ones and `Link habit` · `Outcome` · `Delete goal`. The last two are absent for a new goal.
 
-On the `Project` tab of a project its goal is a card of the theme above the vision: flag 17, name 14 w500, `Goal · 2027` 12, `›`.
+On the `Project` tab of a project, and above the year map on the [Habit page](#habit-page) (and side detail), its goal is a card of the theme: flag 17, name 14 w500, `Goal · 2027` 12, `›`. On the [Screen of the goals](#screen-of-the-goals), linked habits also appear as clickable chips below the row text.
 
 #### Plate of a project without a photo
 
@@ -2293,7 +2293,7 @@ The list of every habit, opened from Menu: to find one, to set the order for Tod
 
 A sheet for a new habit and for an existing one, opened by `+` and by `Edit habit`. Five questions: name and icon, how to mark, on which days, when, for which sphere. There is no type for giving something up: the wanted behavior becomes the name.
 
-**Structure, top to bottom:** handle · `Cancel`, title, `Save` · icon and name · `Track` with the goal · `Days` · `Part of day` · `Spheres` · `Project` · `In Today`.
+**Structure, top to bottom:** handle · `Cancel`, title, `Save` · icon and name · `Track` with the goal · `Days` · `Part of day` · `Spheres` · `Project` · `Goals` · `In Today`.
 
 **Geometry.** Counted from the top of the sheet.
 
@@ -2310,6 +2310,7 @@ A sheet for a new habit and for an existing one, opened by `+` and by `Edit habi
 | Goal number | ink field of the theme; A keeps the ink fill, without a gold focus frame (owner, 29 Dec) |
 | Spheres | chips 34 tall, gap 8; `All 7 ›` on the right of the label, as in the task sheet (owner, 24 Dec) |
 | `Project` | row 48 tall under a rule, 14 below the chips; text 15, value on the right |
+| `Goals` | row 48 tall under a rule right below `Project`; text 15, value on the right |
 | `In Today` | card of the theme, padding 2 × 12, with the row of the habit as on Today |
 
 **Icon and color.** The icon button opens a card under the name, 10 below it, padding 10; another tap closes it.
@@ -2331,12 +2332,13 @@ A sheet for a new habit and for an existing one, opened by `+` and by `Edit habi
 | Goal | `At least`, `At most`; placeholder of the unit `glasses, km, pages`; for time `min a day` |
 | Under `Days` | `Every day`, `Weekdays`, `3 days a week` |
 | `Project` | `None ›` or the name of the project |
+| `Goals` | `None ›` or comma-separated names of the linked goals |
 
 **Behavior**
 
 - A new habit starts with the leaf icon, `Yes / no`, every day and `Any time`. Switching to `Count` suggests 3, to `Time` 20 minutes. From a sphere or a project that sphere or project is already chosen.
 - The goal is for one day; the number and the unit are free. `At most` is for a limit. The step of `−` and `+` on Today is always 1, another amount is entered by a tap on the value.
-- One day always stays chosen. Several spheres can be chosen, one project or none; a tap on `Project` opens the list in place (owner, 24 Dec).
+- One day always stays chosen. Several spheres can be chosen, one project or none, and any number of open goals; a tap on `Project` or `Goals` opens its list in place (owner, 24 Dec and 2 Jan 2027).
 - `In Today` follows every change at once and cannot be tapped. A new habit has empty dots (owner, 24 Dec).
 - `Save` cannot be used while the name or, for `Count` and `Time`, the number is empty (the number: owner, 24 Dec). `Cancel` drops the changes.
 - A changed goal and changed days count from today on; past days keep what they had (owner, 24 Dec).
@@ -2350,7 +2352,7 @@ A sheet for a new habit and for an existing one, opened by `+` and by `Edit habi
 
 On a phone, open the page from `All habits`, Today or a sphere. On large screens the same details appear [beside the list](#habits-beside-the-list). Shows how the habit is kept over the year and the month. No streaks, no percentages, no red.
 
-**Structure, top to bottom:** Back and `···` · icon, name, caption · year map (for looking only) · month calendar with arrows · one line about the current week.
+**Structure, top to bottom:** Back and `···` · icon, name, caption · linked goals (when any, same card as on a project) · year map (for looking only) · month calendar with arrows · one line about the current week.
 
 **Geometry.** Drawn with side margins of 16; the margin is 20 as on every screen, and the numbers below include it.
 
