@@ -69,7 +69,7 @@ Ursa Life runs in `platform/` as a full-stack web application deployed on a sing
 | `photos` | Compressed image payloads referenced by ID from notes and `diary` |
 | `project_notes` | Project note feed entries with date, text, and up to six photos (`photo_ids`; `photo_id` holds the first). Undo of a deletion restores the note with its photos |
 | `day_logs` | Timestamped short Today notes (`day`, `time`, `text`); separate from `diary` |
-| `goals` | Goals of a year: `title`, `why`, `years` (every board it is on; the latest is its own year), `status` (`open`, `reached`, `let_go`) with `closed_at`, `project_ids` and `sphere_ids` as lists without foreign keys (a missing or deleted record is skipped by the reader, so `Undo` of a deleted project restores the link) |
+| `goals` | Goals of a year: `title`, `why`, `years` (every board it is on; the latest is its own year), `status` (`open`, `reached`, `let_go`) with `closed_at`, `project_ids`, `habit_ids`, and `sphere_ids` as lists without foreign keys (a missing or deleted record is skipped by the reader, so `Undo` of a deleted project or habit restores the link) |
 | `ideas` | Ideas of the Idea catcher: `text` with the title on its first line, `day` it was caught, `grown_kind` (`task`, `project`, `habit`, `note`) with `grown_id` once it has become something, `kept_day` of the last `Keep` |
 | `shopping_items` | Shopping items (`#72`): `list` (`buy` / `wishlist`), `title`, free-form `section` (`Buy now`), `category` (`home` / `stationery` / `clothes` / `craft` / `books` / `courses` / `joy` for `Wishlist`), `checked` and `checked_at`, optional `photo_id` (in `ursa.photos`), `url`, `note`, and `order` |
 | `subscriptions` | Recurring services and trials (`#477`): `name`, `amount`, `currency`, `cycle` (`monthly` / `yearly` / `weekly`), `next_renewal`, `status` (`active` / `trial` / `paused`), `remind_days` (default `3`, `0` disables Today reminders), optional `payment_method`, `url`, and `note` |
@@ -153,11 +153,13 @@ Ursa exposes a single owner-only OAuth-protected MCP endpoint at `https://<your-
 | `search_tasks` | read / write | Search by words, period, and status (up to 100); `archived: true` queries archived tasks |
 | `list_projects`, `get_project` | read / write | All projects, or one project in full |
 | `list_spheres` | read / write | Spheres of life |
+| `list_goals` | read / write | Goals of a year (or all years) with linked spheres, projects, and habits |
 | `get_shopping_lists` | read / write | `Buy now` by section, up to 50 bought items, and `Wishlist` by category |
 | `add_task` | read and write | Create a task; an optional `time` needs a date and chooses the part of the day |
 | `set_task_done` | read and write | Mark a task done or reopen it |
 | `move_task` | read and write | Move to another day, part of the day, time, project, or sphere; a part without a time clears the time |
 | `mark_habit` | read and write | Mark a habit for a day |
+| `add_goal`, `update_goal` | read and write | Create or update a goal and its linked spheres, projects, and habits (never deletes) |
 | `archive_task` | read and write | Soft-delete (archive) a task |
 | `restore_task` | read and write | Restore an archived task |
 | `add_shopping_items` | read and write | Add up to 100 items to the end of `Buy now`, each with an optional section, link and note; all or none |
@@ -171,7 +173,7 @@ Ursa exposes a single owner-only OAuth-protected MCP endpoint at `https://<your-
 - **OAuth stack:** Better Auth (`mcp()`, `cimd()`, `jwt()`). Clients register via CIMD with DCR fallback (max 20 registrations/hour/IP). Access tokens are 1-hour JWTs bound to `/mcp`; refresh tokens last 30 days and rotate on refresh. Only `authorize`, `token`, `revoke`, `register`, `jwks`, and `.well-known` are exposed.
 - **Authorization:** single user authenticated via app password; a 1-hour Better Auth session opens only after verifying a regular app session. Every request checks consent revocation and intersects consent scope with token scope; write tools are registered only in read-and-write mode.
 - **Auditing:** no per-action confirmation prompt and no UI change journal yet; server logs record agent name, tool name, and affected record ID.
-- **Data boundary:** the agent tools do not read `ideas` yet (planned with the vault), nor `goals` and `subscriptions`. They read `shopping_items` (owner, 31 Dec 2026). They add ideas, shopping items and subscriptions, but do not change or remove them; the answer to adding holds only what was just added. `diary` is **not** exposed to agents until a read journal in Settings, key rotation, and a host security review (SSH, firewall) exist. Whatever an agent reads reaches that agent's provider. Automated encrypted off-server backups are live ([section 5](#5-portability-and-backups)).
+- **Data boundary:** the agent tools do not read `ideas` yet (planned with the vault), nor `subscriptions`. They read `goals` (`list_goals`, linked goals on `get_day` habits and `get_project`) and `shopping_items` (owner, 31 Dec 2026). They create and update `goals` (`add_goal`, `update_goal`, including `habit_ids`, `project_ids`, and `sphere_ids`) without deleting them; and add ideas, shopping items and subscriptions, without changing or removing them. `diary` is **not** exposed to agents until a read journal in Settings, key rotation, and a host security review (SSH, firewall) exist. Whatever an agent reads reaches that agent's provider. Automated encrypted off-server backups are live ([section 5](#5-portability-and-backups)).
 
 ## 7. Obsidian Vault Bridge
 

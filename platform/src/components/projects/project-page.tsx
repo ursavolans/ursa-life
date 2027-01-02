@@ -81,62 +81,78 @@ export function ProjectPage(props: ProjectPageProps) {
     onNewTask();
   };
   const show = (selector: string) => {
-    const scroller = page.current?.closest<HTMLElement>('[data-slot="sec-scroll"]');
     const entry = page.current?.querySelector<HTMLElement>(selector);
+    const scroller =
+      entry?.closest<HTMLElement>(
+        '[data-slot="ph-list"], [data-slot="pj-upper"], [data-slot="pj-side"], [data-slot="sec-scroll"]',
+      ) ?? page.current?.closest<HTMLElement>('[data-slot="sec-scroll"]');
     if (scroller && entry) showEntry(scroller, entry, LIT_JUMP);
   };
   const fresh = status === "active" && !next && !open.length;
+  const hasUpper =
+    fresh ||
+    Boolean(next) ||
+    (status === "active" && open.length > 0) ||
+    !ended ||
+    open.length > 0 ||
+    done.length > 0;
 
   return (
     <div ref={page} data-slot="pj-page">
       <Head {...props} stagesAt={stagesAt} />
       <div data-slot="pj-cols">
         <div data-slot="pj-work">
-          {fresh || next || (status === "active" && open.length) ? (
-            <>
-              <Line title="Next step" next="" slot={next || fresh ? undefined : "pjslot"}>
-                {fresh ? null : <StepMenu next={next} tasks={open} onNextStep={props.onNextStep} />}
-              </Line>
-              {next || fresh ? (
-                <div data-slot="pjslot" data-list="">
-                  {next ? (
-                    row(next)
-                  ) : (
-                    <button type="button" data-slot="pj-first" onClick={create}>
-                      + Add a task
+          {hasUpper ? (
+            <div data-slot="pj-upper">
+              {fresh || next || (status === "active" && open.length) ? (
+                <>
+                  <Line title="Next step" next="" slot={next || fresh ? undefined : "pjslot"}>
+                    {fresh ? null : (
+                      <StepMenu next={next} tasks={open} onNextStep={props.onNextStep} />
+                    )}
+                  </Line>
+                  {next || fresh ? (
+                    <div data-slot="pjslot" data-list="">
+                      {next ? (
+                        row(next)
+                      ) : (
+                        <button type="button" data-slot="pj-first" onClick={create}>
+                          + Add a task
+                        </button>
+                      )}
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+
+              {ended || fresh ? null : (
+                <Line title={open.length ? `Tasks · ${open.length}` : "Tasks"}>
+                  {more > 0 ? (
+                    <button
+                      type="button"
+                      data-slot="pj-more"
+                      aria-expanded={all}
+                      onClick={() => setAll(!all)}
+                    >
+                      {all ? "Show fewer ⌃" : `Show ${more} more ⌄`}
                     </button>
-                  )}
+                  ) : null}
+                  <button type="button" onClick={create}>
+                    + Add task
+                  </button>
+                </Line>
+              )}
+              {open.length ? (
+                <div data-slot="pj-tasks" data-list="">
+                  {(all ? open : open.slice(0, limit)).map(row)}
                 </div>
               ) : null}
-            </>
-          ) : null}
-
-          {ended || fresh ? null : (
-            <Line title={open.length ? `Tasks · ${open.length}` : "Tasks"}>
-              {more > 0 ? (
-                <button
-                  type="button"
-                  data-slot="pj-more"
-                  aria-expanded={all}
-                  onClick={() => setAll(!all)}
-                >
-                  {all ? "Show fewer ⌃" : `Show ${more} more ⌄`}
-                </button>
+              {done.length ? (
+                <DoneFold key={foldDone} count={done.length} startOpen={foldDone !== "folded"}>
+                  {done.map(row)}
+                </DoneFold>
               ) : null}
-              <button type="button" onClick={create}>
-                + Add task
-              </button>
-            </Line>
-          )}
-          {open.length ? (
-            <div data-slot="pj-tasks" data-list="">
-              {(all ? open : open.slice(0, limit)).map(row)}
             </div>
-          ) : null}
-          {done.length ? (
-            <DoneFold key={foldDone} count={done.length} startOpen={foldDone !== "folded"}>
-              {done.map(row)}
-            </DoneFold>
           ) : null}
 
           <Line title="History" slot="pj-history">
@@ -317,7 +333,9 @@ function useNewTask(
     const row = page.current?.querySelector<HTMLElement>(
       `[data-id="${CSS.escape(added.current)}"]`,
     );
-    const scroller = page.current?.closest<HTMLElement>('[data-slot="sec-scroll"]');
+    const scroller =
+      row?.closest<HTMLElement>('[data-slot="pj-upper"], [data-slot="sec-scroll"]') ??
+      page.current?.closest<HTMLElement>('[data-slot="sec-scroll"]');
     if (!row) return onOpen();
     added.current = null;
     if (scroller) showEntry(scroller, row, LIT_NEW);

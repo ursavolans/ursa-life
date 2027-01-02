@@ -544,6 +544,7 @@ export async function applyPlan(
       status: oneOf<GoalStatus>(record.status, GOAL_STATUSES, "open"),
       closedAt: stamp(record.closedAt),
       projectIds: sphereIdsOf(record.projectIds),
+      habitIds: sphereIdsOf(record.habitIds),
       sphereIds: sphereIdsOf(record.sphereIds),
       order: num(record.order),
       ...times(record, now),

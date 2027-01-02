@@ -3,6 +3,14 @@
 import type { HabitRow, ProjectRow, Row } from "~/data/collections";
 import { type Day, today } from "./dates";
 import {
+  goalHabits,
+  goalProjects,
+  goalsOfHabit,
+  goalsOfProject,
+  goalsOfYear,
+  goalYear,
+} from "./goals";
+import {
   habitDone,
   habitOnDay,
   habitPlanOn,
@@ -23,6 +31,7 @@ export type AgentData = {
   habits: HabitRow[];
   habitMarks: Row<"habitMarks">[];
   projects: ProjectRow[];
+  goals?: Row<"goals">[];
   spheres: Row<"spheres">[];
   sphereRatings?: Row<"sphereRatings">[];
   milestones: Row<"milestones">[];
@@ -114,24 +123,28 @@ export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
   const habits = (liveHabits(data.habits) as HabitRow[])
     .filter((h) => habitOnDay(h, day, marks))
     .map((h) => habitPlanOn(h, day))
-    .map((h) => ({
-      id: h.id,
-      title: h.title,
-      part: partName(h.dayPart),
-      // The goal is reached; a limit counts as kept when its day is over
-      done: habitDone(h, day, marks, nowDay),
-      ...(h.kind === "yesno"
-        ? {}
-        : {
-            value: habitValue(marks, h.id, day),
-            goal: h.goal,
-            // The goal is the most for the day, not the least
-            atMost: h.dir === "quit" || undefined,
-            unit: h.kind === "time" ? "min" : h.unit || undefined,
-          }),
-      project: ix.projectTitle(h.projectId),
-      spheres: ix.sphereTitles(h.sphereIds),
-    }));
+    .map((h) => {
+      const linked = goalsOfHabit(data.goals ?? [], h.id);
+      return {
+        id: h.id,
+        title: h.title,
+        part: partName(h.dayPart),
+        // The goal is reached; a limit counts as kept when its day is over
+        done: habitDone(h, day, marks, nowDay),
+        ...(h.kind === "yesno"
+          ? {}
+          : {
+              value: habitValue(marks, h.id, day),
+              goal: h.goal,
+              // The goal is the most for the day, not the least
+              atMost: h.dir === "quit" || undefined,
+              unit: h.kind === "time" ? "min" : h.unit || undefined,
+            }),
+        project: ix.projectTitle(h.projectId),
+        spheres: ix.sphereTitles(h.sphereIds),
+        goals: linked.length ? linked.map((g) => ({ id: g.id, title: g.title })) : undefined,
+      };
+    });
   const dayEntry = (data.diary ?? []).find((d) => !d.deletedAt && d.day === day);
   return {
     day,
@@ -248,7 +261,64 @@ export function projectView(data: AgentData, id: string) {
     habits: liveHabits(data.habits)
       .filter((h) => h.projectId === p.id && !h.archived)
       .map((h) => h.title),
+    goals: (() => {
+      const linked = goalsOfProject(data.goals ?? [], p.id);
+      return linked.length
+        ? linked.map((g) => ({ id: g.id, title: g.title, year: goalYear(g), status: g.status }))
+        : undefined;
+    })(),
   };
+}
+
+function goalSummary(ix: ReturnType<typeof index>, data: AgentData, g: Row<"goals">) {
+  const projects = goalProjects(g, data.projects).map((p) => ({
+    id: p.id,
+    title: p.title,
+    status: statusOf(p),
+  }));
+  const habits = goalHabits(g, data.habits).map((h) => ({
+    id: h.id,
+    title: h.title,
+    archived: h.archived || undefined,
+  }));
+  return {
+    id: g.id,
+    title: g.title,
+    why: g.why || undefined,
+    year: goalYear(g),
+    years: g.years.length > 1 ? g.years : undefined,
+    status: g.status,
+    closedAt: g.closedAt ? new Date(g.closedAt).toISOString() : undefined,
+    spheres: ix.sphereTitles(g.sphereIds),
+    projectIds: projects.map((p) => p.id),
+    projects: projects.length ? projects : undefined,
+    habitIds: habits.map((h) => h.id),
+    habits: habits.length ? habits : undefined,
+  };
+}
+
+export function goalsView(data: AgentData, year?: number) {
+  const ix = index(data);
+  const all = data.goals ?? [];
+  const list =
+    year !== undefined
+      ? goalsOfYear(all, year)
+      : all
+          .filter((g) => !g.deletedAt)
+          .slice()
+          .sort(
+            (a, b) =>
+              goalYear(b) - goalYear(a) ||
+              (a.order ?? 0) - (b.order ?? 0) ||
+              stamp(a.createdAt) - stamp(b.createdAt),
+          );
+  return { goals: list.map((g) => goalSummary(ix, data, g)) };
+}
+
+export function goalView(data: AgentData, id: string) {
+  const ix = index(data);
+  const found = (data.goals ?? []).find((g) => !g.deletedAt && g.id === id);
+  return found ? goalSummary(ix, data, found) : null;
 }
 
 export function spheresView(data: AgentData) {

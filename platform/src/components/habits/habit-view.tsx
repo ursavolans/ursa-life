@@ -3,6 +3,7 @@
 // (HabitSide, #878). Target: docs/design-reference.md, "Habit page" and "Large screens". Look:
 // styles/habit-page.css, the side in styles/large-screen.css.
 import { type ReactNode, useMemo, useState } from "react";
+import { HabitGoals } from "~/components/goals/project-goals";
 import { HabitCalendar } from "~/components/habits/habit-calendar";
 import { HabitDaySheet, type HabitDayTarget } from "~/components/habits/habit-day-sheet";
 import { HabitMenu } from "~/components/habits/habit-menu";
@@ -76,6 +77,8 @@ export function useHabitView(habitId: string, Heading: "h1" | "h2" = "h1") {
     </HabitMenu>
   ) : null;
 
+  const goals = habit ? <HabitGoals habitId={habitId} /> : null;
+
   const calendar = habit ? (
     <HabitCalendar
       key={habitId}
@@ -105,6 +108,7 @@ export function useHabitView(habitId: string, Heading: "h1" | "h2" = "h1") {
     tint: habit ? habitTint(habit.color) : undefined,
     heading,
     more,
+    goals,
     calendar,
     sheets,
   };
@@ -126,6 +130,7 @@ function HabitSide({ habitId }: { habitId: string }) {
         {view.heading}
         {view.more}
       </div>
+      {view.goals}
       {view.calendar}
       {view.sheets}
     </section>

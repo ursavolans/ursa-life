@@ -267,7 +267,7 @@
     color: var(--ink2);
   }
   [data-slot="hf-group"] > p,
-  [data-slot="hf-projects"] > p {
+  :is([data-slot="hf-projects"], [data-slot="hf-goals"]) > p {
     margin: var(--sp-4) 0 0;
     font-size: var(--fs-ui);
     line-height: 1.346;
@@ -311,7 +311,7 @@
     color: var(--hf-day-on-ink);
     box-shadow: none;
   }
-  [data-slot="hf-project"] {
+  :is([data-slot="hf-project"], [data-slot="hf-goals-row"]) {
     position: relative;
     display: flex;
     align-items: center;
@@ -324,26 +324,29 @@
     color: var(--ink);
     text-align: left;
   }
-  [data-slot="hf-project"]::before {
+  [data-slot="hf-goals-row"] {
+    margin-top: 0;
+  }
+  :is([data-slot="hf-project"], [data-slot="hf-goals-row"])::before {
     content: "";
     position: absolute;
     inset: 0 0 auto;
     height: var(--divider-h);
     background: var(--frost-divider-grad);
   }
-  [data-slot="hf-project"] > span {
+  :is([data-slot="hf-project"], [data-slot="hf-goals-row"]) > span {
     display: flex;
     align-items: center;
     gap: var(--sp-2);
     min-width: 0;
     color: var(--ink2);
   }
-  [data-slot="hf-project"] > span > span {
+  :is([data-slot="hf-project"], [data-slot="hf-goals-row"]) > span > span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  [data-slot="hf-projects"] {
+  :is([data-slot="hf-projects"], [data-slot="hf-goals"]) {
     --chip-h: var(--ts-chip-h);
     display: flex;
     flex-wrap: wrap;
@@ -351,10 +354,10 @@
     padding-bottom: var(--sp-4);
     animation: var(--animate-part-in);
   }
-  [data-slot="hf-projects"] > p {
+  :is([data-slot="hf-projects"], [data-slot="hf-goals"]) > p {
     margin-top: 0;
   }
-  [data-slot="hf-project"] ~ [data-slot="hf-group"] > h4 {
+  :is([data-slot="hf-project"], [data-slot="hf-goals-row"]) ~ [data-slot="hf-group"] > h4 {
     margin-top: var(--sp-2);
   }
   [data-slot="hf-today"] {

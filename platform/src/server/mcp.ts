@@ -14,6 +14,8 @@ import { isDay, today } from "~/lib/dates";
 import {
   BOUGHT_LIMIT,
   dayView,
+  goalsView,
+  goalView,
   inboxView,
   projectsView,
   projectView,
@@ -22,6 +24,7 @@ import {
   spheresView,
   taskView,
 } from "~/lib/agent-view";
+import { GOAL_STATUSES } from "~/lib/goals";
 import { WISHLIST_CATEGORIES } from "~/lib/shopping";
 import {
   DEFAULT_REMIND_DAYS,
@@ -39,6 +42,7 @@ import {
   addWishlistItems,
 } from "~/server/agent-entries";
 import {
+  addGoal,
   addTask,
   archiveTask,
   markHabit,
@@ -46,6 +50,7 @@ import {
   Refusal,
   restoreTask,
   setTaskDone,
+  updateGoal,
 } from "~/server/agent-write";
 import { findConnection, recordUse } from "~/server/connections";
 import { ursaOAuth } from "~/server/oauth";
@@ -56,7 +61,7 @@ const MAX_BODY = 64 * 1024;
 const ACCESS: Record<AccessMode, string> = {
   read: "Read-only access: you cannot add, change, or delete anything. ",
   write:
-    "You can add tasks, mark tasks and habits, and reschedule tasks. " +
+    "You can add tasks, mark tasks and habits, reschedule tasks, and create or update goals. " +
     "You can also add shopping items, wishes, subscriptions, and ideas, but not change or remove them. " +
     "Look at get_shopping_lists before adding to a list; " +
     "subscriptions and ideas cannot be read here, so add each one once. " +
@@ -266,6 +271,70 @@ function registerWriteTools(server: McpServer, agent: string) {
           return answer(dayView(await loadAgentData(), mark.date ?? today()));
         },
         habit_id,
+      ),
+  );
+
+  server.registerTool(
+    "add_goal",
+    {
+      title: "Add goal",
+      description:
+        "Create a goal for a year (defaults to current year), optionally linking spheres, projects, and habits.",
+      inputSchema: z.object({
+        title,
+        why: note.optional(),
+        year: z.number().int().min(1).max(9999).optional(),
+        sphere_ids: z.array(id).max(100).optional().describe("ids from list_spheres"),
+        project_ids: z.array(id).max(200).optional().describe("ids from list_projects"),
+        habit_ids: z.array(id).max(200).optional().describe("habit ids from get_day"),
+      }),
+      annotations: WRITES,
+    },
+    ({ sphere_ids, project_ids, habit_ids, ...goal }) =>
+      safely(agent, "add_goal", async () => {
+        const goalId = await addGoal({
+          ...goal,
+          sphereIds: sphere_ids,
+          projectIds: project_ids,
+          habitIds: habit_ids,
+        });
+        return answer(goalView(await loadAgentData(), goalId));
+      }),
+  );
+
+  server.registerTool(
+    "update_goal",
+    {
+      title: "Update goal",
+      description:
+        "Update a goal's title, why, year, status, spheres, projects, or habits. " +
+        "Only passed fields change; id lists replace the existing links on the goal.",
+      inputSchema: z.object({
+        id,
+        title: title.optional(),
+        why: note.optional(),
+        year: z.number().int().min(1).max(9999).optional(),
+        status: z.enum(GOAL_STATUSES).optional(),
+        sphere_ids: z.array(id).max(100).optional(),
+        project_ids: z.array(id).max(200).optional(),
+        habit_ids: z.array(id).max(200).optional(),
+      }),
+      annotations: { ...WRITES, idempotentHint: true },
+    },
+    ({ id: goalId, sphere_ids, project_ids, habit_ids, ...rest }) =>
+      safely(
+        agent,
+        "update_goal",
+        async () => {
+          await updateGoal(goalId, {
+            ...rest,
+            sphereIds: sphere_ids,
+            projectIds: project_ids,
+            habitIds: habit_ids,
+          });
+          return answer(goalView(await loadAgentData(), goalId));
+        },
+        goalId,
       ),
   );
 }
@@ -479,6 +548,21 @@ function buildServer(agent: string, mode: AccessMode) {
       annotations: READ_ONLY,
     },
     () => safely(agent, "list_spheres", async () => answer(spheresView(await loadAgentData()))),
+  );
+
+  server.registerTool(
+    "list_goals",
+    {
+      title: "Goals",
+      description:
+        "Goals of a year (all years when year is omitted), with linked spheres, projects, and habits.",
+      inputSchema: z.object({
+        year: z.number().int().min(1).max(9999).optional(),
+      }),
+      annotations: READ_ONLY,
+    },
+    ({ year }) =>
+      safely(agent, "list_goals", async () => answer(goalsView(await loadAgentData(), year))),
   );
 
   server.registerTool(
