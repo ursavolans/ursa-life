@@ -452,7 +452,7 @@ The list, the surface and the bottom bar stand still on every route; only the co
 | List and surface begin | 100 | the surface at 172, because the summary of the day has a line of its own; the same on every route | 88 |
 | List | 30 % of the width without margins and gap (owner, 30 Dec: about 30 / 70) | shelf, 73 tall with its hairline, on the foot of the surface | as landscape |
 | Surface | the rest | full width without margins | as landscape |
-| Bottom bar | 64, full width | 64 | 54 on every route |
+| Bottom bar | 64, full width; `+` centred between `Projects` and `Spheres` (owner, 2 Jan 2027) | 64 | 54 on every route |
 
 The glass of the list and of the surface has one height on every route and with any content. Its foot goes behind the bottom bar; only the upper corners are round and it does not fade out (owner, 1 Jan 2027).
 
