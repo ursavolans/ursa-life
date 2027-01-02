@@ -159,12 +159,15 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 1 Jan 2027 | Large screens — “вариант с растворением мне кажется не подходит к нашему дизайну, у нас нет растворяющихся стекол, но есть шторки, так что можно сделать по типу шторок, только не шторку”, then “Да” (owner, translated: the dissolving variant does not suit our design, we have no dissolving glass, but we do have sheets, so it can be made in the manner of the sheets, only not a sheet; yes). The glass keeps one height on every screen and its foot goes behind the bottom bar; it has no handle and is not dragged. In portrait the shelf of projects stands on the same glass. See [Geometry](#geometry). |
 | 1 Jan 2027 | Habits — “Мне кажется календарь и привычки можно обьединить на одном экране, просто от тыца на привычку показываются ее данные”, then “На все да, если что - поправим” (owner, translated as combining the list and calendar on a large screen and selecting a habit by tapping it). Future days on the year map have a faint outline in both themes. |
 | 2 Jan 2027 | Quick add, both themes — opens in the same small centered window as editing an idea, instead of a bottom sheet over the glass panel, eliminating the sheet-on-sheet appearance (owner, 2 Jan 2027). See [Quick add](#quick-add). |
+| 2 Jan 2027 | No sheet-on-sheet across the app, both themes & large screens — compact, short-text, and nested overlays (`Confirm`, `Day state`, day note editor, project note, project link, project stage, habit day mark, `Timers`, Compact Stars reflection, `Paste list`, and the sphere menu on large screens) open in the small centered window (`WindowFrame`, no grab handle) rather than a bottom sheet; on large screens (Frosted Light), remaining tall modal forms (`Settings`, task/habit/project/sphere/goal/shopping/subscription forms, `Data`, `Agents`, `Friends`, Menu `Inbox`) open as centered floating dialogs rounded on all four corners without a grab handle or bottom-edge anchoring (owner, 2 Jan 2027). See [Large screens](#large-screens) and [Bottom sheet and controls](#bottom-sheet-and-controls). |
 | 1 Jan 2027 | Project main link, both themes and large screens — “Я в первую очередь искала куда добавить линк по проекту, а эти линки ощущаются как дополнительные линки по проекту”, then “Ок” (owner, translated: I was looking for where to add the project link first, and these feel like additional links; OK). `Project settings` and `New project` have a `Link` field under `Vision`; the project screen shows it under `Vision` as its host with `↗`; `Links` holds the other links and its sheet offers `Make main link`. See [Project screen](#project-screen), [Project links](#project-links) and [Project settings](#project-settings). |
 | 1 Jan 2027 | Project covers and icons, both themes — “Фото заменяет встроенную обложку ок, а то что иконку и информацию закрывает - не классно”; “Иконки в кружочке не нравятся, нравятся без, но надо чтоб на светлом фоне их было видно и на темном”, then “Да” (owner, translated: photo replacing the built-in cover is fine, hiding the icon and information is not; no circle around the icon, visible on light and dark backgrounds; yes). The icon stands over photos without a circle or corner darkening, adapting ink and halo to the cropped corner; card titles wrap to two lines with equal row height; project forms show a `Cover` row with `Photo` and the four drawings, defaulting new projects to an unused drawing of the year. See [Projects](#projects), [Plate of a project without a photo](#plate-of-a-project-without-a-photo), [New project](#new-project) and [Project settings](#project-settings). |
 | 1 Jan 2027 | Large screens — “Карточки а / сферы да” and “И давай сделаем сделанные задачи по умолчанию открытыми, но в настройках сделаем возможность оставить их закрытыми?” (owner, translated: cards A, spheres yes; make finished tasks open by default with a setting to keep them folded). In landscape the list shows larger project cards (variant A: nearly square photo at the left without a veil, adaptive icon over it, 2-line title and caption beside it on the glass, sharing the free height; portrait shelf keeps `212 × 60`). On Spheres `Light & balance` stands larger and above the two-column sphere list with weekday dots under each full name and no personal context line. Finished tasks (`✓ N done`) start open by default on large screens; Settings offers `Fold finished tasks`. See [List and shelf](#list-and-shelf), [Today on the surface](#today-on-the-surface), [Spheres on the surface](#spheres-on-the-surface) and [Settings](#settings). |
 | 2 Jan 2027 | Today Timeline and Project history, both themes — “Мне кажется что ноут слишком крупным шрифтом. А в хистори хочется заметки как-то разграничить, мб тонкими линиями как сферы?”, then “Да” (owner, translated: the note feels too large in font size, and notes in History should be separated by thin lines like Spheres; yes). Timeline notes match Day notes (`15/22` in Frosted Light, `15.5/23` Literata in Celestial Atlas); consecutive notes of the same day in Project history are separated by a thin `1 px` Spheres-style rule below their actions. See [Today](#today) and [Project history](#project-history). |
 | 2 Jan 2027 | Today day strip, both themes — “Точки в прошедших днях убираем, только в будущих днях, где есть задачи. В прошлом они теряют свою информативную функцию - убираем.” (owner, translated: remove dots on past days, show them only on future days that have tasks; in the past they lose their informative function). Plan dots appear only on future days with open non-repeating tasks; past days and today have no dot. See [Today](#today). |
 | 2 Jan 2027 | Large screens, Today — the grouping mode menu moves out of the first part heading and Timeline overlay onto the right end of the Today tab bar (`All | Tasks | Habits | Notes`). See [Today on the surface](#today-on-the-surface). |
+| 2 Jan 2027 | Yes/no habits on Today, both themes — move the habit icon into the left slot in place of the checkbox (without repeating the icon before the week dots), and replace the checkbox with a thumbs-up / thumbs-down pair on the right side to mark done, mark explicitly not done, or clear an active mark (owner, 2 Jan 2027). See [Today](#today). |
+| 2 Jan 2027 | Large screens, Project page — separate distinct semantic blocks in both columns with hairline rules and balanced spacing (`History` below `Tasks` / `✓ N done` in the left column, and stacked right-column sections after the first visible block), with no top rule on the first visible block in a column (owner). See [Project on the surface](#project-on-the-surface). |
 | 2 Jan 2027 | Large screens, project card reorder — long press on a project card in the landscape list or on the portrait shelf lifts the card to reorder projects instead of triggering the browser link context menu; `Today` stays pinned first (owner, 2 Jan 2027). See [List and shelf](#list-and-shelf). |
 
 ## How to read the tables
@@ -568,10 +571,10 @@ One page without tabs (owner, 31 Dec): the left column is the work and its histo
 | --- | --- |
 | `Next step` | section label in `#a7f3e5`, at the right `Change ⌄`, without a next step `Choose the next step ⌄` |
 | Card of the next step | 44 tall, r 16, fill from `rgba(113,212,206,.21)` to `rgba(178,216,255,.09)` at 112°, frame `rgba(160,244,230,.33)`; check, name 18 w500, day of the task |
-| `Tasks · 7` | the number of open tasks without the next step; beside it `Show 2 more ⌄` or `Show fewer ⌃`, at the right edge `+ Add task` |
+| `Tasks · 7` | `8` below the `Next step` card; the number of open tasks without the next step; beside it `Show 2 more ⌄` or `Show fewer ⌃`, at the right edge `+ Add task` |
 | Tasks | card r 18, rows 46. Five open tasks (owner, 31 Dec); seven in a portrait window from 1000 tall (owner, 1 Jan 2027) |
 | `✓ 3 done` | under the card, 44 tall, tasks finished today; open by default, folded when `Fold finished tasks` is on in [Settings](#settings) (owner, 1 Jan 2027) |
-| `History` | section label; at the right in the same line `+ Note`, `Latest ↑`, `Notes only` |
+| `History` | section label, separated from the tasks block above by a hairline (`20` above, `8` below) when not first in the column (owner, 2 Jan 2027); at the right in the same line `+ Note`, `Latest ↑`, `Notes only` |
 | Day of the history | the date in a column of 90, the entries beside it on the baseline of the date (proposed) |
 | Pinned note in the history | one line `Pinned note ↗` to its card, with `Edit` and `Unpin` in the same line (proposed); under `Notes only` its full text |
 
@@ -582,6 +585,8 @@ One page without tabs (owner, 31 Dec): the left column is the work and its histo
 | `Pinned note` | card r 18, padding 12 / 14, 14/20 with its photo; `Edit` and `Open in history ›` |
 | `Habits` | rows of the project screen |
 | `Links` | section label with `+ Link` at the right edge, the rows of [Project links](#project-links) |
+
+Each visible right-column section after the first (`Goals`, `Vision`, `Results`, `Pinned note`, `Habits`, `Links`) is separated by a hairline (`16` above, `16` to the next heading; owner, 2 Jan 2027); the first visible block has no top rule.
 
 **Behavior of the lists**
 
@@ -652,6 +657,7 @@ Full width; the four sections and `+` stand in the middle within 440.
 ### Motion
 
 - Choosing a row or a card replaces the content of the surface; the list and the landscape do not move.
+- **Modal sheets on a large screen (owner, 2 Jan 2027):** tall modal forms (`Settings`, task, habit, project, sphere, goal, shopping, subscription, `Data`, `Agents`, `Friends`, Menu `Inbox`) open as centered floating dialogs (all four corners round, no grab handle, no pull-to-dismiss), capped to the available viewport height above the keyboard (`Settings` capped inside `var(--window-max-h)`), while compact overlays use the small centered window (`342` wide) and the sphere menu centers in the viewport.
 - **Reduce Motion:** the content changes without a transition.
 
 ## Complete screens
@@ -732,10 +738,10 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Timer button | triangle 20 at the right edge, touch area 44 × 44 |
 | Running timer | pill 32 tall, padding 12, r 16, pause sign 12 and time 14 in the progress color on the same color at 17 % |
 | `+ Now`, `In Now` | 32 tall in a 44 touch area, 13, padding 10; `In Now` w500 on the fill of a chosen segment |
-| Yes/no habit | square 21, r 7, line 1.5 px of the habit color; done: filled, dark tick 13 |
+| Yes/no habit | icon 22 on the left; thumbs-up / thumbs-down pill 38 tall on the right (buttons 44 × 44 touch area, pill highlight 40 × 30, icons 17): done fills the thumbs-up pill in the habit color with dark ink and fills the habit icon; not done highlights thumbs-down on a chosen-segment pill in warning ink; inactive in tertiary ink (owner, 2 Jan 2027) |
 | Count habit | icon 22 on the left; stepper on the right: pill 38 tall, buttons 30, sign 17, value 14 w500 at least 38 wide |
 | Time habit | icon 22 on the left; `12 / 20 min` 13 and the timer button on the right |
-| Week of a habit | 4 below the name: for yes/no the icon 17 first, then seven dots 7, gap 5. Today has a ring 1 px, 2 px outside |
+| Week of a habit | 4 below the name: seven dots 7, gap 5. Today has a ring 1 px, 2 px outside (owner, 2 Jan 2027) |
 | `Now` | the card of the theme, 8 wider than the list on each side, padding 12 / 12 / 6, 18 below; scrolls inside when taller than 160; grip of six dots 16 × 18 at the right |
 | `Later` | titles at 69 % |
 
@@ -1136,7 +1142,7 @@ A floating card at the bottom, opened by `···` of a row in the list. The scre
 
 - Toast after a removal: `Home removed (tasks & projects kept)` with `Undo`; then `Restored`. `Undo` returns the sphere to its place and to everything it was linked to.
 - On the [sphere screen](#sphere-screen) the same card has two rows, `Edit sphere` and `Remove sphere` (owner, 24 Dec). After a removal the list opens.
-- Closes with a row, `✕`, a tap on the backdrop or a pull down. **Motion.** As the bottom sheet, see [Motion](#motion).
+- Closes with a row, `✕`, a tap on the backdrop or a pull down on phones. On large screens (Frosted Light) the card is centered vertically without drag-to-dismiss (owner, 2 Jan 2027). **Motion.** As the bottom sheet on phones, see [Motion](#motion).
 
 ### Sphere screen
 
@@ -1464,7 +1470,7 @@ The third tab of the [project screen](#project-screen): web addresses that belon
 | --- | --- |
 | Tab | `Links 3`; without links `Links` |
 | Website | `example.com ↗`, only the host |
-| Sheet | title `Link`, a new one `New link` (owner, 24 Dec); fields `Web address` and `Name`; placeholder `Optional — defaults to website`; for a saved link `Make main link` in main text above `Remove link` in the attention color, separated by 1 px rules (owner, 1 Jan 2027) |
+| Sheet | small centered window (no grab handle; owner, 2 Jan 2027): title `Link`, a new one `New link` (owner, 24 Dec); fields `Web address` and `Name`; placeholder `Optional — defaults to website`; for a saved link `Make main link` in main text above `Remove link` in the attention color, separated by 1 px rules (owner, 1 Jan 2027) |
 | Error | `Enter an http:// or https:// address.` |
 | Toasts | `Link added`, `Link updated`, `Set as main link` with `Undo`, `Link removed` with `Undo` |
 | Empty | `No links yet` 16/21; `Save a pattern, video or reference for this project.` 14/20; button `+ Link` |
@@ -1475,9 +1481,9 @@ The third tab of the [project screen](#project-screen): web addresses that belon
 
 ### Project note
 
-A sheet for one note of a project, opened by `+ Note` and by `Edit`. Different from a [note of a day](#note-editor): it has a date without a time, photos, and it can be pinned.
+A small centered window (no grab handle; owner, 2 Jan 2027) for one note of a project, opened by `+ Note` and by `Edit`. Different from a [note of a day](#note-editor): it has a date without a time, photos, and it can be pinned.
 
-**Structure, top to bottom:** handle · `Cancel`, date, `Save` · text · photos · `+ Photo` and `Pin to project` in one row · `Delete note` for a saved note.
+**Structure, top to bottom:** `Cancel`, date, `Save` · text · photos · `+ Photo` and `Pin to project` in one row · `Delete note` for a saved note.
 
 | Element | Geometry |
 | --- | --- |
@@ -1502,7 +1508,7 @@ A sheet for one note of a project, opened by `+ Note` and by `Edit`. Different f
 
 ### Stages
 
-The stages of a project in one row between the cover and the tabs (owner, 1 Jan 2027). The row opens the list in place; only the form of one stage is a sheet. A stage is a checkpoint with a name; tasks are not tied to it. This is the only place where stages are edited.
+The stages of a project in one row between the cover and the tabs (owner, 1 Jan 2027). The row opens the list in place; only the form of one stage opens in the small centered window (no grab handle; owner, 2 Jan 2027). A stage is a checkpoint with a name; tasks are not tied to it. This is the only place where stages are edited.
 
 **Row**
 
@@ -1710,7 +1716,7 @@ Common parts of every screen. Fills are in [Colors](#colors), edges and shadows 
 | Title | 22 w300 | Literata 22 |
 | Close button | 32 × 32 | same |
 
-Closes with the close button, a tap on the backdrop, a pull down or a flick. Unsaved text is kept until the sheet is opened again (owner, 24 Dec).
+Closes with the close button, a tap on the backdrop, Escape, or (on phones) a pull down or a flick. Compact and short-text overlays (`Confirm`, `Day state`, day note editor, project note, project link, stage form, habit day mark, `Timers`, Compact Stars reflection, `Paste list`, Quick add, and editing an idea) open in the small centered window (`342` wide, all four corners round, no grab handle; owner, 2 Jan 2027). On large screens (Frosted Light), tall sheets also open as centered floating windows without a grab handle or bottom-edge anchoring. Unsaved text is kept until the sheet or window is opened again (owner, 24 Dec).
 
 **Controls**
 
@@ -1965,10 +1971,10 @@ A panel over the list with the running timer, on every screen with the bottom ba
 | Stop | saves the time, the task stays open; toast `Time saved · Task still open` |
 | Check | saves the time and finishes the task; toast `Task completed · Time saved` |
 | Title, one timer | Today, at this task |
-| Title, several timers | the sheet `Timers` |
+| Title, several timers | the small centered window `Timers` |
 
 - **Several timers.** Every task can have its own. The panel shows the one touched last, also when it is paused, and carries no number. After `Stop` or the check it goes to the running timer touched last, then to a paused one; without timers it disappears.
-- **Sheet `Timers`:** title, close button, `Choose the timer to show on the panel.` 14, then rows 64 tall with a rule on top: title 16, below it `Running · 18:04` or `Paused · 4:12` 13. The timer on the panel has a check at the right edge (owner, 24 Dec). A tap chooses the timer and closes the sheet.
+- **Window `Timers` (no grab handle; owner, 2 Jan 2027):** title, close button, `Choose the timer to show on the panel.` 14, then rows 64 tall with a rule on top: title 16, below it `Running · 18:04` or `Paused · 4:12` 13. The timer on the panel has a check at the right edge (owner, 24 Dec). A tap chooses the timer and closes the window.
 - A time habit uses the same panel without the check: its goal marks the day by itself (owner, 24 Dec).
 - The list below gets 58 px more room at its end, so its last row can be reached (owner, 24 Dec). A toast stands 12 above the panel (owner, 24 Dec).
 - Sheets, the calendar and the opened summary cover the panel (owner, 24 Dec).
@@ -2146,7 +2152,7 @@ Fast checklist for buying now and slow wants for later (owner, 2 Dec, 16 Dec, 29
 **Structure, top to bottom (proposed):** Back, title `Shopping`, and Search in one line · panel: segmented control `Buy now | Wishlist` · tab content · bottom bar with `Menu` active.
 
 - **`Buy now`:** inline quick-add field with `+` button; compact action bar (`Paste list`, `+ Item with details`); unchecked items grouped by free-form store section (`General` when mixed with named sections, no heading when all ungrouped), each row with the circular checkbox of [Today](#today); checked items move under dimmed `Bought · N` at the bottom with `Clear bought` and `Undo` (owner, 29 Dec).
-- **`Paste list` sheet:** Markdown textarea where `#`/`##`/`###`, `**Heading**`, and `Heading:` lines become store sections and bullet, numbered, or checkbox lines become `Buy now` items in one step, with a live item and section count preview.
+- **`Paste list` window:** small centered window (no grab handle; owner, 2 Jan 2027) with a Markdown textarea where `#`/`##`/`###`, `**Heading**`, and `Heading:` lines become store sections and bullet, numbered, or checkbox lines become `Buy now` items in one step, with a live item and section count preview.
 - **`Wishlist`:** horizontal category filter chips (`All`, `Home`, `Stationery`, `Clothes`, `Craft`, `Books`, `Courses`, `Joy`), `+ Wish`, items grouped by category showing optional small thumbnail (tapping opens the photo full-screen), link host, and note, clickable link icon, and one-tap `→ Buy now` with `Undo`. In Celestial Atlas a category heading carries a quiet 1 px slate hairline `rgba(218,229,240,.12)`; `Bought` is a muted list in `#8395a8`; `→ Buy now` is a text button without a fill (owner, 30 Dec).
 - **Item sheet:** `Cancel`, title (`New item` / `New wish` / `Edit item`), `Save`; fields for name, list switch (`Buy now | Wishlist`), free-form section with chips of existing sections (for `Buy now`) or category chips (for `Wishlist`), optional small photo (`Choose photo`, `Replace`, `Remove`), link (with `Open <host> ↗`), and note; edit mode includes `→ Buy now` (on `Wishlist`) and `Delete item` with `Undo`.
 
@@ -2187,9 +2193,9 @@ One field over tasks, habits, projects, ideas, shopping items, subscriptions and
 
 ### Note editor
 
-A sheet for one note of a day: time and text, nothing else. Opened by a tap on a note and by `+ Note`. A photo is never part of a note: the photo of the day has its own place.
+A small centered window (no grab handle; owner, 2 Jan 2027) for one note of a day: time and text, nothing else. Opened by a tap on a note and by `+ Note`. A photo is never part of a note: the photo of the day has its own place.
 
-**Structure, top to bottom:** handle · `Cancel`, day and time, `Save` · text · `Delete note` for a saved note. A saved note has the switch `Note` in the header and its time on a line below (owner, 25 Dec).
+**Structure, top to bottom:** `Cancel`, day and time, `Save` · text · `Delete note` for a saved note. A saved note has the switch `Note` in the header and its time on a line below (owner, 25 Dec).
 
 | Element | Geometry |
 | --- | --- |
@@ -2448,7 +2454,7 @@ The softened color keeps the number readable: at least 4.9 : 1 on each of the te
 | `···` | menu: `Edit habit` (opens the habit form), `Archive` with `keeps history`, `Delete` (the [small menu](#bottom-sheet-and-controls); order and look: owner, 24 Dec) |
 | Back | the previous screen, at the same place |
 
-**Day sheet.** The common bottom sheet with a title.
+**Day sheet.** Small centered window (no grab handle; owner, 2 Jan 2027) with a title.
 
 | Element | Geometry |
 | --- | --- |
@@ -2513,7 +2519,7 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 
 ### Settings
 
-A sheet over Today or Menu, opened with the gear. A choice works at once, there is nothing to save.
+A sheet over Today or Menu on phones, and a centered floating window (no grab handle, capped inside `var(--window-max-h)`) on large screens (owner, 2 Jan 2027), opened with the gear. A choice works at once, there is nothing to save.
 
 **Structure, top to bottom:** handle · title and `Done` · `Personalisation`: theme, moving light, summary behind glass, fold finished tasks (large screens), menu items, task notes · `Data & access`: data, agents · `Sign out`.
 

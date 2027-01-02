@@ -97,6 +97,9 @@ test("tomorrow's note appears only on tomorrow", async () => {
 
 test("new note: time of now in the header, Save waits for text, Cancel drops it", async () => {
   const ed = await openNewNote();
+  const win = page.locator('[data-slot="sheet"][data-window]');
+  expect(await win.count()).toBe(1);
+  expect(await win.locator('[data-slot="sheet-grab"]').count()).toBe(0);
   const time = ed.locator('[data-slot="note-time"]');
   expect((await time.textContent())!.trim()).toMatch(copy.dayLogs.newTimePattern);
   const save = ed.getByRole("button", { name: copy.common.save, exact: true });

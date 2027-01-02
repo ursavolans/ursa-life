@@ -132,6 +132,11 @@ test("a row still opens its sphere and its menu", async () => {
   await open();
   await mine().locator('[data-slot="sphere-more"]').tap();
   await app.page.getByRole("button", { name: copy.spheres.list.edit }).waitFor();
+  const menu = loc('[data-slot="smenu"]');
+  const mbox = (await menu.boundingBox())!;
+  const vp = app.page.viewportSize()!;
+  expect(Math.abs(mbox.y + mbox.height / 2 - vp.height / 2)).toBeLessThanOrEqual(2);
+  expect(mbox.y + mbox.height).toBeLessThan(vp.height - 24);
   await app.page.keyboard.press("Escape");
   await app.page.getByRole("dialog").waitFor({ state: "detached" });
   await mine().locator('[data-slot="sphere-open"]').tap();
