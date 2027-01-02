@@ -4,6 +4,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { QuickAddSheet } from "~/components/shell/quick-add-sheet";
+import { useLargeScreen } from "~/components/shell/use-large-screen";
 import { useOffline } from "~/data/use-data";
 import { onOpenQuickAdd } from "~/lib/quick-open";
 import { showToday } from "~/lib/show-today";
@@ -17,6 +18,7 @@ const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string }[] = 
 
 export function NavDock() {
   const [quickOpen, setQuickOpen] = useState(false);
+  const large = useLargeScreen();
   const offline = useOffline();
   const [glint, setGlint] = useState(false);
   const glintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -56,41 +58,47 @@ export function NavDock() {
     });
   }
 
+  const tabLink = (t: (typeof TABS)[number]) => (
+    <Link
+      key={t.to}
+      to={t.to}
+      // Today matches index route only; Projects stays highlighted on project detail pages
+      activeOptions={{ exact: t.to === "/" }}
+      inactiveProps={t.to === "/menu" && inMenuSection ? { "aria-current": "page" } : undefined}
+      // Matching prototype: switching tabs always resets scroll to top
+      resetScroll
+      // From another day a tap on "Today" returns to today
+      onClick={t.to === "/" ? () => showToday() : undefined}
+    >
+      <span>{t.label}</span>
+    </Link>
+  );
+
+  /* Quick add: a task, a note or an idea (#494, #706); centered in the bar on large screens (#902) */
+  const quickButton = (
+    <button
+      type="button"
+      data-slot="quick-launch"
+      data-glint={glint ? "on" : undefined}
+      aria-label="Quick add"
+      aria-haspopup="dialog"
+      disabled={offline}
+      onPointerDown={triggerQuickGlint}
+      onClick={() => setQuickOpen(true)}
+    >
+      <span data-slot="quick-glint" aria-hidden="true" />
+      <Icon name="plus" size={19} />
+    </button>
+  );
+
   return (
     <div data-slot="navdock">
       <nav data-slot="nav" aria-label="Sections">
-        {TABS.map((t) => (
-          <Link
-            key={t.to}
-            to={t.to}
-            // Today matches index route only; Projects stays highlighted on project detail pages
-            activeOptions={{ exact: t.to === "/" }}
-            inactiveProps={
-              t.to === "/menu" && inMenuSection ? { "aria-current": "page" } : undefined
-            }
-            // Matching prototype: switching tabs always resets scroll to top
-            resetScroll
-            // From another day a tap on "Today" returns to today
-            onClick={t.to === "/" ? () => showToday() : undefined}
-          >
-            <span>{t.label}</span>
-          </Link>
-        ))}
+        {TABS.slice(0, 2).map(tabLink)}
+        {large ? quickButton : null}
+        {TABS.slice(2).map(tabLink)}
       </nav>
-      {/* Quick add: a task, a note or an idea (#494, #706) */}
-      <button
-        type="button"
-        data-slot="quick-launch"
-        data-glint={glint ? "on" : undefined}
-        aria-label="Quick add"
-        aria-haspopup="dialog"
-        disabled={offline}
-        onPointerDown={triggerQuickGlint}
-        onClick={() => setQuickOpen(true)}
-      >
-        <span data-slot="quick-glint" aria-hidden="true" />
-        <Icon name="plus" size={19} />
-      </button>
+      {large ? null : quickButton}
       <QuickAddSheet open={quickOpen} onOpenChange={setQuickOpen} />
     </div>
   );

@@ -1,6 +1,7 @@
-// The five groupings of Today (#840): the name of the current one with a chevron at the right edge of
-// the first heading of the list, in Timeline always under the tabs. It opens a menu with the
-// icon and the name of each. What the list shows is chosen above it (day-tabs.tsx).
+// The five groupings of Today (#840): on a phone the name of the current one with a chevron at the
+// right edge of the first heading of the list (in Timeline always under the tabs); on a large screen
+// at the right end of the tab bar (#894). It opens a menu with the icon and the name of each.
+// What the list shows is chosen in day-tabs.tsx.
 import { useRef } from "react";
 import { Icon } from "~/components/icons/icon";
 import {

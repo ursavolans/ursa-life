@@ -11,12 +11,16 @@ const CY = currentYear();
 const LAKE = "Dummy goal: a year by the lake";
 const CHOIR = "Dummy goal: sing in a choir";
 const PROJECT = "Dummy goal project";
+const HABIT = "Dummy goal habit";
 const WHY = "Dummy reason to rest";
 let app: AppSession;
 let page: Page;
 
 const clear = async () => {
   await db`delete from ursa.goals`;
+  await db`delete from ursa.habit_spheres where habit_id = 'e2e-goal-habit'`;
+  await db`delete from ursa.habit_marks where habit_id = 'e2e-goal-habit'`;
+  await db`delete from ursa.habits where id = 'e2e-goal-habit'`;
   await db`delete from ursa.project_spheres where project_id in
     (select id from ursa.projects where title like 'Dummy goal%')`;
   await db`delete from ursa.projects where title like 'Dummy goal%'`;
@@ -25,6 +29,8 @@ beforeAll(async () => {
   await clear();
   await db`insert into ursa.projects (id, title, year, "order")
     values ('e2e-goal-project', ${PROJECT}, ${CY + 1}, 97)`;
+  await db`insert into ursa.habits (id, title, kind, dir, goal, color, weekdays, "order")
+    values ('e2e-goal-habit', ${HABIT}, 'yesno', 'build', 1, '#4CC38A', ${[0, 1, 2, 3, 4, 5, 6]}, 97)`;
   app = await openApp({
     waitForPath: "/projects",
     hasTouch: true,
@@ -260,4 +266,54 @@ test("the row stands between the projects in focus and the others", async () => 
   await button(String(CY + 1)).tap();
   await page.getByText(PROJECT).first().waitFor();
   expect(await rules()).toEqual([null, "1px"]);
+});
+
+test("habits link to goals in both directions and navigate between Goals screen and Habit page", async () => {
+  await db`delete from ursa.goals`;
+  await list(CY + 1);
+  await newGoal(LAKE);
+  await button(copy.common.save).tap();
+  await closed();
+
+  await openGoal(LAKE);
+  await button(goals.linkHabit).tap();
+  const habitGroup = page.getByRole("group", { name: goals.habitsToLink });
+  await habitGroup.getByRole("button", { name: HABIT }).tap();
+  await button(copy.common.save).tap();
+  await closed();
+
+  await until(async () => ((await row(LAKE).textContent()) ?? "").includes("1 habit"));
+  expect((await saved(LAKE))?.habit_ids).toEqual(["e2e-goal-habit"]);
+
+  // Clicking the linked habit chip on the Goals screen opens the Habit page with its goal card
+  const habitLink = page.locator('[data-slot="goal-habits"] a', { hasText: HABIT });
+  await habitLink.waitFor();
+  await habitLink.tap();
+  await page.waitForURL(/\/habits\/e2e-goal-habit$/);
+  await button(goals.ofProject(LAKE)).waitFor();
+
+  // Tapping the goal card on the Habit page opens the Goal sheet with the linked habit
+  await button(goals.ofProject(LAKE)).tap();
+  await form().waitFor();
+  await sheetSettled(form());
+  await form().getByRole("link", { name: HABIT }).waitFor();
+  await button(copy.common.cancel).tap();
+  await closed();
+
+  // Editing the habit in Habit form lets us unlink/relink goals
+  await newGoalOnBoardAndToggle();
+
+  async function newGoalOnBoardAndToggle() {
+    await page.getByRole("button", { name: copy.common.more, exact: true }).tap();
+    await page.getByRole("menuitem", { name: copy.habits.list.edit, exact: true }).tap();
+    const hform = page.locator('[data-slot="habit-form"]');
+    await hform.waitFor();
+    await sheetSettled(hform);
+    await hform.locator('[data-slot="hf-goals-row"]').tap();
+    await hform.getByRole("group", { name: goals.title }).getByRole("button", { name: LAKE }).tap();
+    await hform.getByRole("button", { name: copy.common.save, exact: true }).tap();
+    await closed();
+    await until(async () => ((await saved(LAKE))?.habit_ids ?? []).length === 0);
+    expect(await button(goals.ofProject(LAKE)).count()).toBe(0);
+  }
 });

@@ -368,8 +368,9 @@ export const ideas = ursa.table(
   (t) => [index().on(t.userId)],
 );
 
-/** Goals of a year (#804): above projects, without a deadline or progress. Links are lists of IDs, so a
-    project deleted and brought back with "Undo" finds its goal again; readers skip missing records. */
+/** Goals of a year (#804, #904): above projects, without a deadline or progress. Links are lists of
+    IDs, so a project or habit deleted and brought back with "Undo" finds its goal again; readers skip
+    missing records. */
 export const goals = ursa.table(
   "goals",
   {
@@ -381,6 +382,7 @@ export const goals = ursa.table(
     status: text().$type<GoalStatus>().notNull().default("open"),
     closedAt: stamp(),
     projectIds: text().array().notNull().default([]),
+    habitIds: text().array().notNull().default([]),
     sphereIds: text().array().notNull().default([]),
     order: doublePrecision(),
   },

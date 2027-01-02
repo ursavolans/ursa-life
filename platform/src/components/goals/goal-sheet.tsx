@@ -5,8 +5,8 @@ import { useState } from "react";
 import { GoalForm, type GoalTarget, type GrowingGoal } from "~/components/goals/goal-form";
 import { ProjectEdit } from "~/components/projects/project-edit";
 import { SheetFrame } from "~/components/ui/sheet";
-import type { ProjectRow, Row } from "~/data/collections";
-import { collectionQuery, useRecords } from "~/data/use-data";
+import type { HabitRow, ProjectRow, Row } from "~/data/collections";
+import { collectionQuery, useCollection, useRecords } from "~/data/use-data";
 import { goalProjectText } from "~/lib/goals";
 import { currentYear } from "~/lib/projects";
 
@@ -14,15 +14,19 @@ export function GoalSheet({
   target,
   onClose,
   projects,
+  habits: habitsProp,
   spheres,
 }: {
   target: GoalTarget | null;
   onClose: () => void;
   projects: ProjectRow[];
+  habits?: HabitRow[];
   spheres: Row<"spheres">[];
 }) {
   const qc = useQueryClient();
   const goals = useRecords("goals");
+  const fallbackHabits = useCollection("habits").data ?? [];
+  const habits = habitsProp ?? fallbackHabits;
   // The content stays while the sheet slides away; every opening starts anew
   const [shown, setShown] = useState<{ target: GoalTarget | null; n: number }>({
     target: null,
@@ -53,6 +57,7 @@ export function GoalSheet({
             key={shown.n}
             target={shown.target}
             projects={projects}
+            habits={habits}
             spheres={spheres}
             onProject={(next) =>
               setGrowing((prev) => ({ goal: next, n: (prev?.n ?? 0) + 1, open: true }))

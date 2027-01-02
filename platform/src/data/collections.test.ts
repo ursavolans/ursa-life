@@ -250,6 +250,28 @@ describe("subscription validation (#477)", () => {
   });
 });
 
+describe("goal record validation (#804, #904)", () => {
+  const goal = collections.goals.record;
+  const ok = {
+    id: "fx-goal-1",
+    title: "Fictitious year by the lake",
+    years: [2027],
+    projectIds: ["fx-project-1"],
+    habitIds: ["fx-habit-1"],
+    sphereIds: ["fx-sphere-1"],
+  };
+  test("valid goal passes with projectIds and habitIds", () => {
+    expect(goal.parse(ok)).toMatchObject(ok);
+    expect(goal.parse({ id: "fx-goal-2", title: "  Run  ", years: [2027] }).title).toBe("Run");
+  });
+  test("invalid habitIds, empty title, missing years, and extra fields are rejected", () => {
+    expect(goal.safeParse({ ...ok, habitIds: ["bad id"] }).success).toBe(false);
+    expect(goal.safeParse({ ...ok, title: "   " }).success).toBe(false);
+    expect(goal.safeParse({ ...ok, years: [] }).success).toBe(false);
+    expect(goal.safeParse({ ...ok, extra: true }).success).toBe(false);
+  });
+});
+
 describe("day note validation (#48)", () => {
   const log = collections.dayLogs.record;
   const ok = { id: "fx-log", day: "2026-12-10", time: "14:32", text: "Выдуманная заметка" };

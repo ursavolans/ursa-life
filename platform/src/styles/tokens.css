@@ -2785,6 +2785,7 @@
     --ls-pj-row-h: 46px;
     --ls-pj-first-h: 52px;
     --ls-pj-date-w: 90px;
+    --ls-pj-hist-min: 160px;
     --ls-next-r: 16px;
     --ls-next-ink: #a7f3e5;
     --ls-next-bg: linear-gradient(112deg, rgba(113, 212, 206, 0.21), rgba(178, 216, 255, 0.09));

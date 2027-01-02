@@ -39,7 +39,8 @@ export function HabitPage({ habitId }: { habitId: string }) {
         extra={view.heading ?? <div data-slot="habit-title" />}
       >
         <SecondaryScroll>
-          <CloudNotice colls={["habits", "habitMarks", "spheres"]} />
+          <CloudNotice colls={["habits", "habitMarks", "goals", "spheres"]} />
+          {view.goals}
           {view.calendar}
         </SecondaryScroll>
       </SecondarySurface>

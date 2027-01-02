@@ -24,6 +24,7 @@ import type { Draft, Row } from "~/data/collections";
 import { draftOf, useCollection, useRecords } from "~/data/use-data";
 import { type Day, today } from "~/lib/dates";
 import { fmtNum, WEEKDAYS_LONG } from "~/lib/format";
+import { goalsOfHabit, goalYear, habitGoalChanges } from "~/lib/goals";
 import {
   HABIT_GOALS,
   HABIT_KINDS,
@@ -94,6 +95,7 @@ export type HabitFormState = {
   part: PartKey;
   spheres: string[];
   projectId: string | null;
+  goalIds: string[];
 };
 
 const goalOf = (form: HabitFormState): number =>
@@ -103,6 +105,7 @@ function savedForm(
   target: Target,
   editing: HabitRecord | null,
   color: string,
+  initialGoalIds: string[],
   seed?: EntrySeed,
 ): HabitFormState {
   if (editing) {
@@ -118,6 +121,7 @@ function savedForm(
       part: partOf({ dayPart: editing.dayPart || "any" }),
       spheres: editing.sphereIds ?? [],
       projectId: editing.projectId ?? null,
+      goalIds: initialGoalIds,
     };
   }
   const start = target.mode === "new" ? target : null;
@@ -134,6 +138,7 @@ function savedForm(
     part: start?.part ?? "any",
     spheres: start?.sphereIds ?? [],
     projectId: start?.projectId ?? null,
+    goalIds: [],
   };
   if (!seed) return empty;
   return {
@@ -159,9 +164,11 @@ export function HabitForm({
   const habits = useCollection("habits").data ?? [];
   const marks = useCollection("habitMarks").data ?? [];
   const projectRows = useCollection("projects").data ?? [];
+  const goalRows = useCollection("goals").data ?? [];
   const sphereRows = useCollection("spheres").data ?? [];
   const habitRecords = useRecords("habits");
   const markRecords = useRecords("habitMarks");
+  const goalRecords = useRecords("goals");
   const now = today();
 
   const [editing] = useState<HabitRecord | null>(() =>
@@ -170,7 +177,15 @@ export function HabitForm({
       : null,
   );
   const [form, setForm] = useState<HabitFormState>(
-    () => (editing && turn.kept) || savedForm(target, editing, nextHabitColor(habits), seed),
+    () =>
+      (editing && turn.kept) ||
+      savedForm(
+        target,
+        editing,
+        nextHabitColor(habits),
+        editing ? goalsOfHabit(goalRows, editing.id).map((g) => g.id) : [],
+        seed,
+      ),
   );
   const set = (patch: Partial<HabitFormState>) => setForm((was) => ({ ...was, ...patch }));
   const [id] = useState(() => editing?.id ?? newId());
@@ -180,9 +195,10 @@ export function HabitForm({
   const [look, setLook] = useState<"closed" | "open" | "all">("closed");
   const [allSpheres, setAllSpheres] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
+  const [goalsOpen, setGoalsOpen] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const counted = form.kind !== "yesno";
-  useSheetGrow(body, [look, form.kind, allSpheres, projectsOpen].join());
+  useSheetGrow(body, [look, form.kind, allSpheres, projectsOpen, goalsOpen].join());
 
   // ── Spheres and projects ──
 
@@ -212,6 +228,16 @@ export function HabitForm({
   };
   const projects = sheetProjects(projectRows, form.projectId, now);
   const project = projects.find((p) => p.id === form.projectId);
+  const availableGoals = goalRows
+    .filter((g) => !g.deletedAt && (g.status === "open" || form.goalIds.includes(g.id)))
+    .sort((a, b) => goalYear(b) - goalYear(a) || (a.order ?? 0) - (b.order ?? 0));
+  const chosenGoals = availableGoals.filter((g) => form.goalIds.includes(g.id));
+  const toggleGoal = (goalId: string) =>
+    set({
+      goalIds: form.goalIds.includes(goalId)
+        ? form.goalIds.filter((x) => x !== goalId)
+        : [...form.goalIds, goalId],
+    });
 
   // ── Tracking ──
 
@@ -304,11 +330,26 @@ export function HabitForm({
   const canSave = !!draft.title && goal > 0 && !sheetSave.busy;
   const save = async () => {
     if (!canSave) return;
+    const goalChanges = habitGoalChanges(goalRows, id, form.goalIds);
+    const saveGoalChanges = async () => {
+      for (const patch of goalChanges) {
+        if (!(await goalRecords.saveAsync(patch, { silent: true }))) return false;
+      }
+      return true;
+    };
     if (turnInto) {
-      if (await sheetSave.run(() => turnInto({ coll: "habits", record: draft }))) finish();
+      const ok = await sheetSave.run(async () => {
+        if (!(await turnInto({ coll: "habits", record: draft }))) return false;
+        return saveGoalChanges();
+      });
+      if (ok) finish();
       return;
     }
-    if (!(await sheetSave.run(() => habitRecords.saveAsync(draft, { silent: true })))) return;
+    const ok = await sheetSave.run(async () => {
+      if (!(await habitRecords.saveAsync(draft, { silent: true }))) return false;
+      return saveGoalChanges();
+    });
+    if (!ok) return;
     // The mark of today is measured by the new goal
     const mark = ownMarks.get(habitMarkId(id, now));
     if (mark && !mark.deletedAt) {
@@ -501,6 +542,36 @@ export function HabitForm({
               ))
             ) : (
               <p>No active projects this year</p>
+            )}
+          </div>
+        ) : null}
+
+        <button
+          type="button"
+          data-slot="hf-goals-row"
+          aria-expanded={goalsOpen}
+          onClick={() => setGoalsOpen((o) => !o)}
+        >
+          Goals
+          <span>
+            <span>
+              {chosenGoals.length
+                ? chosenGoals.map((g) => g.title.trim() || "Untitled").join(", ")
+                : "None"}
+            </span>
+            {goalsOpen ? <Icon name="chevronUp" size={13} stroke={1.55} /> : "›"}
+          </span>
+        </button>
+        {goalsOpen ? (
+          <div data-slot="hf-goals" role="group" aria-label="Goals">
+            {availableGoals.length ? (
+              availableGoals.map((g) => (
+                <Chip key={g.id} on={form.goalIds.includes(g.id)} onClick={() => toggleGoal(g.id)}>
+                  {g.title.trim() || "Untitled"}
+                </Chip>
+              ))
+            ) : (
+              <p>No open goals yet</p>
             )}
           </div>
         ) : null}

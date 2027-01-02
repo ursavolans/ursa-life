@@ -23,7 +23,7 @@ export function DoneFold({
   useEffect(() => {
     const el = rows.current;
     const scroller = el?.closest<HTMLElement>(
-      '[data-slot="sec-scroll"], [data-slot="panel-scroll"]',
+      '[data-slot="pj-upper"], [data-slot="sec-scroll"], [data-slot="panel-scroll"]',
     );
     if (!tapped.current || !el || !scroller) return;
     tapped.current = false;

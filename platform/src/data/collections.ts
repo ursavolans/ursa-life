@@ -200,7 +200,7 @@ const ideaRecord = createInsertSchema(ideas, {
   .omit(SERVER_FIELDS)
   .strict();
 
-// Goal (#804): links are checked by whoever reads them; a missing record is skipped.
+// Goal (#804, #904): links are checked by whoever reads them; a missing record is skipped.
 const goalRecord = createInsertSchema(goals, {
   id: recordId,
   title: z.string().trim().min(1).max(200),
@@ -209,6 +209,7 @@ const goalRecord = createInsertSchema(goals, {
   status: z.enum(GOAL_STATUSES).optional(),
   closedAt: z.coerce.date().nullable().optional(),
   projectIds: z.array(recordId).max(200).optional(),
+  habitIds: z.array(recordId).max(200).optional(),
   sphereIds: z.array(recordId).max(100).optional(),
   order: z.number().finite().nullable().optional(),
 })

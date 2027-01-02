@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import {
   type AgentData,
   dayView,
+  goalsView,
+  goalView,
   inboxView,
   projectView,
   searchTasks,
@@ -225,6 +227,61 @@ describe("what the agent sees", () => {
 
   test("spheres excluding archived", () => {
     expect(spheresView(data).spheres.map((s) => s.title)).toEqual(["Здоровье"]);
+  });
+
+  test("goals (#804, #904): expose linked habits and projects, skipping deleted records", () => {
+    const withGoals: AgentData = {
+      ...data,
+      goals: [
+        {
+          ...base,
+          id: "g1",
+          title: "Fictitious hydration",
+          why: "Feel better",
+          years: [2027],
+          status: "open",
+          closedAt: null,
+          projectIds: ["сад", "gone-project"],
+          habitIds: ["вода", "gone-habit"],
+          sphereIds: ["здоровье"],
+          order: 1,
+        },
+        {
+          ...base,
+          id: "g-deleted",
+          title: "Deleted goal",
+          why: "",
+          years: [2027],
+          status: "open",
+          closedAt: null,
+          projectIds: ["сад"],
+          habitIds: ["вода"],
+          sphereIds: [],
+          order: 2,
+          deletedAt: at,
+        },
+      ],
+    };
+    const list = goalsView(withGoals, 2027).goals;
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      id: "g1",
+      title: "Fictitious hydration",
+      year: 2027,
+      projectIds: ["сад"],
+      projects: [{ id: "сад", title: "сад", status: "active" }],
+      habitIds: ["вода"],
+      habits: [{ id: "вода", title: "вода" }],
+      spheres: ["Здоровье"],
+    });
+    expect(goalView(withGoals, "g-deleted")).toBeNull();
+    expect(dayView(withGoals, "2026-12-10", "2026-12-10").habits[0]).toMatchObject({
+      title: "вода",
+      goals: [{ id: "g1", title: "Fictitious hydration" }],
+    });
+    expect(projectView(withGoals, "сад")?.goals).toEqual([
+      { id: "g1", title: "Fictitious hydration", year: 2027, status: "open" },
+    ]);
   });
 });
 
