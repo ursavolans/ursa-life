@@ -396,6 +396,9 @@ test("day state: pick mood and energy beside photo, persist across reload, and c
   expect(await page.locator('[data-slot="sum-state"] svg').count()).toBe(0);
 
   await page.locator('[data-slot="sum-state"]').click();
+  const win = page.locator('[data-slot="sheet"][data-window]');
+  await win.waitFor();
+  expect(await win.locator('[data-slot="sheet-grab"]').count()).toBe(0);
   const sheet = page.locator('[data-slot="daystate-sheet"]');
   const moodButton = sheet.locator('[data-slot="daystate-moods"] button', { hasText: mood });
   const energyButton = sheet
@@ -442,6 +445,9 @@ test("the answer to a quick edit does not take back the edits after it (#833)", 
   await tapHandle(page, copy.summary.showButton);
   await waitOpen();
   await page.locator('[data-slot="sum-state"]').click();
+  const win = page.locator('[data-slot="sheet"][data-window]');
+  await win.waitFor();
+  expect(await win.locator('[data-slot="sheet-grab"]').count()).toBe(0);
   const sheet = page.locator('[data-slot="daystate-sheet"]');
   await sheet.waitFor();
   const mood = (word: MoodWord) =>

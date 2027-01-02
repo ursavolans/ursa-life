@@ -4,7 +4,8 @@ import { useId, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Button } from "~/components/ui/button";
 import { Field, Input } from "~/components/ui/field";
-import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { FormHead, SheetBody } from "~/components/ui/sheet";
+import { WindowFrame } from "~/components/ui/window";
 import { SaveErrorStrip } from "~/components/ui/state";
 import { toast } from "~/components/ui/toast";
 import { useSheetSave } from "~/components/ui/use-sheet-save";
@@ -90,7 +91,7 @@ export function LinkSheet({
   if (target && target !== shown.target) setShown({ target, n: shown.n + 1 });
 
   return (
-    <SheetFrame open={target !== null} onOpenChange={(open) => !open && onClose()} split>
+    <WindowFrame open={target !== null} onOpenChange={(open) => !open && onClose()}>
       {shown.target ? (
         <LinkForm
           key={shown.n}
@@ -103,7 +104,7 @@ export function LinkSheet({
           onClose={onClose}
         />
       ) : null}
-    </SheetFrame>
+    </WindowFrame>
   );
 }
 
