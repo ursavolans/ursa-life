@@ -10,7 +10,7 @@ import { DayTabs, useDayFilter } from "~/components/today/day-tabs";
 import { GroupMenu } from "~/components/today/group-menu";
 import type { HabitSheetTarget } from "~/components/today/habit-sheet";
 import { HabitsEnd } from "~/components/today/habits-end";
-import { FromInbox, InboxSheet } from "~/components/today/inbox-sheet";
+import { FromInbox, InboxSheet, InlineInbox } from "~/components/today/inbox-sheet";
 import type { TaskSheetTarget } from "~/components/today/task-sheet";
 import { DayHabits, type DayRowActions, TodayGroups } from "~/components/today/today-groups";
 import { TodayTimeline } from "~/components/today/today-timeline";
@@ -100,6 +100,7 @@ function Today() {
   const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
   const [subSheetId, setSubSheetId] = useState<string | null>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [inlineInboxOpen, setInlineInboxOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { mode, setMode } = useGroupMode();
   const [filter, setFilter] = useDayFilter();
@@ -150,7 +151,14 @@ function Today() {
     forgetWantedRow();
   }, [ready, selected, asked, filter, setFilter]);
 
-  const openEdit = (task: BoardTask) => setSheet({ mode: "edit", taskId: task.id, day: selected });
+  const [chosenTask, chooseTask] = useKeptState<string | null>("task", null);
+  const openEdit = (task: BoardTask) => {
+    if (large && mode !== "timeline" && filter === "tasks") {
+      chooseTask(task.id);
+      return;
+    }
+    setSheet({ mode: "edit", taskId: task.id, day: selected });
+  };
   const [chosenHabit, chooseHabit] = useKeptState<string | null>("habit", null);
   const navigate = useNavigate();
   const openHabit = (habit: BoardHabit) => {
@@ -204,8 +212,19 @@ function Today() {
     />
   );
   const openNote = (id: string) => setNoteSheet({ mode: "edit", id });
-  // On a large screen the tasks of the parts of the day stand beside the habits and the notes (#844)
-  const beside = large && mode === "parts" && (filter === "all" || filter === "tasks");
+  // On a large screen: All shows tasks beside habits and notes (#844); Tasks shows tasks beside the inline editor (#895)
+  const beside = large && mode === "parts" && filter === "all";
+  const taskPair = large && mode !== "timeline" && filter === "tasks";
+  const fold = large && mode === "parts" && (filter === "all" || filter === "tasks");
+  const fromInbox = large ? (
+    <InlineInbox
+      open={inlineInboxOpen}
+      onOpenChange={setInlineInboxOpen}
+      onOpenTask={openInboxEdit}
+    />
+  ) : (
+    <FromInbox onOpen={() => setInboxOpen(true)} />
+  );
   const habitsEnd =
     ready && filter === "habits" ? (
       <HabitsEnd onNew={() => setHabitSheet({ mode: "new", day: now })} />
@@ -216,8 +235,11 @@ function Today() {
       mode={mode}
       menu={large ? null : menu}
       filter={beside ? "tasks" : filter}
-      fold={beside}
+      fold={fold}
+      pairTask={taskPair}
       chosenId={chosenHabit}
+      chosenTaskId={chosenTask}
+      onSelectTask={chooseTask}
       tasks={board.tasks}
       habits={board.habits}
       habitMarks={board.habitMarksById}
@@ -230,13 +252,13 @@ function Today() {
       {...rows}
     >
       {habitsEnd}
+      {ready && taskPair ? fromInbox : null}
     </TodayGroups>
   );
   const due =
     filter === "all" ? (
       <DueSubscriptions day={selected} currentDay={now} onOpen={setSubSheetId} />
     ) : null;
-  const fromInbox = <FromInbox onOpen={() => setInboxOpen(true)} />;
   const notes = (
     <DayLogs
       day={selected}
@@ -318,17 +340,15 @@ function Today() {
                       {groups}
                       {fromInbox}
                     </div>
-                    {filter === "all" ? (
-                      <div>
-                        <DayHabits
-                          day={selected}
-                          habits={board.habits}
-                          habitMarks={board.habitMarksById}
-                          {...rows}
-                        />
-                        {notes}
-                      </div>
-                    ) : null}
+                    <div>
+                      <DayHabits
+                        day={selected}
+                        habits={board.habits}
+                        habitMarks={board.habitMarksById}
+                        {...rows}
+                      />
+                      {notes}
+                    </div>
                   </div>
                 </>
               ) : filter === "notes" ? null : (
@@ -338,7 +358,9 @@ function Today() {
                 </>
               )}
               {mode === "timeline" ? habitsEnd : null}
-              {ready && !beside && (filter === "all" || filter === "tasks") ? fromInbox : null}
+              {ready && !beside && !taskPair && (filter === "all" || filter === "tasks")
+                ? fromInbox
+                : null}
               {ready && !beside && mode !== "timeline" && (filter === "all" || filter === "notes")
                 ? notes
                 : null}
@@ -348,8 +370,16 @@ function Today() {
         {/* The swipe to the calendar also begins at the edge, where iOS would go back to another section */}
         {hasBack && !large ? <EdgeGuard side="left" /> : null}
         <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
-        <InboxSheet open={inboxOpen} onOpenChange={setInboxOpen} onOpenTask={openInboxEdit} />
-        <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} onTop={inboxOpen} />
+        <InboxSheet
+          open={!large && inboxOpen}
+          onOpenChange={setInboxOpen}
+          onOpenTask={openInboxEdit}
+        />
+        <TaskSheet
+          target={sheet}
+          onOpenChange={(o) => !o && setSheet(null)}
+          onTop={!large && inboxOpen}
+        />
         <DayLogSheet target={noteSheet} onOpenChange={(o) => !o && setNoteSheet(null)} />
         <HabitSheet target={habitSheet} onOpenChange={(o) => !o && setHabitSheet(null)} />
         <DayPhoto day={photoDay} onClose={() => setPhotoDay(null)} />

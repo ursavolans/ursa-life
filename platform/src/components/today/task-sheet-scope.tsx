@@ -2,7 +2,7 @@
 // "Move to Inbox" and "Delete"; "Back to task" keeps the changes.
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
-import { SheetBody } from "~/components/ui/sheet";
+import { SheetBody, useInDialog } from "~/components/ui/sheet";
 
 export type EditScope = "once" | "future";
 
@@ -28,6 +28,12 @@ export function ScopeChoice({
   onPick: (scope: EditScope) => void;
   onBack: () => void;
 }) {
+  const inDialog = useInDialog();
+  const heading = (
+    <h3 data-slot="sheet-title" className="m-0 truncate text-sheet">
+      {title}
+    </h3>
+  );
   const card = (scope: EditScope, name: string, line: ReactNode) => (
     <button
       type="button"
@@ -42,12 +48,12 @@ export function ScopeChoice({
   );
   return (
     <>
-      <div data-grab className="flex h-btn-l flex-none items-center px-sp-8">
-        <Dialog.Title asChild>
-          <h3 data-slot="sheet-title" className="m-0 truncate text-sheet">
-            {title}
-          </h3>
-        </Dialog.Title>
+      <div
+        data-grab={inDialog ? "" : undefined}
+        data-slot="scope-head"
+        className="flex h-btn-l flex-none items-center px-sp-8"
+      >
+        {inDialog ? <Dialog.Title asChild>{heading}</Dialog.Title> : heading}
       </div>
       <SheetBody data-choice="">
         <p data-slot="choice-what">{what}</p>

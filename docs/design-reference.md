@@ -167,6 +167,10 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 2 Jan 2027 | Today day strip, both themes — “Точки в прошедших днях убираем, только в будущих днях, где есть задачи. В прошлом они теряют свою информативную функцию - убираем.” (owner, translated: remove dots on past days, show them only on future days that have tasks; in the past they lose their informative function). Plan dots appear only on future days with open non-repeating tasks; past days and today have no dot. See [Today](#today). |
 | 2 Jan 2027 | Large screens, Today — the grouping mode menu moves out of the first part heading and Timeline overlay onto the right end of the Today tab bar (`All | Tasks | Habits | Notes`). See [Today on the surface](#today-on-the-surface). |
 | 2 Jan 2027 | Yes/no habits on Today, both themes — move the habit icon into the left slot in place of the checkbox (without repeating the icon before the week dots), and replace the checkbox with a thumbs-up / thumbs-down pair on the right side to mark done, mark explicitly not done, or clear an active mark (owner, 2 Jan 2027). See [Today](#today). |
+| 2 Jan 2027 | Large screens, Project page — separate distinct semantic blocks in both columns with hairline rules and balanced spacing (`History` below `Tasks` / `✓ N done` in the left column, and stacked right-column sections after the first visible block), with no top rule on the first visible block in a column (owner). See [Project on the surface](#project-on-the-surface). |
+| 2 Jan 2027 | Large screens, project card reorder — long press on a project card in the landscape list or on the portrait shelf lifts the card to reorder projects instead of triggering the browser link context menu; `Today` stays pinned first (owner, 2 Jan 2027). See [List and shelf](#list-and-shelf). |
+| 2 Jan 2027 | Large screens, Today — tapping `From Inbox` expands Inbox inline directly below it in the Today tasks column instead of opening the modal Inbox sheet, so `Edit` opens one task sheet directly over Today rather than a sheet over a sheet; phones and `Menu → Inbox` keep the modal sheet (owner). See [Today on the surface](#today-on-the-surface). |
+| 2 Jan 2027 | Large screens, Today `Tasks` — split Today’s `Tasks` tab into two columns following `Habits`: the task list on the left with the chosen task highlighted, and the selected task’s full editor body inline on the right beside a vertical hairline, with no modal sheet over the surface (owner, 2 Jan 2027). See [Today on the surface](#today-on-the-surface) and [Tasks beside the list](#tasks-beside-the-list). |
 
 ## How to read the tables
 
@@ -503,6 +507,7 @@ The safe areas of the device are added at the top and at the bottom.
 - **Line under the name:** `Next · Water seedlings`; without a next step `Choose the next step`; without open tasks `Add a task` (owner, 1 Jan 2027). A deadline that has passed or is at most seven days away takes its place, in the words of the [project screen](#project-screen); a passed one in `#ffdcad`. A later deadline does not hide the next step (owner, 1 Jan 2027).
 - **Landscape:** Today stands still and only the projects scroll under it. While there is more below, the lower 47 dissolve; at the end of the list nothing does. The open project is scrolled into view.
 - **Shelf:** stands on the glass of the surface behind a hairline `rgba(214,235,255,.2)`, without a panel of its own (owner, 1 Jan 2027). Nothing of the surface scrolls under it. Today and the projects scroll sideways together and dissolve at the right; the card of the open project comes to the middle.
+- **Reordering cards** (owner, 2 Jan 2027): long press lifts a project card on both the landscape list (vertical drag with edge auto-scroll) and the portrait shelf (horizontal drag with edge auto-scroll) without opening the browser link context menu or navigating on release. The lifted card rises onto the denser drag fill with the drag shadow and light glass rim (`1.02` scale; `1` with Reduce Motion), while sibling cards in the same group (`In focus` or `In progress`) glide aside (`220 ms`; instant with Reduce Motion). `Today` stays pinned first and cannot be dragged.
 
 ### Surface
 
@@ -517,7 +522,7 @@ The safe areas of the device are added at the top and at the bottom.
 ### Today on the surface
 
 - The tabs of the phone, 32 apart, stand together at the left, with the [menu of groupings](#today) aligned at the right end of the same row (at least 44 tall touch area, dropdown aligned to the right edge) whenever grouping applies — in `All`, `Tasks`, `Habits`, and all tabs of `Timeline`, and absent on `Notes` outside `Timeline` (owner, 2 Jan 2027). In `Timeline` the button stays in the tab bar instead of floating over the list.
-- **`All` and `Tasks` in Parts of the day** share one row of a task. `All` puts the habits and the day notes beside the tasks; `Tasks` gives the tasks the full width.
+- **`All` in Parts of the day** puts the habits and the day notes beside the tasks. **`Tasks`** outside Timeline pairs the task list with the [inline task editor](#tasks-beside-the-list) (owner, 2 Jan 2027).
 
 | Part | Geometry |
 | --- | --- |
@@ -527,12 +532,13 @@ The safe areas of the device are added at the top and at the bottom.
 | Current part | card with the fill `rgba(201,230,255,.09)` and a top light `rgba(239,250,255,.15)`; its name takes the full ink and a dot of 4 (owner, 30 Dec: softly) |
 | Task | the row of the phone, not a card (owner, 1 Jan 2027), at least 54 tall, 48 in a low window; the title is shown whole, in as many lines as it needs; the time and the timer stand in one column at the right edge |
 | Finished tasks | one line under the last part, 48 tall: `✓ 2 done`, at the right the time they took and a chevron (owner, 31 Dec) |
-| `From Inbox ›` | under the finished tasks, 44 tall |
+| `From Inbox` | under the finished tasks, 44 tall, full width with a chevron at the right edge; toggles the inline Inbox list directly below it (owner, 2 Jan 2027) |
 | `Habits` | the first heading of the right column, rows of the phone |
 | `Day notes` | 12 under the habits, above them the hairline; `+ Note` at the right edge |
 | No tasks | the words of the phone at the left edge of the column; the habits stay beside them |
 
 - **Finished tasks** of all parts share that line and start open by default (owner, 1 Jan 2027); a tap folds or opens them in place, and a tap on a check returns the task to its part. `Fold finished tasks` in [Settings](#settings) keeps today's line closed by default, while a past day still starts open (owner, 1 Jan 2027).
+- **Inline Inbox** (owner, 2 Jan 2027): tapping `From Inbox` toggles the full [Inbox](#inbox) list directly below it behind a 1 px hairline (`rgba(214,235,255,.2)`), with the same `Added <day>` and `Earlier` groups, open row card, `+ Today`, `✓ Done` and `Edit` actions (buttons up to 440 wide), empty state, and a compact 44-tall status row when an action was taken (with `Undo` after `✓ Done`, without `View Today →`). `Edit` opens the task sheet directly over Today without a sheet behind it. Phones and `Menu → Inbox` keep the modal sheet.
 - **`Habits`** pairs the list with the [chosen habit](#habits-beside-the-list) outside Timeline. **`Notes`** keeps the phone list.
 - **By project, By sphere, Now and Later, Timeline:** the content of the phone. Now and Later stand in two columns that scroll together with the surface (proposed). `↓ Now` of Timeline stands in the middle of the surface.
 
@@ -568,10 +574,10 @@ One page without tabs (owner, 31 Dec): the left column is the work and its histo
 | --- | --- |
 | `Next step` | section label in `#a7f3e5`, at the right `Change ⌄`, without a next step `Choose the next step ⌄` |
 | Card of the next step | 44 tall, r 16, fill from `rgba(113,212,206,.21)` to `rgba(178,216,255,.09)` at 112°, frame `rgba(160,244,230,.33)`; check, name 18 w500, day of the task |
-| `Tasks · 7` | the number of open tasks without the next step; beside it `Show 2 more ⌄` or `Show fewer ⌃`, at the right edge `+ Add task` |
+| `Tasks · 7` | `8` below the `Next step` card; the number of open tasks without the next step; beside it `Show 2 more ⌄` or `Show fewer ⌃`, at the right edge `+ Add task` |
 | Tasks | card r 18, rows 46. Five open tasks (owner, 31 Dec); seven in a portrait window from 1000 tall (owner, 1 Jan 2027) |
 | `✓ 3 done` | under the card, 44 tall, tasks finished today; open by default, folded when `Fold finished tasks` is on in [Settings](#settings) (owner, 1 Jan 2027) |
-| `History` | section label; at the right in the same line `+ Note`, `Latest ↑`, `Notes only` |
+| `History` | section label, separated from the tasks block above by a hairline (`20` above, `8` below) when not first in the column (owner, 2 Jan 2027); at the right in the same line `+ Note`, `Latest ↑`, `Notes only` |
 | Day of the history | the date in a column of 90, the entries beside it on the baseline of the date (proposed) |
 | Pinned note in the history | one line `Pinned note ↗` to its card, with `Edit` and `Unpin` in the same line (proposed); under `Notes only` its full text |
 
@@ -582,6 +588,8 @@ One page without tabs (owner, 31 Dec): the left column is the work and its histo
 | `Pinned note` | card r 18, padding 12 / 14, 14/20 with its photo; `Edit` and `Open in history ›` |
 | `Habits` | rows of the project screen |
 | `Links` | section label with `+ Link` at the right edge, the rows of [Project links](#project-links) |
+
+Each visible right-column section after the first (`Goals`, `Vision`, `Results`, `Pinned note`, `Habits`, `Links`) is separated by a hairline (`16` above, `16` to the next heading; owner, 2 Jan 2027); the first visible block has no top rule.
 
 **Behavior of the lists**
 
@@ -633,6 +641,12 @@ Drawn and approved on 30 December 2026. It takes the place of Today on the surfa
 
 - An ordinary week fits a landscape iPad without scrolling; in a low window it scrolls.
 - **Motion:** no slide. The panel stays and its content appears in 250 ms, with Reduce Motion at once.
+
+### Tasks beside the list
+
+Outside Timeline on a large screen, Today’s `Tasks` tab uses the same 1 : 1 two-column split and vertical hairline as [Habits beside the list](#habits-beside-the-list) (owner, 2 Jan 2027). The left column holds the task list (with the chosen task lit with the current part of day material, finished tasks folded under `✓ N done` in Parts of the day, and `From Inbox ›` below); the right column holds the selected task’s full editor inline directly on the glass surface, with no sheet handle or modal backdrop.
+
+The right column starts with the form header (`Task` kind switch, `···` menu, `Save` enabled when edited, and `Cancel` shown while unsaved edits exist) and the fields of the [Task sheet](#task-sheet) flush with the column. Repeat settings and series-scope choices crossfade in place inside the right column. Keep the editor sticky at the top of its column while a long list scrolls; on a day without tasks, the empty state uses the full width without an editor column.
 
 ### Habits beside the list
 

@@ -68,8 +68,9 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 
 - Today in the list or on the shelf shows how many tasks are left and which one is next, `All done`, or that nothing is planned.
 - The tabs and the menu of modes are those of the phone ([§3.1](#31-parts-of-the-day-and-view-modes)); the tabs stand together at the left and the menu of modes stands at the right end of the tab bar on every mode and tab where grouping applies, including Timeline, and stays absent on `Notes` outside Timeline (owner, 2 January 2027).
-- In Parts of the day `All` shows the tasks on the left and the habits with the day notes on the right; `Tasks` gives the tasks the full width. The other modes and `Notes` keep their phone content except for the habit selection below.
+- In Parts of the day `All` shows the tasks on the left and the habits with the day notes on the right; tapping a task under `All` opens its sheet. Outside Timeline, `Tasks` splits the surface into two columns: the task list on the left and the full inline task editor of the chosen task on the right, separated by the vertical hairline with no modal sheet (owner, 2 January 2027). The first open task (or the first task when all are done) is chosen by default; tapping another row updates the right column in place and preserves any unsaved draft of the previous task; `Cancel` discards unsaved edits and `Save` persists them. When no tasks are planned for the day, the empty state uses the full width without an editor beside it. The other modes and `Notes` keep their phone content except for the task and habit selections.
 - Finished tasks of all parts stand under one line with their number and time, open by default; it folds and opens in place, and a finished task can be returned from there. Settings offers `Fold finished tasks` on a large screen to keep today's finished tasks closed by default; on a past day the line stays open (owner, 1 January 2027). This does not apply to the other modes.
+- Tapping `From Inbox` expands Inbox inline directly below it in the tasks column (and below the list in other modes where `From Inbox` is shown) instead of opening the modal Inbox sheet, keeping the same `Added <day>` / `Earlier` groups, row actions (`+ Today`, `✓ Done`, `Edit`), empty state and `Undo` status line. `Edit` opens the task sheet directly over Today without a modal Inbox sheet behind it (owner, 2 January 2027). Phones and `Menu → Inbox` keep the modal sheet.
 - The current part of the day is marked softly.
 - The day strip stays on Today.
 - The summary of the day stands in the header, for the shown day: photo, mood, energy, facts and the time; the panel has no summary handle. The other screens do not show it (owner, 1 January 2027).
@@ -79,6 +80,7 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 **List and Projects**
 
 - Projects in the list and on the shelf are cards with their unveiled picture at the left (with the adaptive icon over it) and their two-line title and caption beside it on the glass; in landscape they share the free height below Today, and in portrait the shelf keeps its compact size (owner, 1 January 2027). The line under a name is the next step, `Choose the next step`, or `Add a task` without open tasks. A passed deadline or one at most seven days away stands there instead (owner, 1 January 2027).
+- Long press picks up a project card in the landscape list or on the portrait shelf to drag and reorder projects without triggering the browser link context menu or navigating on drop (owner, 2 January 2027). Cards reorder within their group (`In focus` among `In focus`, `In progress` among `In progress`), saving the shared project order without altering Focus membership, and the list auto-scrolls near its edges; Today stays pinned first and is not draggable.
 - Today stays in place while the projects scroll. The open project is always in view.
 - On Projects the projects in focus and in progress are rows over the full width with their stages and the last active day; without stages in any of them that column is absent; their pictures are left to the list. `Goals`, the shelves, the years and the summary work as on the phone.
 
@@ -107,7 +109,7 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 
 **Same application**
 
-- The functions of the phone stay reachable: the day strip, `+`, `From Inbox ›`, the habits of the day, and the bottom bar.
+- The functions of the phone stay reachable: the day strip, `+`, `From Inbox`, the habits of the day, and the bottom bar.
 - Rows, habits, notes and the bottom bar keep the type and proportions of the phone.
 - Sheets keep the width of the phone and open in the middle of the window.
 - Reduce Motion replaces the content of the surface without a transition.

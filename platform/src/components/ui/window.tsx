@@ -6,7 +6,7 @@
 import { Dialog } from "radix-ui";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { cn } from "~/lib/utils";
-import { SheetBody, SheetHead, useClosingTap } from "./sheet";
+import { DialogScope, SheetBody, SheetHead, useClosingTap } from "./sheet";
 import { useKeyboard } from "./use-keyboard";
 
 type WindowFrameProps = {
@@ -76,7 +76,7 @@ export function WindowFrame({
             className,
           )}
         >
-          {children}
+          <DialogScope>{children}</DialogScope>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
