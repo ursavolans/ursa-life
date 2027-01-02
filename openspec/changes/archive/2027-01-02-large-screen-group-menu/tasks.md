@@ -12,4 +12,4 @@ Fixtures are fictitious. Screen tests run in WebKit with touch at 1180 × 820, 8
 
 - [x] 2.1 Update `docs/design-spec.md` (§2.4) and `docs/design-reference.md` (Decisions after the approval, Today on the surface)
 - [x] 2.2 Add WebKit E2E coverage in `platform/e2e/large-screen.webkit.test.ts` and `platform/e2e/large-screen-today.webkit.test.ts` verifying large-screen tab-bar placement, no duplication across `All`/`Tasks`/`Habits`/`Notes`/Timeline/empty states, narrowest 744 × 600 layout, and unchanged 390 px phone layout
-- [ ] 2.3 Run WebKit E2E tests and visual acceptance in WebKit and Chromium (1180 × 820, 744 × 600, and 390 × 844) before archiving
+- [x] 2.3 Run WebKit E2E tests and visual acceptance in WebKit and Chromium (1180 × 820, 744 × 600, and 390 × 844) before archiving
