@@ -224,3 +224,25 @@ test("variant A card keeps white photo clean on the left with dark icon and glas
   expect(Math.abs(shelfLong.height - shelfShort.height)).toBeLessThanOrEqual(2);
   expect(app.errors).toEqual([]);
 }, 60_000);
+
+test("chosen Today card carries the same 1 px selection border as a chosen project card (#898)", async () => {
+  await open("/", LANDSCAPE);
+  const border = await list()
+    .locator('[data-slot="prow"][aria-current="page"]')
+    .evaluate((el) => {
+      const after = getComputedStyle(el, "::after");
+      return {
+        borderTopWidth: after.borderTopWidth,
+        borderTopStyle: after.borderTopStyle,
+        borderTopColor: after.borderTopColor,
+        ink: getComputedStyle(el).getPropertyValue("--ink").trim(),
+      };
+    });
+  expect(border.borderTopWidth).toBe("1px");
+  expect(border.borderTopStyle).toBe("solid");
+  await open(`/projects/${id("a")}`, LANDSCAPE);
+  const projectBorder = await list()
+    .locator('[data-slot="ls-card"][aria-current="page"]')
+    .evaluate((el) => getComputedStyle(el, "::after").borderTopColor);
+  expect(border.borderTopColor).toBe(projectBorder);
+}, 60_000);

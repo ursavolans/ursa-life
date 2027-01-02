@@ -486,7 +486,7 @@ The safe areas of the device are added at the top and at the bottom.
 
 ### List and shelf
 
-- **Today** comes first: icon 40, title, one quiet line `4 left · Water seedlings`, the number of open tasks of today and the next one (owner, 30 Dec). With none left: `All done`; on a day without tasks: `Nothing planned for this day.` (proposed). Chosen, it is a card; otherwise it has no fill.
+- **Today** comes first: icon 40, title, one quiet line `4 left · Water seedlings`, the number of open tasks of today and the next one (owner, 30 Dec). With none left: `All done`; on a day without tasks: `Nothing planned for this day.` (proposed). Chosen, it is a card with the same 1 px `--ink` border as a selected project card (owner, 2 Jan 2027); otherwise it has no fill.
 - **Projects** follow as cards with their picture (owner, 31 Dec), in the order of the Projects screen: in focus, then in progress. Finished and frozen projects are not in the list; when one is open, no card is chosen.
 
 | Card of a project | Landscape | Shelf |
