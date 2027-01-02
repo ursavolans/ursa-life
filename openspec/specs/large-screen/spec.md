@@ -130,11 +130,11 @@ On a large screen the next step SHALL stand first in the working column of a pro
 - **THEN** the next step, the vision and the pinned note are in view without scrolling
 
 ### Requirement: The calendar opens beside the list
-On a large screen Calendar SHALL open on the working surface in place of Today; the list and the bottom bar SHALL stay in use. Source: `docs/design-spec.md` 2.4.
+On a large screen Calendar SHALL open on the working surface from any route while the shared Today header, the list, and the bottom bar stay in view and in use, with Calendar's title, view switch, `Today`, and `Close` inside the top of the calendar panel. Source: `docs/design-spec.md` 2.4.
 
 #### Scenario: Opening
-- **WHEN** the date on Today is tapped on a landscape iPad
-- **THEN** the months stand on the surface, the list keeps its place, and Today is not in view
+- **WHEN** the date in the shared header is tapped on a landscape iPad from Today or from a project
+- **THEN** the calendar panel stands on the surface below the shared header, the list keeps its place, and the underlying route's panel is hidden
 
 #### Scenario: Back to today from the list
 - **GIVEN** the calendar is open
@@ -367,16 +367,16 @@ On a large screen a row of the list of spheres SHALL show the full name with the
 - **THEN** the rows show no days of the week
 
 ### Requirement: The summary of the day stands in the header of Today
-On a large screen the header of Today SHALL show the photo, the mood, the energy and the time of the shown day. The other routes SHALL show no summary of a day, and Today SHALL have no summary handle. Source: `docs/design-spec.md` 2.4.
+On a large screen the shared Today header SHALL stand at the top of every route and SHALL show the day title, date chevron, day summary (photo, mood, energy, facts, and tracked time), week day strip, and Settings gear for the shown day; Today SHALL have no summary handle. Source: `docs/design-spec.md` 2.4.
 
 #### Scenario: Another day
-- **GIVEN** today has tracked time and tomorrow has none
+- **GIVEN** today (after 04:00 in Finland) has tracked time and tomorrow has none
 - **WHEN** tomorrow is chosen in the day strip
-- **THEN** the header shows `0 min`
+- **THEN** the shared header shows `0 min`
 
 #### Scenario: Another route
-- **WHEN** Projects is opened from Today
-- **THEN** no summary of a day is shown
+- **WHEN** Projects, a project, Spheres, Menu, or Notes is opened from Today
+- **THEN** the shared Today header with its summary, week day strip, and Settings gear stays visible at the top and works in place
 
 ### Requirement: The time opens its details
 On a large screen a tap on the time of the day SHALL open its spheres and tasks under the total, inside the window. A tap outside, Escape or the total SHALL close them. Source: `docs/design-spec.md` 2.4.
@@ -405,3 +405,23 @@ On a large screen in landscape, each project card in the list SHALL show its pho
 - **GIVEN** active projects with photo covers and long titles
 - **WHEN** viewed in landscape and then rotated to portrait
 - **THEN** landscape cards show the unveiled photo on the left with adaptive icon and two-line title sharing the sidebar height, and portrait shelf cards keep their compact size
+
+### Requirement: Shared header controls navigate and act in place from any screen
+On a large screen tapping a day in the week strip away from Today SHALL select that day and open Today; tapping the day title away from Today SHALL open Today; tapping `+ Photo`, mood/energy, tracked time, or Settings SHALL act in place without leaving the current screen. Source: `docs/design-spec.md` 2.4.
+
+#### Scenario: Choosing a day from a project screen
+- **GIVEN** a project screen is open on a landscape iPad on 2 January after 04:00 in Finland
+- **WHEN** 3 January is tapped in the shared week day strip
+- **THEN** Today opens on 3 January
+
+#### Scenario: Opening Settings or day state from a project screen
+- **GIVEN** a project screen is open on a landscape iPad
+- **WHEN** the Settings gear or mood/energy area is tapped in the shared header
+- **THEN** the matching sheet opens over the project screen without navigating away
+
+### Requirement: Other screens place their own headers inside the working surface panel
+On a large screen Projects, Spheres, Menu, and all secondary screens SHALL render their own titles and header controls inside the top of the working surface glass panel below the shared Today header, and Menu SHALL omit its duplicate Settings gear. Source: `docs/design-spec.md` 2.4.
+
+#### Scenario: Non-Today screens keep controls inside the panel
+- **WHEN** Projects, a project, Spheres, Menu, Notes, and All habits are opened in landscape, low landscape, and portrait
+- **THEN** each screen's own heading and controls appear inside the panel below the shared Today header with no overlap, and Menu shows only the single Settings gear in the shared header
