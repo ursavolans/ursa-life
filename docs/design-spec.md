@@ -79,6 +79,7 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 **List and Projects**
 
 - Projects in the list and on the shelf are cards with their unveiled picture at the left (with the adaptive icon over it) and their two-line title and caption beside it on the glass; in landscape they share the free height below Today, and in portrait the shelf keeps its compact size (owner, 1 January 2027). The line under a name is the next step, `Choose the next step`, or `Add a task` without open tasks. A passed deadline or one at most seven days away stands there instead (owner, 1 January 2027).
+- Long press picks up a project card in the landscape list or on the portrait shelf to drag and reorder projects without triggering the browser link context menu or navigating on drop (owner, 2 January 2027). Cards reorder within their group (`In focus` among `In focus`, `In progress` among `In progress`), saving the shared project order without altering Focus membership, and the list auto-scrolls near its edges; Today stays pinned first and is not draggable.
 - Today stays in place while the projects scroll. The open project is always in view.
 - On Projects the projects in focus and in progress are rows over the full width with their stages and the last active day; without stages in any of them that column is absent; their pictures are left to the list. `Goals`, the shelves, the years and the summary work as on the phone.
 
