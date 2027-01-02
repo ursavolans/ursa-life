@@ -17,4 +17,4 @@ Fixtures are fictitious. Screen tests run in WebKit with touch (`hasTouch: true`
 
 - [x] 3.1 Add WebKit touch-mode E2E test in `platform/e2e/large-screen-list.webkit.test.ts` covering landscape vertical drag, portrait shelf horizontal drag, link callout & navigation suppression, reload persistence, non-draggable Today, and normal tap navigation
 - [x] 3.2 Update `docs/design-spec.md` (§2.4) and `docs/design-reference.md` (Decisions after the approval, List and shelf) with the 2 January 2027 owner decision
-- [ ] 3.3 Run `bun run test:e2e` on `large-screen-list.webkit.test.ts` and complete visual acceptance (resting, mid-drag, and reduced-motion states in WebKit and Chromium) before archiving
+- [x] 3.3 Run `bun run test:e2e` on `large-screen-list.webkit.test.ts` and complete visual acceptance (resting, mid-drag, and reduced-motion states in WebKit and Chromium) before archiving
