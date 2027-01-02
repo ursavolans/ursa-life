@@ -167,6 +167,8 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 2 Jan 2027 | Today day strip, both themes — “Точки в прошедших днях убираем, только в будущих днях, где есть задачи. В прошлом они теряют свою информативную функцию - убираем.” (owner, translated: remove dots on past days, show them only on future days that have tasks; in the past they lose their informative function). Plan dots appear only on future days with open non-repeating tasks; past days and today have no dot. See [Today](#today). |
 | 2 Jan 2027 | Large screens, Today — the grouping mode menu moves out of the first part heading and Timeline overlay onto the right end of the Today tab bar (`All | Tasks | Habits | Notes`). See [Today on the surface](#today-on-the-surface). |
 | 2 Jan 2027 | Yes/no habits on Today, both themes — move the habit icon into the left slot in place of the checkbox (without repeating the icon before the week dots), and replace the checkbox with a thumbs-up / thumbs-down pair on the right side to mark done, mark explicitly not done, or clear an active mark (owner, 2 Jan 2027). See [Today](#today). |
+| 2 Jan 2027 | Large screens, Project page — separate distinct semantic blocks in both columns with hairline rules and balanced spacing (`History` below `Tasks` / `✓ N done` in the left column, and stacked right-column sections after the first visible block), with no top rule on the first visible block in a column (owner). See [Project on the surface](#project-on-the-surface). |
+| 2 Jan 2027 | Large screens, project card reorder — long press on a project card in the landscape list or on the portrait shelf lifts the card to reorder projects instead of triggering the browser link context menu; `Today` stays pinned first (owner, 2 Jan 2027). See [List and shelf](#list-and-shelf). |
 
 ## How to read the tables
 
@@ -503,6 +505,7 @@ The safe areas of the device are added at the top and at the bottom.
 - **Line under the name:** `Next · Water seedlings`; without a next step `Choose the next step`; without open tasks `Add a task` (owner, 1 Jan 2027). A deadline that has passed or is at most seven days away takes its place, in the words of the [project screen](#project-screen); a passed one in `#ffdcad`. A later deadline does not hide the next step (owner, 1 Jan 2027).
 - **Landscape:** Today stands still and only the projects scroll under it. While there is more below, the lower 47 dissolve; at the end of the list nothing does. The open project is scrolled into view.
 - **Shelf:** stands on the glass of the surface behind a hairline `rgba(214,235,255,.2)`, without a panel of its own (owner, 1 Jan 2027). Nothing of the surface scrolls under it. Today and the projects scroll sideways together and dissolve at the right; the card of the open project comes to the middle.
+- **Reordering cards** (owner, 2 Jan 2027): long press lifts a project card on both the landscape list (vertical drag with edge auto-scroll) and the portrait shelf (horizontal drag with edge auto-scroll) without opening the browser link context menu or navigating on release. The lifted card rises onto the denser drag fill with the drag shadow and light glass rim (`1.02` scale; `1` with Reduce Motion), while sibling cards in the same group (`In focus` or `In progress`) glide aside (`220 ms`; instant with Reduce Motion). `Today` stays pinned first and cannot be dragged.
 
 ### Surface
 
@@ -568,10 +571,10 @@ One page without tabs (owner, 31 Dec): the left column is the work and its histo
 | --- | --- |
 | `Next step` | section label in `#a7f3e5`, at the right `Change ⌄`, without a next step `Choose the next step ⌄` |
 | Card of the next step | 44 tall, r 16, fill from `rgba(113,212,206,.21)` to `rgba(178,216,255,.09)` at 112°, frame `rgba(160,244,230,.33)`; check, name 18 w500, day of the task |
-| `Tasks · 7` | the number of open tasks without the next step; beside it `Show 2 more ⌄` or `Show fewer ⌃`, at the right edge `+ Add task` |
+| `Tasks · 7` | `8` below the `Next step` card; the number of open tasks without the next step; beside it `Show 2 more ⌄` or `Show fewer ⌃`, at the right edge `+ Add task` |
 | Tasks | card r 18, rows 46. Five open tasks (owner, 31 Dec); seven in a portrait window from 1000 tall (owner, 1 Jan 2027) |
 | `✓ 3 done` | under the card, 44 tall, tasks finished today; open by default, folded when `Fold finished tasks` is on in [Settings](#settings) (owner, 1 Jan 2027) |
-| `History` | section label; at the right in the same line `+ Note`, `Latest ↑`, `Notes only` |
+| `History` | section label, separated from the tasks block above by a hairline (`20` above, `8` below) when not first in the column (owner, 2 Jan 2027); at the right in the same line `+ Note`, `Latest ↑`, `Notes only` |
 | Day of the history | the date in a column of 90, the entries beside it on the baseline of the date (proposed) |
 | Pinned note in the history | one line `Pinned note ↗` to its card, with `Edit` and `Unpin` in the same line (proposed); under `Notes only` its full text |
 
@@ -582,6 +585,8 @@ One page without tabs (owner, 31 Dec): the left column is the work and its histo
 | `Pinned note` | card r 18, padding 12 / 14, 14/20 with its photo; `Edit` and `Open in history ›` |
 | `Habits` | rows of the project screen |
 | `Links` | section label with `+ Link` at the right edge, the rows of [Project links](#project-links) |
+
+Each visible right-column section after the first (`Goals`, `Vision`, `Results`, `Pinned note`, `Habits`, `Links`) is separated by a hairline (`16` above, `16` to the next heading; owner, 2 Jan 2027); the first visible block has no top rule.
 
 **Behavior of the lists**
 
