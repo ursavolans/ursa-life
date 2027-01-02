@@ -4,7 +4,7 @@
 import { useRef, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { useGoBack } from "~/components/shell/use-go-back";
 import { SphereActivity } from "~/components/spheres/sphere-activity";
 import { SphereForm, type SphereFormTarget } from "~/components/spheres/sphere-form";
@@ -37,16 +37,17 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
       {sphere ? (
         <Screen key={sphere.id} sphere={sphere} spheres={spheres} onBack={goBack} />
       ) : (
-        <>
-          <div data-slot="sec-head">
-            <Back onBack={goBack} />
-          </div>
-          <div data-slot="sec-panel">
-            <SecondaryScroll>
-              <CloudNotice colls={["spheres"]} />
-            </SecondaryScroll>
-          </div>
-        </>
+        <SecondarySurface
+          head={
+            <div data-slot="sec-head">
+              <Back onBack={goBack} />
+            </div>
+          }
+        >
+          <SecondaryScroll>
+            <CloudNotice colls={["spheres"]} />
+          </SecondaryScroll>
+        </SecondarySurface>
       )}
     </section>
   );
@@ -81,16 +82,18 @@ function Screen({
 
   return (
     <>
-      <div data-slot="sec-head">
-        <Back onBack={onBack} />
-        <div data-slot="pj-head-acts">
-          <Round aria-label="More" aria-haspopup="dialog" onClick={() => setMenu(true)}>
-            <Icon name="more" size={20} />
-          </Round>
-        </div>
-      </div>
-
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Back onBack={onBack} />
+            <div data-slot="pj-head-acts">
+              <Round aria-label="More" aria-haspopup="dialog" onClick={() => setMenu(true)}>
+                <Icon name="more" size={20} />
+              </Round>
+            </div>
+          </div>
+        }
+      >
         <SecondaryScroll ref={scrollRef} onScroll={places.onScroll}>
           <CloudNotice colls={["spheres", "projects", "habits", "habitMarks", "tasks"]} />
           <header data-slot="sph-head">
@@ -134,7 +137,7 @@ function Screen({
             />
           )}
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
 
       <SphereMenu
         sphere={menu ? sphere : null}

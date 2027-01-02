@@ -225,6 +225,134 @@ test("variant A card keeps white photo clean on the left with dark icon and glas
   expect(app.errors).toEqual([]);
 }, 60_000);
 
+async function cardOrder(key: string): Promise<number> {
+  const [row] = await db<
+    { order: number }[]
+  >`select "order" from ursa.projects where id = ${id(key)}`;
+  return row!.order;
+}
+
+/** Real touch long-press drag from one point to another; verifies lift, contextmenu prevention and
+ *  post-drag click suppression. */
+async function touchDragCard(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+): Promise<{ lifted: boolean; contextPrevented: boolean; clickPrevented: boolean }> {
+  return app.page.evaluate(
+    async ({ from, to }) => {
+      const target = document.elementFromPoint(from.x, from.y)!;
+      const fire = (type: string, x: number, y: number) => {
+        const touch = { identifier: 1, target, clientX: x, clientY: y };
+        const e = new Event(type, { bubbles: true, cancelable: true });
+        const over = type === "touchend" || type === "touchcancel";
+        Object.defineProperty(e, "touches", { value: over ? [] : [touch] });
+        target.dispatchEvent(e);
+        return e.defaultPrevented;
+      };
+      fire("touchstart", from.x, from.y);
+      await new Promise((r) => setTimeout(r, 500));
+      const lifted = document.querySelector('[data-slot="ls-card"].is-drag') !== null;
+      const ctx = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+      target.dispatchEvent(ctx);
+      const contextPrevented = ctx.defaultPrevented;
+      for (let i = 1; i <= 8; i++) {
+        fire("touchmove", from.x + ((to.x - from.x) * i) / 8, from.y + ((to.y - from.y) * i) / 8);
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      fire("touchend", to.x, to.y);
+      const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+      target.dispatchEvent(click);
+      return { lifted, contextPrevented, clickPrevented: click.defaultPrevented };
+    },
+    { from, to },
+  );
+}
+
+test("long-press drag reorders project cards in landscape and portrait shelf without navigating (#892)", async () => {
+  const untilBefore = async (firstTitle: string, secondTitle: string, axis: "y" | "x") => {
+    const check = async () => {
+      const a = await box(firstTitle);
+      const b = await box(secondTitle);
+      return a[axis] < b[axis];
+    };
+    for (let i = 0; i < 40 && !(await check()); i++) await Bun.sleep(100);
+    expect(await check()).toBe(true);
+  };
+  const untilDbBefore = async (firstKey: string, secondKey: string) => {
+    for (let i = 0; i < 40 && (await cardOrder(firstKey)) >= (await cardOrder(secondKey)); i++) {
+      await Bun.sleep(100);
+    }
+    expect(await cardOrder(firstKey)).toBeLessThan(await cardOrder(secondKey));
+  };
+
+  try {
+    await open("/projects", LANDSCAPE);
+    // Project cards disable native link drag and text selection (iOS touch-callout is in CSS)
+    expect(await card("Dummy next").getAttribute("draggable")).toBe("false");
+    const userSelect = await card("Dummy next").evaluate(
+      (el) =>
+        getComputedStyle(el).getPropertyValue("-webkit-user-select") ||
+        getComputedStyle(el).userSelect,
+    );
+    expect(userSelect).toBe("none");
+
+    // Landscape: long-press drag Dummy next below Dummy choose
+    const aBox = await box("Dummy next");
+    const bBox = await box("Dummy choose");
+    expect(aBox.y).toBeLessThan(bBox.y);
+    const land = await touchDragCard(
+      { x: aBox.x + aBox.width / 2, y: aBox.y + aBox.height / 2 },
+      { x: bBox.x + bBox.width / 2, y: bBox.y + bBox.height / 2 + 12 },
+    );
+    expect(land).toEqual({ lifted: true, contextPrevented: true, clickPrevented: true });
+    expect(new URL(app.page.url()).pathname).toBe("/projects");
+    await untilBefore("Dummy choose", "Dummy next", "y");
+    await untilDbBefore("b", "a");
+
+    // Persists across reload
+    await open("/projects", LANDSCAPE);
+    expect((await box("Dummy choose")).y).toBeLessThan((await box("Dummy next")).y);
+
+    // Portrait shelf: horizontal long-press drag moves Dummy choose past Dummy next; Today stays first
+    await open("/projects", PORTRAIT);
+    const todayBefore = await todayBox();
+    const pB = await box("Dummy choose");
+    const pA = await box("Dummy next");
+    expect(todayBefore.x).toBeLessThan(pB.x);
+    expect(pB.x).toBeLessThan(pA.x);
+    const port = await touchDragCard(
+      { x: pB.x + pB.width / 2, y: pB.y + pB.height / 2 },
+      { x: pA.x + pA.width / 2 + 16, y: pA.y + pA.height / 2 },
+    );
+    expect(port).toEqual({ lifted: true, contextPrevented: true, clickPrevented: true });
+    expect(new URL(app.page.url()).pathname).toBe("/projects");
+    await untilBefore("Dummy next", "Dummy choose", "x");
+    await untilDbBefore("a", "b");
+    expect((await todayBox()).x).toBeLessThan((await box("Dummy next")).x);
+
+    // Persists across reload in portrait
+    await open("/projects", PORTRAIT);
+    expect((await box("Dummy next")).x).toBeLessThan((await box("Dummy choose")).x);
+
+    // Today card is not draggable on long press
+    const tBox = await todayBox();
+    const todayDrag = await touchDragCard(
+      { x: tBox.x + tBox.width / 2, y: tBox.y + tBox.height / 2 },
+      { x: tBox.x + tBox.width / 2 + 120, y: tBox.y + tBox.height / 2 },
+    );
+    expect(todayDrag.lifted).toBe(false);
+
+    // Regular quick tap still navigates normally
+    await card("Dummy next").tap();
+    await app.page.waitForURL(`${E2E_URL}/projects/${id("a")}`);
+    await app.page.locator('[data-slot="pj-page"]').waitFor();
+    expect(app.errors).toEqual([]);
+  } finally {
+    await db`update ursa.projects set "order" = 900 where id = ${id("a")}`;
+    await db`update ursa.projects set "order" = 901 where id = ${id("b")}`;
+  }
+}, 60_000);
+
 test("chosen Today card carries the same 1 px selection border as a chosen project card (#898)", async () => {
   await open("/", LANDSCAPE);
   const border = await list()

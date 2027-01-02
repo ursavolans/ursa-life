@@ -90,10 +90,16 @@ const EMPTY: TaskForm = {
 export function TaskSheetForm({
   target,
   turn,
+  inline = false,
+  onSaved,
   onClose,
 }: {
   target: Target;
   turn: TurnProps;
+  /** Shown inline beside the list on a large screen instead of in a sheet (#895) */
+  inline?: boolean;
+  /** Called after saving in inline mode with the kept or split task id */
+  onSaved?: (taskId?: string) => void;
   onClose: () => void;
 }) {
   const { source } = turn;
@@ -137,21 +143,34 @@ export function TaskSheetForm({
     () => (draftKey && drafts.get(draftKey)) || {},
   );
   const form: TaskForm = { ...base, ...changes };
+  const dirty = Object.keys(changes).length > 0;
   const set = (patch: Partial<TaskForm>) =>
     setChanges((was) => changedFields(base, { ...base, ...was, ...patch }));
 
   const finished = useRef(false);
   useEffect(() => {
     if (!draftKey) return;
-    if (finished.current || !Object.keys(changes).length) drafts.delete(draftKey);
+    if (finished.current || !dirty) drafts.delete(draftKey);
     else drafts.set(draftKey, changes);
-  }, [draftKey, changes]);
-  /** Saved, cancelled or deleted: nothing is kept for the next opening */
-  const finish = () => {
-    finished.current = true;
+  }, [draftKey, changes, dirty]);
+  /** Saved, cancelled or deleted in a sheet: nothing is kept for the next opening */
+  const finish = (savedId?: string) => {
     if (draftKey) drafts.delete(draftKey);
     source?.forget();
+    if (inline) {
+      setChanges({});
+      setView("form");
+      setMonth(0);
+      setTimeOpen(false);
+      onSaved?.(savedId);
+      return;
+    }
+    finished.current = true;
     onClose();
+  };
+  const cancel = () => {
+    if (inline && source) return onClose();
+    finish();
   };
 
   // ── Views and the parts that open in place ──
@@ -304,7 +323,7 @@ export function TaskSheetForm({
     setAsk(what);
     setView("scope");
   };
-  const canSave = !!form.title.trim() && !busy;
+  const canSave = !!form.title.trim() && !busy && (!inline || dirty || !!source);
   const save = () => {
     if (!canSave) return;
     const asks =
@@ -384,7 +403,8 @@ export function TaskSheetForm({
               <KindSwitch kind="task" timing={!!session} onKind={turnTo} />
             )
           }
-          onCancel={finish}
+          cancel={inline && !dirty && !source ? null : "Cancel"}
+          onCancel={cancel}
           onSave={save}
           disabled={!canSave}
         >

@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { Button, Round } from "~/components/ui/button";
 import { Field, Input } from "~/components/ui/field";
 import { Notice } from "~/components/ui/notice";
@@ -175,15 +175,18 @@ export function FriendsScreen() {
   return (
     <section aria-label="Friends" data-sec-page="friends">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round asChild aria-label="Back">
-          <Link to="/menu" search={{ settings: "1" }}>
-            <Icon name="back" size={20} stroke={1.9} />
-          </Link>
-        </Round>
-        <h1>Friends</h1>
-      </div>
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round asChild aria-label="Back">
+              <Link to="/menu" search={{ settings: "1" }}>
+                <Icon name="back" size={20} stroke={1.9} />
+              </Link>
+            </Round>
+            <h1>Friends</h1>
+          </div>
+        }
+      >
         <SecondaryScroll>
           {offlineCached ? (
             <Notice
@@ -305,7 +308,7 @@ export function FriendsScreen() {
             </>
           ) : null}
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
 
       {/* Create invite link sheet */}
       <Sheet

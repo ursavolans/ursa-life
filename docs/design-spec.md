@@ -54,12 +54,14 @@ Look, labels and the screen after skipping: [First run](design-reference.md#firs
 
 The same application and the same data on an iPad and in a desktop browser. The phone layout does not change. Tall modal sheets (`Settings`, task/habit/project/sphere/goal/shopping/subscription forms, `Data`, `Agents`, `Friends`, and Menu `Inbox`) open as centered floating windows rounded on all four corners without a grab handle or bottom-edge pull-to-dismiss (owner, 2 Jan 2027); compact and nested overlays use the small centered window (`WindowFrame`) across both phone and large screens. Sizes, colors and materials: [Large screens](design-reference.md#large-screens). Task: [#525](../../../issues/525).
 
-Decided by the owner on 24 December ("Стоят на месте") and 30 December 2026 ("да, мне нравится", "Пока одна тема - фросте", "Ок, все подтверждаю", "Ручку убираем, остальное утверждаю"). Second pass: decided on 31 December 2026, given for the transfer on 1 January 2027 ("Проверяй, обновляй спеки и готовь к переносу"); the words of each decision stand in the [design reference](design-reference.md#decisions-after-the-approval). Task: [#844](../../../issues/844). Third pass, the header of Today and the height of the glass: decided on 1 January 2027, task [#859](../../../issues/859).
+Decided by the owner on 24 December ("Стоят на месте") and 30 December 2026 ("да, мне нравится", "Пока одна тема - фросте", "Ок, все подтверждаю", "Ручку убираем, остальное утверждаю"). Second pass: decided on 31 December 2026, given for the transfer on 1 January 2027 ("Проверяй, обновляй спеки и готовь к переносу"); the words of each decision stand in the [design reference](design-reference.md#decisions-after-the-approval). Task: [#844](../../../issues/844). Third pass, the header of Today and the height of the glass: decided on 1 January 2027, task [#859](../../../issues/859). Shared Today header across all routes: decided on 2 January 2027, task [#889](../../../issues/889).
 
 **Layout**
 
 - **Landscape:** two columns, about 30 / 70. The left one is a constant list: Today, then the projects. The right one is the only working surface and shows what is chosen in the list: the day or a project. Every other screen of the application opens on the same surface.
 - **Portrait:** one wide working surface, and on its foot a constant shelf of cards: Today first, then the projects.
+- **Persistent Today header (owner, 2 January 2027):** the full Today header — day title with date chevron, day summary (photo, mood/energy/facts, tracked time with bar of light and time breakdown popover), week day strip, and Settings gear — stands at the top of every route without remounting or flickering. Tapping `+ Photo`, `+ Mood`/`+ Energy`, tracked time, or Settings works directly in place from any screen. Tapping a day in the week strip selects that day and navigates to Today when away from it; tapping the day title away from Today returns to Today; tapping the date chevron opens or closes Calendar on the working surface from any route.
+- **In-panel screen headers (owner, 2 January 2027):** every other screen moves its own title and controls inside the top of the working surface glass panel (Projects title and years, Spheres title and period switcher, Menu title and search without a duplicate Settings gear, Calendar title with `Week | Month`, `Today` and `Close`, and secondary screen `sec-head` bars such as `< Projects`, focus star, `···`, and All habits grouping).
 - **Columns never change their width or place**; only the content of the surface changes.
 - The list and the surface have one height on every screen and with any content; their glass goes on behind the bottom bar. It has no handle there and is not dragged (owner, 1 January 2027).
 - A narrow window returns to the phone-width column of 440 px. The large layout needs a window of 744 × 600 px, two columns need 1024 px in landscape.
@@ -68,17 +70,19 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 
 - Today in the list or on the shelf shows how many tasks are left and which one is next, `All done`, or that nothing is planned.
 - The tabs and the menu of modes are those of the phone ([§3.1](#31-parts-of-the-day-and-view-modes)); the tabs stand together at the left and the menu of modes stands at the right end of the tab bar on every mode and tab where grouping applies, including Timeline, and stays absent on `Notes` outside Timeline (owner, 2 January 2027).
-- In Parts of the day `All` shows the tasks on the left and the habits with the day notes on the right; `Tasks` gives the tasks the full width. The other modes and `Notes` keep their phone content except for the habit selection below.
+- In Parts of the day `All` shows the tasks on the left and the habits with the day notes on the right; tapping a task under `All` opens its sheet. Outside Timeline, `Tasks` splits the surface into two columns: the task list on the left and the full inline task editor of the chosen task on the right, separated by the vertical hairline with no modal sheet (owner, 2 January 2027). The first open task (or the first task when all are done) is chosen by default; tapping another row updates the right column in place and preserves any unsaved draft of the previous task; `Cancel` discards unsaved edits and `Save` persists them. When no tasks are planned for the day, the empty state uses the full width without an editor beside it. The other modes and `Notes` keep their phone content except for the task and habit selections.
 - Finished tasks of all parts stand under one line with their number and time, open by default; it folds and opens in place, and a finished task can be returned from there. Settings offers `Fold finished tasks` on a large screen to keep today's finished tasks closed by default; on a past day the line stays open (owner, 1 January 2027). This does not apply to the other modes.
+- Tapping `From Inbox` expands Inbox inline directly below it in the tasks column (and below the list in other modes where `From Inbox` is shown) instead of opening the modal Inbox sheet, keeping the same `Added <day>` / `Earlier` groups, row actions (`+ Today`, `✓ Done`, `Edit`), empty state and `Undo` status line. `Edit` opens the task sheet directly over Today without a modal Inbox sheet behind it (owner, 2 January 2027). Phones and `Menu → Inbox` keep the modal sheet.
 - The current part of the day is marked softly.
-- The day strip stays on Today.
-- The summary of the day stands in the header, for the shown day: photo, mood, energy, facts and the time; the panel has no summary handle. The other screens do not show it (owner, 1 January 2027).
+- The day strip stays in the shared top header across all routes (owner, 2 January 2027).
+- The summary of the day stands in the shared top header on every route, for the shown day: photo, mood, energy, facts and the time; the Today panel has no summary handle (owner, 1 January 2027; extended to all routes 2 January 2027).
 - A tap on the time opens its spheres and tasks under it. Every sphere has its name and minutes in text, so color is never the only sign. The contents follow the [summary of the phone](#35-pull-down-dashboards-and-sheets).
 - The title of a task is shown whole.
 
 **List and Projects**
 
 - Projects in the list and on the shelf are cards with their unveiled picture at the left (with the adaptive icon over it) and their two-line title and caption beside it on the glass; in landscape they share the free height below Today, and in portrait the shelf keeps its compact size (owner, 1 January 2027). The line under a name is the next step, `Choose the next step`, or `Add a task` without open tasks. A passed deadline or one at most seven days away stands there instead (owner, 1 January 2027).
+- Long press picks up a project card in the landscape list or on the portrait shelf to drag and reorder projects without triggering the browser link context menu or navigating on drop (owner, 2 January 2027). Cards reorder within their group (`In focus` among `In focus`, `In progress` among `In progress`), saving the shared project order without altering Focus membership, and the list auto-scrolls near its edges; Today stays pinned first and is not draggable.
 - Today stays in place while the projects scroll. The open project is always in view.
 - On Projects the projects in focus and in progress are rows over the full width with their stages and the last active day; without stages in any of them that column is absent; their pictures are left to the list. `Goals`, the shelves, the years and the summary work as on the phone.
 
@@ -99,7 +103,7 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 
 **Calendar and habits**
 
-- The calendar opens on the surface in place of Today; its title and `Week | Month` take the place of the day strip. The list and the bottom bar stay in use: `Today` in the list closes the calendar, a project opens in its place.
+- The calendar opens on the surface from any route while the shared Today header, the list and the bottom bar stay in view and in use; its title, `Week | Month`, `Today` and `Close` stand in one row inside the top of the calendar panel (owner, 2 January 2027). `Today` in the list closes the calendar, a project opens in its place, and picking a day opens it on Today.
 - In `Month` the preview of a day stands beside the months, in `Week` the seven days stand in two columns. A tap does what it does on the phone ([§3.3](#33-day-strip-and-calendar)).
 - Outside Timeline, tapping a habit name in `All` opens `Habits` with that habit selected. In `Habits` a tap updates the adjacent calendar in place. Marks, steppers and timers retain their own actions. Timeline keeps its chronological layout.
 - All habits keeps its grouping and archive beside the same calendar. A habit opened from search, a sphere, a project, an idea or Timeline opens here with that habit selected.
@@ -107,7 +111,7 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 
 **Same application**
 
-- The functions of the phone stay reachable: the day strip, `+`, `From Inbox ›`, the habits of the day, and the bottom bar.
+- The functions of the phone stay reachable: the day strip, `+`, `From Inbox`, the habits of the day, and the bottom bar.
 - Rows, habits, notes and the bottom bar keep the type and proportions of the phone.
 - Sheets keep the width of the phone and open in the middle of the window.
 - Reduce Motion replaces the content of the surface without a transition.

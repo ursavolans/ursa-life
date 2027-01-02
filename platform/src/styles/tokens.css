@@ -2301,7 +2301,7 @@
   --frost-sky-tint: #344c6e;
 }
 /* Captions on the light glass; in the sheets, which are darker, they keep their own color */
-:root:not([data-skin="atlas"]) :is([data-main], [data-slot="sec-panel"]) {
+:root:not([data-skin="atlas"]) :is([data-main], [data-slot="sec-panel"], [data-slot="ls-head"]) {
   --ink3: #d3e2f1;
 }
 :root:not([data-skin="atlas"]):has([data-main="today"]) {
@@ -2721,6 +2721,7 @@
     --ls-sum-w: none;
     --ls-sum-gap: var(--sp-9);
     --ls-sum-cols: minmax(0, 1fr) 265px;
+    --ls-sum-slot-lift: -2px;
     --ls-sum-pop-w: 306px;
     --ls-sum-pop-h: 385px;
     /* Cards of the projects (variant A, #877): nearly square picture at the left, text on the glass */
@@ -2732,9 +2733,8 @@
     --ls-late: #ffdcad;
     --ls-list-fade: 47px;
     --ls-strip-w: clamp(332px, 34vw, 440px);
-    /* Calendar: its switch in the header, the months beside the preview of a day (484 of 790) */
+    /* Calendar: its switch inside the panel header, the months beside the preview of a day (484 of 790) */
     --ls-view-w: 300px;
-    --ls-view-right: 160px;
     --ls-months-w: calc((100vw - 2 * var(--ls-side) - var(--ls-work-x)) * 0.6125);
     --ls-pv-info: 172px;
     --ls-pv-bg: linear-gradient(90deg, rgba(36, 55, 82, 0.45), rgba(31, 48, 74, 0.6));
@@ -2773,7 +2773,7 @@
     --ls-sph-day-off: rgba(204, 227, 255, 0.21);
     --ls-sph-day-next: rgba(204, 227, 255, 0.4);
     --ls-sph-stars-w: 500px;
-    --ls-sph-label-y: 20px;
+    --ls-sph-label-y: 12px;
     /* Page of a project: the work beside what the project is for (433 and 289 of 750 at 1180) */
     --ls-pj-cols: minmax(0, 3fr) minmax(0, 2fr);
     --ls-pj-gap: 28px;
@@ -2851,7 +2851,7 @@
     --ls-shelf: 0px;
     --ls-list-w: calc((100vw - 2 * var(--ls-side) - var(--ls-gap)) * 0.3);
     --ls-work-x: calc(var(--ls-list-w) + var(--ls-gap));
-    --ls-sum-y: 16px;
+    --ls-sum-y: 20px;
     --ls-sum-x: 246px;
     --ls-sum-right: calc(var(--ls-strip-w) + 96px);
     --ls-sum-w: 540px;
@@ -2862,6 +2862,7 @@
 @media (min-width: 1024px) and (min-height: 600px) and (max-height: 711px) and (orientation: landscape) {
   :root:not([data-skin="atlas"]) {
     --ls-top: 88px;
+    --ls-sum-y: 16px;
   }
 }
 /* A narrow surface: the habits keep the room of their counters */

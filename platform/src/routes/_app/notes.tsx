@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ListGate } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import { DayLogSheet } from "~/components/today/entry-sheet";
 import type { DayLogTarget } from "~/components/today/day-logs";
 import { Round } from "~/components/ui/button";
@@ -27,15 +27,18 @@ function Notes() {
   return (
     <section aria-label="Notes" data-sec-page="notes">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round asChild aria-label="Back">
-          <Link to="/menu">
-            <Icon name="back" size={20} stroke={1.9} />
-          </Link>
-        </Round>
-        <h1>Notes</h1>
-      </div>
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round asChild aria-label="Back">
+              <Link to="/menu">
+                <Icon name="back" size={20} stroke={1.9} />
+              </Link>
+            </Round>
+            <h1>Notes</h1>
+          </div>
+        }
+      >
         <SecondaryScroll>
           <ListGate colls={["dayLogs"]} what="notes">
             {data && days.length === 0 && (
@@ -67,7 +70,7 @@ function Notes() {
             })}
           </ListGate>
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
       <DayLogSheet target={target} onOpenChange={(open) => !open && setTarget(null)} />
     </section>
   );

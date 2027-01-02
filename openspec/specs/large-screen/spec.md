@@ -143,11 +143,11 @@ On a large screen the next step SHALL stand first in the working column of a pro
 - **THEN** the next step, the vision and the pinned note are in view without scrolling
 
 ### Requirement: The calendar opens beside the list
-On a large screen Calendar SHALL open on the working surface in place of Today; the list and the bottom bar SHALL stay in use. Source: `docs/design-spec.md` 2.4.
+On a large screen Calendar SHALL open on the working surface from any route while the shared Today header, the list, and the bottom bar stay in view and in use, with Calendar's title, view switch, `Today`, and `Close` inside the top of the calendar panel. Source: `docs/design-spec.md` 2.4.
 
 #### Scenario: Opening
-- **WHEN** the date on Today is tapped on a landscape iPad
-- **THEN** the months stand on the surface, the list keeps its place, and Today is not in view
+- **WHEN** the date in the shared header is tapped on a landscape iPad from Today or from a project
+- **THEN** the calendar panel stands on the surface below the shared header, the list keeps its place, and the underlying route's panel is hidden
 
 #### Scenario: Back to today from the list
 - **GIVEN** the calendar is open
@@ -310,16 +310,16 @@ On a large screen `Open in history` of a note and of a finished stage SHALL scro
 - **THEN** the day it was reached is in view
 
 ### Requirement: Tasks stand beside habits
-On a large screen the tab `All` in Parts of the day SHALL show the tasks beside the habits and the day notes. The tab `Tasks` SHALL give the tasks the full width. Source: `docs/design-spec.md` 2.4.
+On a large screen the tab `All` in Parts of the day SHALL show the tasks beside the habits and the day notes, and tapping a task under `All` SHALL keep opening the task sheet. The tab `Tasks` SHALL show the tasks beside the chosen task's inline editor with no habits shown. Source: `docs/design-spec.md` 2.4.
 
 #### Scenario: All
 - **GIVEN** today has tasks, habits and a note
 - **WHEN** Today is opened in landscape or in portrait
-- **THEN** the habits stand beside the first task and the note under the habits
+- **THEN** the habits stand beside the first task, the note stands under the habits, and tapping a task opens its sheet
 
 #### Scenario: Tasks
 - **WHEN** the tab `Tasks` is chosen
-- **THEN** the tasks take the width of the surface and no habit is shown
+- **THEN** the tasks stand beside the inline task editor and no habit is shown
 
 ### Requirement: Finished tasks of a day fold into one line
 On a large screen the finished tasks of all parts of the day SHALL stand under one line with their number and time, open by default, from which a task can be returned or folded. Settings SHALL offer `Fold finished tasks` to keep today's finished tasks closed by default; on a past day the line stays open. Source: `docs/design-spec.md` 2.4.
@@ -380,16 +380,16 @@ On a large screen a row of the list of spheres SHALL show the full name with the
 - **THEN** the rows show no days of the week
 
 ### Requirement: The summary of the day stands in the header of Today
-On a large screen the header of Today SHALL show the photo, the mood, the energy and the time of the shown day. The other routes SHALL show no summary of a day, and Today SHALL have no summary handle. Source: `docs/design-spec.md` 2.4.
+On a large screen the shared Today header SHALL stand at the top of every route and SHALL show the day title, date chevron, day summary (photo, mood, energy, facts, and tracked time), week day strip, and Settings gear for the shown day; Today SHALL have no summary handle. Source: `docs/design-spec.md` 2.4.
 
 #### Scenario: Another day
-- **GIVEN** today has tracked time and tomorrow has none
+- **GIVEN** today (after 04:00 in Finland) has tracked time and tomorrow has none
 - **WHEN** tomorrow is chosen in the day strip
-- **THEN** the header shows `0 min`
+- **THEN** the shared header shows `0 min`
 
 #### Scenario: Another route
-- **WHEN** Projects is opened from Today
-- **THEN** no summary of a day is shown
+- **WHEN** Projects, a project, Spheres, Menu, or Notes is opened from Today
+- **THEN** the shared Today header with its summary, week day strip, and Settings gear stays visible at the top and works in place
 
 ### Requirement: The time opens its details
 On a large screen a tap on the time of the day SHALL open its spheres and tasks under the total, inside the window. A tap outside, Escape or the total SHALL close them. Source: `docs/design-spec.md` 2.4.
@@ -433,3 +433,91 @@ On a large screen in Frosted Light, remaining modal form sheets (`Settings`, tas
 #### Scenario: Narrowing below the large-screen limit restores phone bottom sheets
 - **WHEN** the viewport becomes narrower than the large-screen threshold and a tall modal form is opened
 - **THEN** it opens as a bottom sheet with its grab handle and pull-to-dismiss gesture
+
+### Requirement: Project cards in the list reorder by long press
+On a large screen, a long press on a project card in the landscape list or on the portrait shelf SHALL lift the card to drag and reorder projects within its group (`In focus` or `In progress`) without opening the browser link context menu or navigating on release, and SHALL persist the new shared project order. `Today` SHALL stay pinned first and SHALL NOT be draggable. Source: `docs/design-spec.md` 2.4.
+
+#### Scenario: Reordering in the landscape list
+- **GIVEN** two active projects in progress in the landscape list while viewing Projects
+- **WHEN** the first project card is long-pressed and dragged below the second
+- **THEN** the card lifts without opening a link context menu, does not navigate on release, moves below the second card, and keeps the new order after reload
+
+#### Scenario: Reordering on the portrait shelf
+- **GIVEN** two active projects in progress on the portrait shelf while viewing Projects
+- **WHEN** the first project card is long-pressed and dragged horizontally past the second
+- **THEN** the card reorders horizontally without moving `Today` or navigating, and keeps the new order after reload
+
+#### Scenario: Today stays pinned and tapping still opens a project
+- **GIVEN** the large-screen list or shelf is shown
+- **WHEN** `Today` is long-pressed, and then a project card is tapped quickly
+- **THEN** `Today` does not lift, and the quick tap opens the tapped project
+
+### Requirement: From Inbox expands inline on Today
+On a large screen tapping `From Inbox` on Today SHALL toggle Inbox inline directly below it instead of opening the modal Inbox sheet. The inline list SHALL keep the groups, actions, empty state and `Undo` status of Inbox, and `Edit` SHALL open the task sheet directly without a sheet behind it. Phones and `Menu → Inbox` SHALL keep the modal sheet. Source: `docs/design-spec.md` 2.4.
+
+#### Scenario: Expanding and collapsing in place
+- **GIVEN** Today is open on a large screen and Inbox has open tasks
+- **WHEN** `From Inbox` is tapped, and then tapped again
+- **THEN** the Inbox list expands directly below `From Inbox` with `aria-expanded="true"` and no modal Inbox dialog, and the second tap collapses it with `aria-expanded="false"`
+
+#### Scenario: Editing an inline Inbox task opens one sheet
+- **GIVEN** inline Inbox is expanded on Today on a large screen
+- **WHEN** an Inbox row is opened and `Edit` is tapped
+- **THEN** the task sheet opens directly over Today with no Inbox modal sheet behind it, and closing it returns to Today with inline Inbox still open
+
+#### Scenario: Moving to today and finishing with Undo
+- **GIVEN** inline Inbox is expanded on Today on a large screen
+- **WHEN** `+ Today` is tapped on a task without a sphere, and `✓ Done` then `Undo` are tapped on another task
+- **THEN** the first task is scheduled for today with its status shown inline, and the second leaves on `✓ Done` and returns on `Undo`
+
+#### Scenario: Tabs, groupings and portrait
+- **GIVEN** Inbox has open tasks on a large screen
+- **WHEN** Today is viewed under `All`, `Tasks`, another grouping such as `By projects`, or in portrait
+- **THEN** `From Inbox` expands Inbox inline without opening a modal sheet
+
+#### Scenario: Phone and Menu keep the modal sheet
+- **WHEN** `From Inbox ›` is tapped on Today at 390 px width, or `Inbox` is tapped in Menu on a large screen
+- **THEN** Inbox opens as a modal sheet
+
+### Requirement: The tasks of the day stand beside the chosen task
+Outside Timeline on a large screen the tab `Tasks` of Today SHALL show the tasks of the day beside the chosen task's inline editor without a modal sheet. The first open task (or the first task when all are done) SHALL be chosen by default, and tapping a row SHALL select it in place. Source: `docs/design-spec.md` 2.4.
+
+#### Scenario: Choosing and editing a task inline
+- **GIVEN** today has two open tasks
+- **WHEN** the tab `Tasks` is opened, the second task is tapped, and its title is edited and saved
+- **THEN** the first open task is shown inline beside the list, then the second task with `aria-current="true"` and no modal sheet, and saving persists the updated title
+
+#### Scenario: Switching tasks preserves unsaved drafts and Cancel discards them
+- **GIVEN** the first task is edited inline without saving
+- **WHEN** the second task is tapped and then the first task is tapped again, and `Cancel` is tapped
+- **THEN** the unsaved edit is restored when returning to the first task and discarded when `Cancel` is tapped
+
+#### Scenario: Deleting a task and viewing a day without tasks
+- **GIVEN** today has two tasks and another day has none
+- **WHEN** the selected task is deleted inline and then the empty day is opened on `Tasks`
+- **THEN** the remaining task becomes selected in place, and the empty day shows the empty message at full width with no editor column
+
+#### Scenario: Phone layout keeps the task sheet
+- **GIVEN** a phone window 390 px wide
+- **WHEN** the tab `Tasks` is opened and a task is tapped
+- **THEN** no inline editor column is shown and the task opens in its sheet
+
+### Requirement: Shared header controls navigate and act in place from any screen
+On a large screen tapping a day in the week strip away from Today SHALL select that day and open Today; tapping the day title away from Today SHALL open Today; tapping `+ Photo`, mood/energy, tracked time, or Settings SHALL act in place without leaving the current screen. Source: `docs/design-spec.md` 2.4.
+
+#### Scenario: Choosing a day from a project screen
+- **GIVEN** a project screen is open on a landscape iPad on 2 January after 04:00 in Finland
+- **WHEN** 3 January is tapped in the shared week day strip
+- **THEN** Today opens on 3 January
+
+#### Scenario: Opening Settings or day state from a project screen
+- **GIVEN** a project screen is open on a landscape iPad
+- **WHEN** the Settings gear or mood/energy area is tapped in the shared header
+- **THEN** the matching sheet opens over the project screen without navigating away
+
+### Requirement: Other screens place their own headers inside the working surface panel
+On a large screen Projects, Spheres, Menu, and all secondary screens SHALL render their own titles and header controls inside the top of the working surface glass panel below the shared Today header, and Menu SHALL omit its duplicate Settings gear. Source: `docs/design-spec.md` 2.4.
+
+#### Scenario: Non-Today screens keep controls inside the panel
+- **WHEN** Projects, a project, Spheres, Menu, Notes, and All habits are opened in landscape, low landscape, and portrait
+- **THEN** each screen's own heading and controls appear inside the panel below the shared Today header with no overlap, and Menu shows only the single Settings gear in the shared header

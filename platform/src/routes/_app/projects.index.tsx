@@ -11,6 +11,7 @@ import { GlassEdge } from "~/components/shell/glass-edge";
 import { Pulldown } from "~/components/shell/pulldown";
 import { SkyAir, SkyArt } from "~/components/shell/sky-art";
 import { useKeptState } from "~/components/shell/use-kept";
+import { useLargeScreen } from "~/components/shell/use-large-screen";
 import { timeRangeQuery } from "~/data/sphere-activity";
 import { collectionQuery, useCollection, waitOnServer } from "~/data/use-data";
 import { projectTimeQuery } from "~/data/use-project-time";
@@ -64,6 +65,7 @@ function Projects() {
   const [draw] = useState(() => (hydrated ? Math.random() : serverDraw));
   const [rolloverOpen, setRolloverOpen] = useState(false);
   const [focusIds, setFocusIds] = useKeptState<readonly string[] | null>("waiting", null);
+  const large = useLargeScreen();
 
   const years = projectYears(
     [
@@ -86,10 +88,20 @@ function Projects() {
       <Pulldown
         screen="projects"
         head={
-          <>
-            <h1>Projects</h1>
-            <ProjectYears years={years} selected={year} onSelect={selectYear} />
-          </>
+          large ? null : (
+            <>
+              <h1>Projects</h1>
+              <ProjectYears years={years} selected={year} onSelect={selectYear} />
+            </>
+          )
+        }
+        bar={
+          large ? (
+            <div data-slot="ls-panel-head">
+              <h1>Projects</h1>
+              <ProjectYears years={years} selected={year} onSelect={selectYear} />
+            </div>
+          ) : undefined
         }
         air={<SkyAir screen="projects" front={front} />}
         glass={<GlassEdge />}

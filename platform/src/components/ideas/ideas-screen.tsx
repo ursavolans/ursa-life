@@ -8,7 +8,7 @@ import { ListGate } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
 import { IdeaProject } from "~/components/ideas/idea-project";
 import { type GrowingIdea, useIdeaGrowth } from "~/components/ideas/use-idea-growth";
-import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky, SecondarySurface } from "~/components/shell/secondary-sky";
 import type { DayLogTarget } from "~/components/today/day-logs";
 import { DayLogSheet, IdeaWindow, TaskSheet } from "~/components/today/entry-sheet";
 import type { TaskSheetTarget } from "~/components/today/task-sheet";
@@ -53,20 +53,23 @@ export function IdeasScreen() {
   return (
     <section aria-label="Idea catcher" data-sec-page="ideas">
       <SecondarySky />
-      <div data-slot="sec-head">
-        <Round asChild aria-label="Back">
-          <Link to="/menu">
-            <Icon name="back" size={20} stroke={1.9} />
-          </Link>
-        </Round>
-        <h1>Idea catcher</h1>
-        <Round asChild aria-label="Search">
-          <Link to="/search">
-            <Icon name="search" size={21} />
-          </Link>
-        </Round>
-      </div>
-      <div data-slot="sec-panel">
+      <SecondarySurface
+        head={
+          <div data-slot="sec-head">
+            <Round asChild aria-label="Back">
+              <Link to="/menu">
+                <Icon name="back" size={20} stroke={1.9} />
+              </Link>
+            </Round>
+            <h1>Idea catcher</h1>
+            <Round asChild aria-label="Search">
+              <Link to="/search">
+                <Icon name="search" size={21} />
+              </Link>
+            </Round>
+          </div>
+        }
+      >
         <SecondaryScroll>
           <ListGate colls={["ideas"]} what="ideas">
             {data && !old && !months.length ? (
@@ -126,7 +129,7 @@ export function IdeasScreen() {
             {grown.length ? <Grown ideas={grown} onOpenIdea={setOpen} /> : null}
           </ListGate>
         </SecondaryScroll>
-      </div>
+      </SecondarySurface>
       <IdeaWindow
         target={open ? { mode: "edit", id: open } : null}
         onOpenChange={(o) => !o && setOpen(null)}
