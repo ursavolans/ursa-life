@@ -312,12 +312,41 @@ test("no scroll area cuts the header", async () => {
     }
 }, 60_000);
 
-test("one menu holds the five modes and marks the chosen one", async () => {
+test("one menu holds the five modes at the right end of the tab bar and marks the chosen one (#894)", async () => {
   await open("/", LANDSCAPE);
   const { parts, projects, spheres, now, timeline } = copy.today.groupModes;
+  const bar = page.locator('[data-slot="day-tabs"]');
+  const btn = bar.locator('> [data-slot="group-menu"]');
+  const notesTab = page
+    .getByRole("group", { name: copy.today.tabsLabel })
+    .getByRole("button", { name: copy.today.filters.notes, exact: true });
+
+  const checkInBar = async () => {
+    expect(await page.locator('[data-slot="group-menu"]').count()).toBe(1);
+    expect(await btn.count()).toBe(1);
+    expect(await page.locator('[data-slot="part-head"] [data-slot="group-menu"]').count()).toBe(0);
+    expect(await page.locator('[data-slot="tl-menu"]').count()).toBe(0);
+    const [barBox, btnBox, notesBox] = [
+      (await bar.boundingBox())!,
+      (await btn.boundingBox())!,
+      (await notesTab.boundingBox())!,
+    ];
+    expect(
+      Math.abs(btnBox.y + btnBox.height / 2 - (notesBox.y + notesBox.height / 2)),
+    ).toBeLessThanOrEqual(2);
+    expect(Math.abs(btnBox.x + btnBox.width - (barBox.x + barBox.width))).toBeLessThanOrEqual(1);
+    expect(btnBox.x).toBeGreaterThan(notesBox.x + notesBox.width + 16);
+    const hitHeight = await btn.evaluate((el) =>
+      parseFloat(getComputedStyle(el, "::after").height),
+    );
+    expect(hitHeight).toBeGreaterThanOrEqual(44);
+  };
+
+  await checkInBar();
   await chooseMode(spheres);
   await page.locator('[data-slot="parts"][data-mode="spheres"]').waitFor();
-  await tapAt(page.locator('[data-slot="group-menu"]'));
+  await checkInBar();
+  await tapAt(btn);
   const items = page.getByRole("menuitemradio");
   expect(await items.allInnerTexts()).toEqual([parts, projects, spheres, now, timeline]);
   expect(
@@ -326,8 +355,23 @@ test("one menu holds the five modes and marks the chosen one", async () => {
   const menu = (await page.getByRole("menu").boundingBox())!;
   const surface = (await page.locator('[data-slot="panel"]').boundingBox())!;
   expect(menu.x).toBeGreaterThanOrEqual(surface.x);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(surface.x + surface.width);
   await page.keyboard.press("Escape");
   await items.first().waitFor({ state: "detached" });
+
+  // Narrowest large screen (744 × 600): still aligned in the tab bar without overlapping Notes
+  await page.setViewportSize({ width: 744, height: 600 });
+  await untilLaidOut(page);
+  await checkInBar();
+
+  // Phone viewport keeps the menu beside the first heading, never in the tab bar
+  await page.setViewportSize(DEFAULT_VIEWPORT);
+  await page.locator('[data-slot="part-head"] [data-slot="group-menu"]').waitFor();
+  expect(await btn.count()).toBe(0);
+  expect(await page.locator('[data-slot="group-menu"]').count()).toBe(1);
+
+  await page.setViewportSize(LANDSCAPE);
+  await untilLaidOut(page);
   await chooseMode(parts);
 }, 60_000);
 

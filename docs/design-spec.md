@@ -67,7 +67,7 @@ Decided by the owner on 24 December ("Стоят на месте") and 30 Decemb
 **Today**
 
 - Today in the list or on the shelf shows how many tasks are left and which one is next, `All done`, or that nothing is planned.
-- The tabs and the menu of modes are those of the phone ([§3.1](#31-parts-of-the-day-and-view-modes)); the tabs stand together at the left (proposed).
+- The tabs and the menu of modes are those of the phone ([§3.1](#31-parts-of-the-day-and-view-modes)); the tabs stand together at the left and the menu of modes stands at the right end of the tab bar on every mode and tab where grouping applies, including Timeline, and stays absent on `Notes` outside Timeline (owner, 2 January 2027).
 - In Parts of the day `All` shows the tasks on the left and the habits with the day notes on the right; `Tasks` gives the tasks the full width. The other modes and `Notes` keep their phone content except for the habit selection below.
 - Finished tasks of all parts stand under one line with their number and time, open by default; it folds and opens in place, and a finished task can be returned from there. Settings offers `Fold finished tasks` on a large screen to keep today's finished tasks closed by default; on a past day the line stays open (owner, 1 January 2027). This does not apply to the other modes.
 - The current part of the day is marked softly.

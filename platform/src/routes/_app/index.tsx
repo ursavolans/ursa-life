@@ -188,6 +188,8 @@ function Today() {
     onHabitMark: (habit) => setHabitMark({ habit: habitRecord(habit), day: selected }),
   };
   const menu = <GroupMenu value={mode} onChange={setMode} />;
+  // Notes outside Timeline has nothing to group; everywhere else the grouping menu is offered
+  const showMenu = mode === "timeline" || filter !== "notes";
   const summary = (
     <DaySummary
       day={selected}
@@ -211,7 +213,7 @@ function Today() {
     <TodayGroups
       day={selected}
       mode={mode}
-      menu={menu}
+      menu={large ? null : menu}
       filter={beside ? "tasks" : filter}
       fold={beside}
       chosenId={chosenHabit}
@@ -283,9 +285,9 @@ function Today() {
           summary={large ? null : summary}
           bar={
             <>
-              <DayTabs value={filter} onChange={setFilter} />
-              {/* Timeline opens at "Now", far from its first row: the menu stays in view (#845) */}
-              {mode === "timeline" ? <div data-slot="tl-menu">{menu}</div> : null}
+              <DayTabs value={filter} onChange={setFilter} end={large && showMenu ? menu : null} />
+              {/* Timeline opens at "Now", far from its first row: on a phone the menu stays in view (#845) */}
+              {!large && mode === "timeline" ? <div data-slot="tl-menu">{menu}</div> : null}
             </>
           }
         >
