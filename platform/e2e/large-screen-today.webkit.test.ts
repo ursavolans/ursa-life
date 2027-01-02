@@ -377,3 +377,56 @@ test("multi-line task titles never overlap the next row after switching Tasks ->
     await db`delete from ursa.tasks where id in (${long1Id}, ${next1Id}, ${longAId}, ${nextAId})`;
   }
 }, 60_000);
+
+test("yes/no habit on large screen: icon on left, thumbs-up / thumbs-down on right without overlap", async () => {
+  const habitId = `${T}-yesno`;
+  const habitTitle = `Dummy stretch ${STAMP}`;
+  await db`insert into ursa.habits (id, title, kind, dir, goal, color, icon, day_part, "order", start_date)
+    values (${habitId}, ${habitTitle}, 'yesno', 'build', 1, '#4cc38a', 'leaf', 'morning', -50, ${today()})`;
+  try {
+    await open({ width: 1180, height: 820 });
+    const hRow = loc(`[data-slot="day-habits"] [data-slot="twrap"][data-id="${habitId}"]`);
+    await hRow.waitFor();
+    expect(await hRow.locator('[data-slot="habit-ic"] svg').count()).toBe(1);
+    expect(await hRow.locator('[data-slot="habit-week"] > svg').count()).toBe(0);
+    const up = hRow.locator('[data-thumb="up"]');
+    const down = hRow.locator('[data-thumb="down"]');
+    const [icBox, bodyBox, upBox, downBox] = await Promise.all([
+      hRow.locator('[data-slot="habit-ic"]').boundingBox(),
+      hRow.locator('[data-slot="tbody"]').boundingBox(),
+      up.boundingBox(),
+      down.boundingBox(),
+    ]);
+    expect(icBox!.x + icBox!.width).toBeLessThanOrEqual(bodyBox!.x + 1);
+    expect(upBox!.x).toBeGreaterThanOrEqual(bodyBox!.x + bodyBox!.width - 1);
+    expect(upBox!.width).toBeGreaterThanOrEqual(44);
+    expect(upBox!.height).toBeGreaterThanOrEqual(44);
+    expect(downBox!.width).toBeGreaterThanOrEqual(44);
+    expect(downBox!.height).toBeGreaterThanOrEqual(44);
+    expect(upBox!.x + upBox!.width).toBeLessThanOrEqual(downBox!.x + 0.5);
+
+    await app.page.touchscreen.tap(upBox!.x + upBox!.width / 2, upBox!.y + upBox!.height / 2);
+    await hRow.and(loc(".met")).waitFor();
+    expect(await up.getAttribute("aria-pressed")).toBe("true");
+    await app.page.touchscreen.tap(
+      downBox!.x + downBox!.width / 2,
+      downBox!.y + downBox!.height / 2,
+    );
+    await hRow.and(loc(":not(.met)")).waitFor();
+    expect(await down.getAttribute("aria-pressed")).toBe("true");
+    await app.page.touchscreen.tap(
+      downBox!.x + downBox!.width / 2,
+      downBox!.y + downBox!.height / 2,
+    );
+    await app.page.waitForFunction(
+      (id) =>
+        document
+          .querySelector(`[data-slot="twrap"][data-id="${id}"] [data-thumb="down"]`)
+          ?.getAttribute("aria-pressed") === "false",
+      habitId,
+    );
+  } finally {
+    await db`delete from ursa.habit_marks where habit_id = ${habitId}`;
+    await db`delete from ursa.habits where id = ${habitId}`;
+  }
+}, 60_000);

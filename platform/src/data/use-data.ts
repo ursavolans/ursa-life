@@ -291,7 +291,7 @@ export function useRecords<C extends CollName>(coll: C) {
     // New record: has no updatedAt yet — pass epoch so server replaces it with now.
     const base =
       current ?? ({ createdAt: new Date(0), updatedAt: new Date(0), deletedAt: null } as Row<C>);
-    return { ...base, ...patch } as Row<C>;
+    return { ...base, ...patch, deletedAt: null } as Row<C>;
   };
 
   const save = (patch: Partial<Draft<C>> & { id: string }, opts?: WriteOpts) => {

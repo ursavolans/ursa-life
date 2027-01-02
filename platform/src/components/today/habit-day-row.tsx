@@ -1,5 +1,6 @@
-// Row of a habit in the list of a day (docs/design-reference.md, Today): a square for yes/no,
-// "− 3/6 +" for a count, "12 / 20 min" with the timer for time, and seven dots of the week.
+// Row of a habit in the list of a day (docs/design-reference.md, Today): habit icon on the left,
+// thumbs-up / thumbs-down for yes/no, "− 3/6 +" for a count, "12 / 20 min" with the timer for time,
+// and seven dots of the week.
 import type { ReactNode } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import { RowTimerButton, useTimedMinutes } from "~/components/shell/timer";
@@ -7,7 +8,13 @@ import { popOnce } from "~/components/today/task-row";
 import { WeekDots } from "~/components/today/week-dots";
 import { type Day, today } from "~/lib/dates";
 import { fmtNum } from "~/lib/format";
-import { habitAmount, habitDone, type HabitMarkRecord, habitValue } from "~/lib/habits";
+import {
+  habitAmount,
+  habitDone,
+  type HabitMarkRecord,
+  habitValue,
+  habitYesNoState,
+} from "~/lib/habits";
 import { type BoardHabit, habitRecord } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
 
@@ -29,8 +36,8 @@ export function HabitDayRow({
   /** Stands at the right edge in place of the timer button */
   end?: ReactNode;
   onOpen: () => void;
-  /** Yes/no: the mark itself */
-  onTap: () => void;
+  /** Yes/no: mark done, mark not done, or clear the active mark */
+  onTap: (choice?: "done" | "skip") => void;
   /** Count: one unit less or more */
   onStep: (delta: 1 | -1) => void;
   /** The exact amount */
@@ -38,13 +45,15 @@ export function HabitDayRow({
 }) {
   const kind = habit.habitKind;
   const limit = habit.dir === "quit";
-  const met = habitDone(habitRecord(habit), day, marks);
+  const record = habitRecord(habit);
+  const met = habitDone(record, day, marks);
+  const yesno = kind === "yesno" ? habitYesNoState(record, day, marks) : "none";
   const isToday = day === today();
   const timed = useTimedMinutes("habit", habit.id);
   const live = isToday ? timed : null;
   const title = habit.title.trim() || "Untitled";
   const value = habitValue(marks, habit.id, day);
-  const amount = habitAmount(habitRecord(habit), day, marks);
+  const amount = habitAmount(record, day, marks);
   const icon = (size: number) =>
     habit.icon ? (
       <PickIcon name={habit.icon} size={size} stroke={1.55} />
@@ -61,22 +70,46 @@ export function HabitDayRow({
       className={cn(met && "met")}
       style={{ ["--hc" as string]: habit.color }}
     >
-      {kind === "yesno" ? (
-        <HabitSquare on={met} onTap={onTap} />
-      ) : (
-        <span data-slot="habit-ic" aria-hidden="true">
-          {icon(22)}
-        </span>
-      )}
+      <span data-slot="habit-ic" aria-hidden="true">
+        {icon(22)}
+      </span>
       <div data-slot="tbody" onClick={onOpen}>
         <button type="button" data-slot="tt">
           <span>{title}</span>
         </button>
         <span data-slot="habit-week">
-          {kind === "yesno" ? icon(17) : null}
-          <WeekDots habit={habitRecord(habit)} day={day} marks={marks} />
+          <WeekDots habit={record} day={day} marks={marks} />
         </span>
       </div>
+      {kind === "yesno" ? (
+        <span data-slot="habit-thumbs" role="group" aria-label={`Mark “${title}”`}>
+          <button
+            type="button"
+            data-thumb="up"
+            aria-label={yesno === "done" ? "Clear mark" : "Mark done"}
+            aria-pressed={yesno === "done"}
+            onClick={(e) => {
+              if (yesno !== "done") popOnce(e.currentTarget);
+              onTap("done");
+            }}
+          >
+            <i aria-hidden="true">
+              <Icon name="thumbsUp" size={17} stroke={1.55} />
+            </i>
+          </button>
+          <button
+            type="button"
+            data-thumb="down"
+            aria-label={yesno === "skip" ? "Clear not done" : "Mark not done"}
+            aria-pressed={yesno === "skip"}
+            onClick={() => onTap("skip")}
+          >
+            <i aria-hidden="true">
+              <Icon name="thumbsDown" size={17} stroke={1.55} />
+            </i>
+          </button>
+        </span>
+      ) : null}
       {kind === "count" ? (
         <span data-slot="habit-step" role="group" aria-label={`Progress of “${title}”`}>
           <button

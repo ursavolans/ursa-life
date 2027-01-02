@@ -183,7 +183,7 @@ function Today() {
     onToggleDone: actions.toggleDone,
     onOpenTask: openEdit,
     onOpenHabit: openHabit,
-    onHabitTap: (habit) => actions.tapHabit(habit, board.habitMarksById),
+    onHabitTap: (habit, choice) => actions.tapHabit(habit, board.habitMarksById, choice),
     onHabitStep: (habit, delta) => actions.stepHabit(habit, delta, board.habitMarksById),
     onHabitMark: (habit) => setHabitMark({ habit: habitRecord(habit), day: selected }),
   };
