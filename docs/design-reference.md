@@ -164,6 +164,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 1 Jan 2027 | Large screens — “Карточки а / сферы да” and “И давай сделаем сделанные задачи по умолчанию открытыми, но в настройках сделаем возможность оставить их закрытыми?” (owner, translated: cards A, spheres yes; make finished tasks open by default with a setting to keep them folded). In landscape the list shows larger project cards (variant A: nearly square photo at the left without a veil, adaptive icon over it, 2-line title and caption beside it on the glass, sharing the free height; portrait shelf keeps `212 × 60`). On Spheres `Light & balance` stands larger and above the two-column sphere list with weekday dots under each full name and no personal context line. Finished tasks (`✓ N done`) start open by default on large screens; Settings offers `Fold finished tasks`. See [List and shelf](#list-and-shelf), [Today on the surface](#today-on-the-surface), [Spheres on the surface](#spheres-on-the-surface) and [Settings](#settings). |
 | 2 Jan 2027 | Today Timeline and Project history, both themes — “Мне кажется что ноут слишком крупным шрифтом. А в хистори хочется заметки как-то разграничить, мб тонкими линиями как сферы?”, then “Да” (owner, translated: the note feels too large in font size, and notes in History should be separated by thin lines like Spheres; yes). Timeline notes match Day notes (`15/22` in Frosted Light, `15.5/23` Literata in Celestial Atlas); consecutive notes of the same day in Project history are separated by a thin `1 px` Spheres-style rule below their actions. See [Today](#today) and [Project history](#project-history). |
 | 2 Jan 2027 | Today day strip, both themes — “Точки в прошедших днях убираем, только в будущих днях, где есть задачи. В прошлом они теряют свою информативную функцию - убираем.” (owner, translated: remove dots on past days, show them only on future days that have tasks; in the past they lose their informative function). Plan dots appear only on future days with open non-repeating tasks; past days and today have no dot. See [Today](#today). |
+| 2 Jan 2027 | Large screens, Today — the grouping mode menu moves out of the first part heading and Timeline overlay onto the right end of the Today tab bar (`All | Tasks | Habits | Notes`). See [Today on the surface](#today-on-the-surface). |
 
 ## How to read the tables
 
@@ -513,14 +514,14 @@ The safe areas of the device are added at the top and at the bottom.
 
 ### Today on the surface
 
-- The tabs of the phone, 32 apart, stand together at the left (proposed).
+- The tabs of the phone, 32 apart, stand together at the left, with the [menu of groupings](#today) aligned at the right end of the same row (at least 44 tall touch area, dropdown aligned to the right edge) whenever grouping applies — in `All`, `Tasks`, `Habits`, and all tabs of `Timeline`, and absent on `Notes` outside `Timeline` (owner, 2 Jan 2027). In `Timeline` the button stays in the tab bar instead of floating over the list.
 - **`All` and `Tasks` in Parts of the day** share one row of a task. `All` puts the habits and the day notes beside the tasks; `Tasks` gives the tasks the full width.
 
 | Part | Geometry |
 | --- | --- |
 | Columns of `All` | tasks and habits 3 : 2, under 1100 wide the habits keep 265; 16 (12), a hairline, 16 (12) between them |
 | Part of the day | padding 6 / 8, r 16, 6 between parts, 2 in a low window, 24 in a portrait window from 960 tall; an empty part is absent |
-| Name of the part | in a column of 104 at the left, 11/16 caps, level with the title of the first task; the menu of the modes stands under the first name |
+| Name of the part | in a column of 104 at the left, 11/16 caps, level with the title of the first task |
 | Current part | card with the fill `rgba(201,230,255,.09)` and a top light `rgba(239,250,255,.15)`; its name takes the full ink and a dot of 4 (owner, 30 Dec: softly) |
 | Task | the row of the phone, not a card (owner, 1 Jan 2027), at least 54 tall, 48 in a low window; the title is shown whole, in as many lines as it needs; the time and the timer stand in one column at the right edge |
 | Finished tasks | one line under the last part, 48 tall: `✓ 2 done`, at the right the time they took and a chevron (owner, 31 Dec) |
