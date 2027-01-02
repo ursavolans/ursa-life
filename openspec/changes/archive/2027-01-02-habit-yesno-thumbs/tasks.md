@@ -16,4 +16,4 @@
 - [x] 3.1 Update `docs/design-spec.md` §6.1 and `docs/design-reference.md` (Decisions table and Today section)
 - [x] 3.2 Update E2E tests in `platform/e2e/support/copy.ts`, `platform/e2e/habits.webkit.test.ts`, `platform/e2e/large-screen-today.webkit.test.ts`, and `platform/e2e/today-skin.webkit.test.ts`
 - [x] 3.3 Run `bun run check` (`lint`, `format --check`, `typecheck`, `check:specs`, unit tests)
-- [ ] 3.4 Run touch-mode E2E (`habits.webkit.test.ts`, `large-screen-today.webkit.test.ts`, `today-skin.webkit.test.ts`, `today-timeline.webkit.test.ts`) and verify 390 px and 1180 × 820 screenshots in Frosted Light and Celestial Atlas before archiving
+- [x] 3.4 Run touch-mode E2E (`habits.webkit.test.ts`, `large-screen-today.webkit.test.ts`, `today-skin.webkit.test.ts`, `today-timeline.webkit.test.ts`) and verify 390 px and 1180 × 820 screenshots in Frosted Light and Celestial Atlas before archiving
