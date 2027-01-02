@@ -1,7 +1,17 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { currentPart, LARGE_SCREEN, projectLine, todayCaption, openAndDone } from "./large-screen";
+import type { ProjectRow } from "~/data/collections";
+import {
+  cardSlotShift,
+  cardSlotTarget,
+  currentPart,
+  LARGE_SCREEN,
+  openAndDone,
+  projectLine,
+  reorderLargeCards,
+  todayCaption,
+} from "./large-screen";
 import type { BoardProject, BoardTask } from "./today-board";
 
 const DAY = "2026-12-30";
@@ -107,4 +117,78 @@ test("a finished next step stands among the finished tasks, and nothing takes it
   expect(ids(task({ id: "n" }))).toEqual(["n", ["a", "c"], ["b", "d"]]);
   expect(ids(task({ id: "n", status: "done" }))).toEqual([null, ["a", "c"], ["n", "b", "d"]]);
   expect(ids(null)).toEqual([null, ["a", "c"], ["b", "d"]]);
+});
+
+test("cardSlotTarget and cardSlotShift find the closest slot and sibling offsets on either axis", () => {
+  // Three 100 px cards separated by 8 px gap (vertical in landscape or horizontal on the shelf)
+  const slots = [0, 108, 216].map((pos) => ({ pos, size: 100, center: pos + 50 }));
+  expect(cardSlotTarget(slots, 0, 0)).toBe(0);
+  expect(cardSlotTarget(slots, 0, 53)).toBe(0);
+  expect(cardSlotTarget(slots, 0, 55)).toBe(1);
+  expect(cardSlotTarget(slots, 0, 165)).toBe(2);
+  expect(cardSlotTarget(slots, 2, -110)).toBe(1);
+  expect(cardSlotTarget(slots, 2, -220)).toBe(0);
+  // Single card never moves
+  expect(cardSlotTarget([slots[0]!], 0, 200)).toBe(0);
+
+  // Dragging 0 -> 2 shifts cards 1 and 2 back by one slot (-108 px)
+  expect([0, 1, 2].map((i) => cardSlotShift(slots, 0, 2, i))).toEqual([0, -108, -108]);
+  // Dragging 2 -> 0 shifts cards 0 and 1 forward by one slot (+108 px)
+  expect([0, 1, 2].map((i) => cardSlotShift(slots, 2, 0, i))).toEqual([108, 108, 0]);
+  // No-op drag shifts nothing
+  expect([0, 1, 2].map((i) => cardSlotShift(slots, 1, 1, i))).toEqual([0, 0, 0]);
+});
+
+test("reorderLargeCards reorders within focus or rest without altering Focus or hidden projects", () => {
+  const row = (id: string, order: number, over: Partial<ProjectRow> = {}) =>
+    ({
+      id,
+      order,
+      year: 2027,
+      years: [2027],
+      status: "active",
+      starred: false,
+      focusYears: [],
+      deletedAt: null,
+      ...over,
+    }) as ProjectRow;
+  const all = [
+    row("r1", 1),
+    row("f1", 2, { starred: true, focusYears: [2027] }),
+    row("frozen", 3, { status: "frozen" }),
+    row("r2", 4),
+    row("f2", 5, { starred: true, focusYears: [2027] }),
+    row("r3", 6),
+    row("other-year", 7, { year: 2026, years: [2026] }),
+  ];
+
+  // Reordering focus swaps f1 and f2 in their own slots; rest, frozen and other-year stay untouched
+  expect(reorderLargeCards(all, 2027, "focus", ["f2", "f1"], 2027)).toEqual([
+    { id: "f2", order: 2 },
+    { id: "f1", order: 5 },
+  ]);
+
+  // Reordering rest moves r3 ahead of r1 and r2; focus, frozen and other-year keep their slots
+  expect(reorderLargeCards(all, 2027, "rest", ["r3", "r1", "r2"], 2027)).toEqual([
+    { id: "r3", order: 1 },
+    { id: "r1", order: 4 },
+    { id: "r2", order: 6 },
+  ]);
+
+  // Unchanged order returns no patches
+  expect(reorderLargeCards(all, 2027, "rest", ["r1", "r2", "r3"], 2027)).toEqual([]);
+
+  // Stray ids from the other group or duplicates are ignored safely
+  expect(reorderLargeCards(all, 2027, "focus", ["r1", "f2", "f2", "f1"], 2027)).toEqual([
+    { id: "f2", order: 2 },
+    { id: "f1", order: 5 },
+  ]);
+
+  // Tied zero orders normalize cleanly so the new order persists across reloads
+  const tied = [row("a", 0), row("b", 0), row("c", 0)];
+  expect(reorderLargeCards(tied, 2027, "rest", ["c", "a", "b"], 2027)).toEqual([
+    { id: "c", order: 1 },
+    { id: "a", order: 2 },
+    { id: "b", order: 3 },
+  ]);
 });
